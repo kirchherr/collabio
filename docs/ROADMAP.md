@@ -749,6 +749,8 @@ Aufgaben:
   Speichern und tatsaechliche Textlage im PDF nachweisen (Roadmap 1048-1055 / PLANS 909-916).
 - [x] Direkte DOCX-Versalien und Kapitaelchen mit explizitem Ausschalten begrenzt uebernehmen. Quelltext,
   gemischte Formatierung, Speichern und Druck nachweisen (Roadmap 1056-1063 / PLANS 917-924).
+- [x] Direkte DOCX-Textschattierung exakt auf die vorhandene Hervorhebungspalette abbilden. Explizites Ausschalten,
+  gemischte Formatierung und neun farbgebundene Textbelege im Druck nachweisen (Roadmap 1064-1071 / PLANS 925-932).
 - [x] Diktat in Dokumente ueber Voice Transcript Flow (Roadmap 760-767 / PLANS 621-628).
 - [x] Text-to-Speech Adapter Interface (Roadmap 768-775 / PLANS 629-636).
 - [x] Tests: AI darf Business Record nicht automatisch committen (Roadmap 641-647 / PLANS 502-508).

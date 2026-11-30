@@ -1974,3 +1974,43 @@ Validation passed on dev001 with project `collabio`: 618 focused tests, two exac
 selected browser/model cases without retries, independent PDF inspection, full quality and eight documentation
 contracts. Publication documents are synchronized with exact scoped hashes and documentation contracts are
 repeated before the documentation-only regular push. Protected `.tmp/`, `erp_modul.md` and `review.md` remain excluded.
+
+
+## 2026-11-30 Native Office DOCX run shading
+
+ADR-0231 maps direct clear-pattern run fills exactly to the six native highlight colors; explicit nil stays
+distinct from absence and omits native highlighting. Shared parsing and independent API validation reject
+unsupported colors, themes, patterns, Word highlighting and malformed evidence while retaining extracted text.
+
+The initial unmocked stored-source browser proof failed on the missing nine shading assignments. Report,
+screenshot and trace remain under roadmap-1071-before with tmp/office0231-proof-browser.log. Ten scoped initial
+hashes matched before the fixture/seed/browser synchronization. A packaging-path correction preceded functional
+execution; eight already synchronized source files and five unchanged docs were revalidated before retrying.
+The ADR was then synchronized under git.lock. No reset or remote pull was used.
+
+All builds/tests/service actions used /home/extern/collabio and Compose project collabio with preflight plus
+build.lock before docker.lock. Standard seed reused the stored confidential source. Only work-e2e-api and
+work-e2e-rich-document-parser were recreated; existing stores, isolated image decoder and port 42880 were reused.
+The postgres-test service was temporarily started for the suites and removed during cleanup.
+
+Focused tests passed 685/685; exact desktop/mobile passed 2/2; selected Chromium passed 49/49 in 7.0
+minutes without retries (44 browser and five native model cases). All nine actual print backgrounds and source
+authorization, classification, provenance, confirmed save and reopening passed. Poppler verifies exact decoded
+RGB fills for all six colors and expected raster backgrounds inside nine label bounds; nil stays unshaded.
+Raster comparison allows one byte-channel unit of rendering roundoff while decoded fills must round exactly.
+Both complete one-page PDFs passed visual review without clipping/overlap.
+
+Full quality passed at 11:04 UTC: Ruff, 1042 formatted files, Mypy over 684 sources and Pytest at 100 percent
+with the known Starlette/AnyIO warning. Nine source/eight evidence hashes matched after transfer; manifests are
+tmp/office0231-sources.sha256 and tmp/office0231-evidence.sha256, verifier tmp/office0231-pdf-verify.py.
+
+| Image | Image ID |
+| --- | --- |
+| `collabio-work-e2e:latest` | `sha256:3da4cafdfdefbad12556f1717793f91eefce67cc35330a7b4e0ddb82de981cd9` |
+| `collabio-work-e2e-api:latest` | `sha256:e77804e67ab34d7e7176f8a8196fa0254623db7028012359a0bf0421dade07b0` |
+| `collabio-work-e2e-rich-document-parser:latest` | `sha256:070ba4b5542ef14dfbfc7133858ef712efe47720d078ac7dba8d61439f550fc0` |
+| `collabio-quality:latest` | `sha256:f3174b887777bdb73a2a2d96fb286adab15635f0e0014843473a498627249982` |
+
+Cleanup removed the temporary PostgreSQL test container. Both health endpoints returned ok; review API/parser
+remain healthy. Health checks used http://127.0.0.1:8000/health and http://192.168.0.108:42880/health.
+The separately synchronized remote tree remains at add05b4. Protected operator files remain excluded.

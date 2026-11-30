@@ -2708,18 +2708,36 @@ Filter latest metadata by MIME before the discovery bound, retaining tenant and 
 
 924. [x] Complete dev001 regression and full quality, then close documentation and publication.
 
+### Native Office bounded DOCX run shading (Roadmap 1064–1071)
+
+925. [x] Define direct clear/nil shading and exact native highlight-palette mapping in ADR-0231.
+
+926. [x] Canonicalize RGB case and preserve explicit disabling separately from absence.
+
+927. [x] Refuse themes, patterns, unsupported fills, ambiguous highlighting and malformed declarations.
+
+928. [x] Validate native shading colors independently and merge with existing character marks.
+
+929. [x] Seed a stored source and cover headings, lists, cells, links and page-break combinations.
+
+930. [x] Verify authorization, provenance, classification, confirmed save and reopened backgrounds in Chromium.
+
+931. [x] Verify actual print CSS and independently inspect all nine label-bound PDF backgrounds.
+
+932. [x] Complete dev001 regression and full quality, then close documentation and publication.
+
 ## Next Engineering Step
 
-Roadmap 1063 / PLANS 924 / ADR-0230 adds bounded direct run display casing to the verified DOCX import.
+Roadmap 1071 / PLANS 932 / ADR-0231 adds bounded direct run shading to the verified DOCX import.
 Use the authoritative restart state in `docs/CURRENT_HANDOFF.md`.
 
 - Knowledge Base authoring and ordinary reading are complete through Roadmap 250. Preserve their authorization, approval, PostgreSQL/S3 and 50-case browser regression contracts.
-- Native Office is complete through Roadmap 1063 / PLANS 924. The governed picker binds currently readable DOCX
+- Native Office is complete through Roadmap 1071 / PLANS 932. The governed picker binds currently readable DOCX
   sources to an exact version. The bounded preview preserves supported structures, inline marks, explicit page breaks,
   standalone embedded raster images, explicit next-page section profiles, literal default headers and footers,
   bookmark points, internal links, up to three list levels with bounded decimal numbering, explicit rectangular
   table spans with one repeating first row, direct paragraph and heading alignment, bounded direct spacing,
-  direct paragraph indentation, explicit paragraph keeping controls, bounded direct run font sizes, exact native-palette text colors and paired direct font families, superscript/subscript, explicit baseline evidence and direct display casing without source-text changes.
+  direct paragraph indentation, explicit paragraph keeping controls, bounded direct run font sizes, exact native-palette text colors and paired direct font families, superscript/subscript, explicit baseline evidence and direct display casing without source-text changes and exact native-palette run shading.
   Confirmed save preserves classification and exact provenance and creates authorized document-owned image assets.
   Preserve all earlier
   AI, voice, interchange, collaboration, object, document, table, formula, vector, classification, sharing, page,

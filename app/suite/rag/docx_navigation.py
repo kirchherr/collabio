@@ -88,7 +88,13 @@ def _plain_runs(link: Element) -> list[Element]:
                     "position",
                     "caps",
                     "smallCaps",
+                    "shd",
+                    "highlight",
                 )
+            }
+            attribute_names = {
+                f"{W}rFonts": {f"{W}ascii", f"{W}hAnsi"},
+                f"{W}shd": {f"{W}val", f"{W}fill", f"{W}color"},
             }
             if (
                 properties.attrib
@@ -100,7 +106,7 @@ def _plain_runs(link: Element) -> list[Element]:
                     or len(child)
                     or (child.text or "").strip()
                     or (child.tail or "").strip()
-                    or set(child.attrib) - ({f"{W}ascii", f"{W}hAnsi"} if child.tag == f"{W}rFonts" else {f"{W}val"})
+                    or set(child.attrib) - attribute_names.get(child.tag, {f"{W}val"})
                     or (child.tag == f"{W}rStyle" and child.get(f"{W}val") != "Hyperlink")
                     for child in properties
                 )

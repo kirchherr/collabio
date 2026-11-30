@@ -35,6 +35,14 @@ DOCX_INLINE_MARKS = ("bold", "italic", "underline", "strike")
 DOCX_RUN_FONT_SIZES = {str(size * 2): size for size in (8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48)}
 DOCX_RUN_FONT_FAMILIES = {"arial": "sans", "georgia": "serif", "consolas": "mono"}
 DOCX_RUN_VERTICAL_POSITIONS = {"baseline", "superscript", "subscript"}
+DOCX_RUN_SHADING_COLORS = {
+    "FEF08A": "yellow",
+    "D9F99D": "lime",
+    "BAE6FD": "cyan",
+    "FBCFE8": "pink",
+    "DDD6FE": "lavender",
+    "E5E7EB": "gray",
+}
 DOCX_RUN_TEXT_COLORS = {
     "111827": "black",
     "475569": "slate",
@@ -349,6 +357,7 @@ class RichDocumentParserWorker:
                 **self._docx_run_text_color(run),
                 **self._docx_run_vertical_position(run),
                 **self._docx_run_text_case(run),
+                **self._docx_run_shading(run),
             }
             parts: list[str] = []
             for node in run:
@@ -388,6 +397,30 @@ class RichDocumentParserWorker:
             segments.append(current)
         current.append({"text": "".join(parts), "marks": marks, **style_attrs})
         parts.clear()
+
+    def _docx_run_shading(self, run: ElementTree.Element) -> dict[str, object]:
+        markers = run.findall(f"{W}rPr/{W}shd")
+        misplaced = run.find(f"{W}shd") is not None
+        highlight = run.find(f"{W}rPr/{W}highlight") is not None or run.find(f"{W}highlight") is not None
+        if not markers and not misplaced and not highlight:
+            return {}
+        unsupported: dict[str, object] = {"unsupported_run_shading": True}
+        if len(markers) != 1 or len(run.findall(f"{W}rPr")) != 1 or misplaced or highlight:
+            return unsupported
+        marker = markers[0]
+        if len(marker) or (marker.text or "").strip():
+            return unsupported
+        if marker.get(f"{W}val") == "nil" and set(marker.attrib) == {f"{W}val"}:
+            return {"shading_color": "none"}
+        if (
+            marker.get(f"{W}val") != "clear"
+            or not {f"{W}val", f"{W}fill"}.issubset(marker.attrib)
+            or set(marker.attrib) - {f"{W}val", f"{W}fill", f"{W}color"}
+            or marker.get(f"{W}color", "auto") != "auto"
+        ):
+            return unsupported
+        color = DOCX_RUN_SHADING_COLORS.get(marker.get(f"{W}fill", "").upper())
+        return unsupported if color is None else {"shading_color": color}
 
     def _docx_run_text_case(self, run: ElementTree.Element) -> dict[str, object]:
         markers = [node for tag in ("caps", "smallCaps") for node in run.findall(f"{W}rPr/{W}{tag}")]

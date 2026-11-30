@@ -1,14 +1,33 @@
 # Native Office Documents
 
-Status: Roadmap 252–1063 implemented and validated; ordinary tenant and production admission remain closed
-Roadmap: 252 / PLANS 113 foundation through 1063 / PLANS 924 bounded DOCX run display casing
-Module: `office_documents` / version 0.9.41
-Decisions: ADR-0079 through ADR-0230; current decision: `ARCHITECTURE_DECISIONS/ADR-0230-bounded-native-office-docx-run-text-case.md`
+Status: Roadmap 252–1071 implemented and validated; ordinary tenant and production admission remain closed
+Roadmap: 252 / PLANS 113 foundation through 1071 / PLANS 932 bounded DOCX run shading
+Module: `office_documents` / version 0.9.42
+Decisions: ADR-0079 through ADR-0231; current decision: `ARCHITECTURE_DECISIONS/ADR-0231-bounded-native-office-docx-run-shading.md`
 
-Publication: the implementation through ADR-0230 is published as `d304ba5c` on
+Publication: the previous implementation through ADR-0230 is published as `d304ba5c` on
 `kirchherr/kb-write-unit-of-work`, above the previous closeout `f21b3534`.
 Publication closeout documentation follows on the same branch.
 The current restart instructions and complete evidence hashes are in `docs/CURRENT_HANDOFF.md`.
+
+## Bounded DOCX run shading (Roadmap 1064–1071)
+
+Direct clear-pattern run shading maps exact RGB fills to the six existing native highlight colors. Hex case is
+canonicalized. An otherwise empty nil marker preserves explicit disabling separately from absence and omits the
+native highlight attribute. Original text stays unchanged. Pattern color may be absent or auto; themes, other
+fills/patterns, direct Word highlighting and malformed evidence refuse Office preview while text stays available.
+
+The API validates native color names independently and merges shading with existing character marks. Shared
+conversion covers headings, lists, cells, admitted internal links and page breaks. Existing native highlight
+rendering and print-color controls apply. Paragraph/cell shading, style inheritance and Word highlight-enum
+admission remain separate scope; no nearest-color conversion is performed.
+
+Focused tests passed 685/685. The exact desktop/mobile check passed 2/2, followed by 49/49 selected Chromium
+checks in 7.0 minutes with retries disabled: 44 browser cases and five native model checks. Actual print CSS
+preserves all nine backgrounds. Independent PDF inspection verifies exact decoded colors and nine label-bound
+raster backgrounds plus an unshaded disabled label. Both full pages passed visual review. Full quality passed at
+11:04 UTC on 2026-11-30 with Ruff, 1042 formatted files, Mypy over 684 sources and Pytest at 100 percent.
+Evidence hashes, raster-rounding details and initial browser proof are in the handoff.
 
 ## Bounded DOCX run text case (Roadmap 1056–1063)
 

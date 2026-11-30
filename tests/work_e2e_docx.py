@@ -170,6 +170,10 @@ def seed_stored_docx_sources(*, report: bool = False) -> None:
     from docx_paragraph_spacing_fixture import SOURCE_TITLE as spacing_source_title
     from docx_paragraph_spacing_fixture import SOURCE_VERSION as spacing_source_version
     from docx_paragraph_spacing_fixture import paragraph_spacing_docx
+    from docx_run_shading_fixture import SOURCE_ID as shading_source_id
+    from docx_run_shading_fixture import SOURCE_TITLE as shading_source_title
+    from docx_run_shading_fixture import SOURCE_VERSION as shading_source_version
+    from docx_run_shading_fixture import run_shading_docx
     from docx_running_fixture import SOURCE_ID as running_source_id
     from docx_running_fixture import SOURCE_TITLE as running_source_title
     from docx_running_fixture import SOURCE_VERSION as running_source_version
@@ -212,6 +216,12 @@ def seed_stored_docx_sources(*, report: bool = False) -> None:
         title=navigation_source_title,
     )
     main(content=list_docx(), source_id=list_source_id, version=list_source_version, title=list_source_title)
+    main(
+        content=run_shading_docx(),
+        source_id=shading_source_id,
+        version=shading_source_version,
+        title=shading_source_title,
+    )
     main(content=text_case_docx(), source_id=case_source_id, version=case_source_version, title=case_source_title)
     main(
         content=vertical_position_docx(),

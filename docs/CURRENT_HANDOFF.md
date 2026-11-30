@@ -1,8 +1,62 @@
 # Current Project Handoff
 
-Updated: 2026-11-20
+Updated: 2026-11-30
 
 ## Authoritative restart state
+
+Roadmap 1071 / PLANS 932 / ADR-0231 adds bounded direct DOCX run shading. The Office module documentation is at 0.9.42.
+The previous published closeout is `be6d4166` on `kirchherr/kb-write-unit-of-work`. The run-shading block and its
+closeout are ready for the operator-authorized Git publication. Office remains ahead of CRM.
+
+The isolated parser admits one direct clear-pattern shading marker with an RGB fill exactly matching one of the
+six existing native highlight colors. Hex case is canonicalized; optional pattern color must be auto. An otherwise
+empty nil marker preserves explicit disabling separately from absence and omits the native highlight attribute.
+Themes, other fills/patterns, direct Word highlighting and malformed evidence refuse Office preview while plain
+text remains available. The API independently validates the enum and combines shading with existing character
+marks. Shared conversion covers headings, lists, cells, admitted links and page breaks. Original Unicode text,
+source/version binding, classification and confirmed save remain intact. Paragraph/cell shading, style inheritance,
+Word highlight-enum admission and exact Word geometry remain separate; no nearest-color conversion is performed.
+
+Standard Work E2E seeds `work-e2e-stored-docx-run-shading/stored-docx-run-shading-v1` as a confidential source.
+The review is `http://192.168.0.108:42880/office?review=docx-run-shading-adr0231`.
+
+The initial unmocked stored-source browser run against the previous importer demonstrated the missing nine
+shading assignments. Its report, screenshot and trace remain under `roadmap-1071-before` and the corresponding
+`tmp/office0231-proof-browser.log`. Final acceptance uses the new run below.
+
+Focused tests passed 685/685. The exact desktop/mobile check passed 2/2. The selected Chromium matrix passed
+49/49 in 7.0 minutes with retries disabled: 44 browser cases and five native model checks. It covers source
+denial, exact provenance, classification, confirmed save, readback, reopening, nil omission, mixed styles and all
+nine actual print-media backgrounds in the exact native palette.
+
+Independent Poppler inspection confirms exact decoded RGB fill operands for all six colors. Raster regions
+bound to all nine PDF text labels contain the expected background; the disabled label has no palette background.
+Raster comparison allows one channel unit for rendering roundoff, with exact decoded fills checked independently.
+Both complete one-page PDFs passed visual review without clipping or overlap. Preview captures show only the
+visible part of the scrolling print preview; complete PDFs cover all assignments.
+
+Full quality passed at 11:04 UTC on 2026-11-30 with Ruff, 1042 format-conformant files, Mypy over 684
+sources and Pytest at 100 percent with the known Starlette/AnyIO warning. Cleanup removed the temporary PostgreSQL
+test container. Both health endpoints returned `ok`; review API/parser remain healthy. All nine source and eight
+evidence hashes matched after transfer to the operator workstation.
+
+| Evidence under `e2e/work/artifacts/roadmap-1071/` and `tmp/` | SHA-256 |
+| --- | --- |
+| `results.json` | `f8e589babe87f2f8f051793f7b7e77793202e34423233843e171116aa228d609` |
+| `office-docx-run-shading-desktop-chromium.png` | `fe9177c10d65a90ba4127549638289f08d51852b8081e8346686a80d7007c96a` |
+| `office-docx-run-shading-desktop-chromium.pdf` | `0b6f8dc7fbf8593efa2e35b09e31adad0b41b7e09005281c331a711c4f4cd2cd` |
+| `office-docx-run-shading-mobile-chromium.png` | `66d0daf12289ba9060a2f3fc7f656b4d954fdbb4dbb271fdb0816fcd11564af0` |
+| `office-docx-run-shading-mobile-chromium.pdf` | `f6026efb5346a768d5828d9471350efcda830f5580a6221fa5f87b1fce35b6b4` |
+| `office0231-sources.sha256` | `c234efd9c2f88a4081ade565c7db651728d31af97d7d42f7424ed2aff3b0b268` |
+| `office0231-quality.log` | `53b180cef1324fca8f5b5e8c7905a67851d2b5dcd527529284aed8905c6b0bc9` |
+| `office0231-pdf.log` | `c90c1c79b3ee006225b8ce2fc07ac6f72890ebdb678d56be25a92873ab52d150` |
+
+Use dev001 at `/home/extern/collabio` with explicit project `collabio`. Read `/home/extern/AGENTS.md`, inspect
+services and ports, acquire `build.lock` before `docker.lock`, and compare scoped baselines under `git.lock`.
+Preserve the separately synchronized tree at Git HEAD `add05b4`, the review override and protected local
+`.tmp/`, `erp_modul.md` and `review.md`.
+
+## Retained Roadmap 1063 restart state (2026-11-20)
 
 Roadmap 1063 / PLANS 924 / ADR-0230 adds bounded DOCX run display casing. The Office module documentation is at 0.9.41.
 The implementation through ADR-0230 is published as `d304ba5c` on `kirchherr/kb-write-unit-of-work`, above
@@ -6319,7 +6373,7 @@ Primary code and runbooks:
 
 ## Continuation point
 
-Resume from Roadmap 1063 / PLANS 924 / ADR-0230 and the operator's next scope. Office remains ahead of CRM under the
+Resume from Roadmap 1071 / PLANS 932 / ADR-0231 and the operator's next scope. Office remains ahead of CRM under the
 existing priority decision. Preserve exact source/version authorization, text/structure consistency,
 classification and confirmed save. External destinations, fields, exact Word pagination, live collaboration,
 productive DOCX export and WOPI retain separate gates.
@@ -6360,9 +6414,9 @@ Copyable prompt for the next chat:
 ```text
 Arbeite in C:\Users\tkirchherr\Documents\suite am Collabio-Projekt weiter. Lies AGENTS.md und
 docs/CURRENT_HANDOFF.md vollständig, anschließend den aktuellen Office-Abschnitt in PLANS.md,
-docs/ROADMAP.md, docs/modules/OFFICE_NATIVE_DOCUMENTS.md sowie ADR-0211 bis ADR-0230.
+docs/ROADMAP.md, docs/modules/OFFICE_NATIVE_DOCUMENTS.md sowie ADR-0211 bis ADR-0231.
 
-Stand: Roadmap 1063 / PLANS 924 / ADR-0230, begrenzter Import direkter DOCX-Schreibweisen.
+Stand: Roadmap 1071 / PLANS 932 / ADR-0231, begrenzter Import direkter DOCX-Textschattierung.
 Die Implementierung einschließlich ADR-0215 bis ADR-0230 ist bis d304ba5c auf
 kirchherr/kb-write-unit-of-work gepusht. Der Dokumentationsabschluss folgt auf demselben Branch.
 Der begrenzte Importblock ist abgeschlossen. Prüfe vor Änderungen Log und Arbeitsbaum.
@@ -6374,7 +6428,7 @@ Vorher /home/extern/AGENTS.md lesen, Projekte/Container/Ports prüfen und Koordi
 SSH: extern@192.168.0.108, Identity C:\Users\tkirchherr\.ssh\id_ed25519_collabio_dev001, HostKeyAlias=dev001.
 Remote-Git ist älter und der Arbeitsbaum enthält synchronisierte Änderungen: nichts zurücksetzen oder blind pullen.
 Review benötigt docker-compose.yml plus tmp/roadmap-310-review.override.yml, Profil work-e2e.
-Review: http://192.168.0.108:42880/office?review=docx-text-case-adr0230
+Review: http://192.168.0.108:42880/office?review=docx-run-shading-adr0231
 
 .tmp/, erp_modul.md und review.md unangetastet lassen. Keine Tenant-/Pilot-/Produktionsaktivierung ableiten.
 Implementiere den nächsten geschlossenen Block, prüfe ihn angemessen auf dev001 und aktualisiere Roadmap,

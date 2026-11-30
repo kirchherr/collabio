@@ -14,6 +14,7 @@ from suite.ai_control_plane.models import UserContext
 from suite.platform.office_document_schema import (
     FONT_FAMILIES,
     FONT_SIZES,
+    HIGHLIGHT_COLORS,
     MAX_DOCUMENT_CHARACTERS,
     PARAGRAPH_VALUES,
     TEXT_CASES,
@@ -156,9 +157,16 @@ def _run_content(
             continue
         fields = set(value)
         linked = navigation and "target" in fields
-        allowed = {"text", "marks", "font_family", "font_size", "text_color", "vertical_position", "text_case"} | (
-            {"target"} if navigation else set()
-        )
+        allowed = {
+            "text",
+            "marks",
+            "font_family",
+            "font_size",
+            "text_color",
+            "vertical_position",
+            "text_case",
+            "shading_color",
+        } | ({"target"} if navigation else set())
         if not {"text", "marks"}.issubset(fields) or fields - allowed:
             raise OfficeImportPreviewInvalid("parser inline run is invalid")
         text = value["text"]
@@ -203,6 +211,12 @@ def _run_content(
                 raise OfficeImportPreviewInvalid("parser text case is invalid")
             if text_case != "normal":
                 native_style["textCase"] = text_case
+        if "shading_color" in value:
+            shading = value["shading_color"]
+            if not isinstance(shading, str) or shading not in HIGHLIGHT_COLORS | {"none"}:
+                raise OfficeImportPreviewInvalid("parser shading color is invalid")
+            if shading != "none":
+                native_style["highlightColor"] = shading
         if native_style:
             native_marks.append({"type": "textStyle", "attrs": native_style})
         if linked:
