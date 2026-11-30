@@ -358,6 +358,7 @@ class RichDocumentParserWorker:
                 **self._docx_run_vertical_position(run),
                 **self._docx_run_text_case(run),
                 **self._docx_run_shading(run),
+                **self._docx_run_letter_spacing(run),
             }
             parts: list[str] = []
             for node in run:
@@ -397,6 +398,34 @@ class RichDocumentParserWorker:
             segments.append(current)
         current.append({"text": "".join(parts), "marks": marks, **style_attrs})
         parts.clear()
+
+    def _docx_run_letter_spacing(self, run: ElementTree.Element) -> dict[str, object]:
+        markers = run.findall(f"{W}rPr/{W}spacing")
+        misplaced = run.find(f"{W}spacing") is not None
+        if not markers and not misplaced:
+            return {}
+        unsupported: dict[str, object] = {"unsupported_letter_spacing": True}
+        if len(markers) != 1 or len(run.findall(f"{W}rPr")) != 1 or misplaced:
+            return unsupported
+        marker = markers[0]
+        if (
+            len(marker)
+            or (marker.text or "").strip()
+            or set(marker.attrib) != {f"{W}val"}
+            or any(
+                run.find(f"{W}rPr/{W}{tag}") is not None or run.find(f"{W}{tag}") is not None
+                for tag in ("kern", "w", "fitText")
+            )
+        ):
+            return unsupported
+        raw = marker.get(f"{W}val", "")
+        if raw == "0":
+            return {"letter_spacing": "normal"}
+        size = self._docx_run_font_size(run).get("font_size")
+        if type(size) is not int or size not in {10, 20}:
+            return unsupported
+        spacing = {10: {"-4": "tight", "16": "wide"}, 20: {"-8": "tight", "32": "wide"}}[size].get(raw)
+        return unsupported if spacing is None else {"letter_spacing": spacing}
 
     def _docx_run_shading(self, run: ElementTree.Element) -> dict[str, object]:
         markers = run.findall(f"{W}rPr/{W}shd")

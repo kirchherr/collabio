@@ -90,6 +90,10 @@ def _plain_runs(link: Element) -> list[Element]:
                     "smallCaps",
                     "shd",
                     "highlight",
+                    "spacing",
+                    "kern",
+                    "w",
+                    "fitText",
                 )
             }
             attribute_names = {

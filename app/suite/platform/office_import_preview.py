@@ -15,6 +15,7 @@ from suite.platform.office_document_schema import (
     FONT_FAMILIES,
     FONT_SIZES,
     HIGHLIGHT_COLORS,
+    LETTER_SPACING,
     MAX_DOCUMENT_CHARACTERS,
     PARAGRAPH_VALUES,
     TEXT_CASES,
@@ -166,6 +167,7 @@ def _run_content(
             "vertical_position",
             "text_case",
             "shading_color",
+            "letter_spacing",
         } | ({"target"} if navigation else set())
         if not {"text", "marks"}.issubset(fields) or fields - allowed:
             raise OfficeImportPreviewInvalid("parser inline run is invalid")
@@ -217,6 +219,13 @@ def _run_content(
                 raise OfficeImportPreviewInvalid("parser shading color is invalid")
             if shading != "none":
                 native_style["highlightColor"] = shading
+        if "letter_spacing" in value:
+            spacing = value["letter_spacing"]
+            if not isinstance(spacing, str) or spacing not in LETTER_SPACING:
+                raise OfficeImportPreviewInvalid("parser letter spacing is invalid")
+            if spacing != "normal" and native_style.get("fontSize") not in {10, 20}:
+                raise OfficeImportPreviewInvalid("parser letter spacing requires an admitted font size")
+            native_style["letterSpacing"] = spacing
         if native_style:
             native_marks.append({"type": "textStyle", "attrs": native_style})
         if linked:

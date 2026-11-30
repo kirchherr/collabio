@@ -23,7 +23,7 @@ INVALID_VERTICAL_POSITIONS: tuple[Any, ...] = (
     "default",
     "superscript;SECRET",
 )
-INVALID_LETTER_SPACING: tuple[Any, ...] = (None, True, [], {}, "normal", "0.1em", "default", "wide;SECRET")
+INVALID_LETTER_SPACING: tuple[Any, ...] = (None, True, [], {}, "NORMAL", "0.1em", "default", "wide;SECRET")
 INVALID_TEXT_CASES: tuple[Any, ...] = (None, True, [], {}, "lowercase", "capitalize", "default", "uppercase;SECRET")
 
 
@@ -38,7 +38,7 @@ def formatted_document() -> dict[str, Any]:
     + [{"textColor": color} for color in ("black", "slate", "red", "orange", "green", "teal", "blue", "purple")]
     + [{"highlightColor": color} for color in ("yellow", "lime", "cyan", "pink", "lavender", "gray")]
     + [{"verticalPosition": value} for value in ("superscript", "subscript")]
-    + [{"letterSpacing": value} for value in ("tight", "wide")]
+    + [{"letterSpacing": value} for value in ("normal", "tight", "wide")]
     + [{"textCase": value} for value in ("uppercase", "smallCaps")]
     + [
         {

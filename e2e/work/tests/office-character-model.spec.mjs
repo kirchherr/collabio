@@ -24,6 +24,16 @@ test("character comparison detects same-text size and color changes inside neste
   expect(describeOfficeBlock(after.content[0]).text).toContain("Schriftgröße: 12 pt; Textfarbe: Rot");
 });
 
+test("explicit normal spacing survives presentation and same-text comparison", () => {
+  expect(officeCharacterAttributes({ letterSpacing: "normal" })).toEqual({ letterSpacing: "normal" });
+  expect(officeCharacterDOMAttributes({ letterSpacing: "normal" })).toEqual({ "data-office-letter-spacing": "normal" });
+  expect(officeCharacterDescription({ letterSpacing: "normal" })).toBe("Zeichenabstand: Normal");
+  const before = { type: "doc", content: [{ type: "heading", attrs: { level: 1 }, content: [{ type: "text", text: "Title" }] }] };
+  const after = structuredClone(before);
+  after.content[0].content[0].marks = [{ type: "textStyle", attrs: { letterSpacing: "normal" } }];
+  expect(compareOfficeDocuments(before, after).counts.changed).toBe(1);
+});
+
 test("replacement keeps adjacent mark attribute boundaries and inherits the first matched text style", () => {
   const before = characterDocument();
   const result = replaceDocumentMatches(before, findDocumentMatches(before, "café 😀 Beta"), "NEW");

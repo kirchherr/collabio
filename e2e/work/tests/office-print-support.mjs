@@ -77,6 +77,10 @@ export async function installPrintProbe(page, { pdfName = null } = {}) {
             position: element.getAttribute("data-office-vertical-position"),
             css: getComputedStyle(element).verticalAlign,
           })),
+          letterSpacings: [...root.querySelectorAll("[data-office-letter-spacing]")].map((element) => ({
+            value: element.getAttribute("data-office-letter-spacing"),
+            pixels: getComputedStyle(element).letterSpacing === "normal" ? 0 : parseFloat(getComputedStyle(element).letterSpacing),
+          })),
           highlights: [...root.querySelectorAll("[data-office-highlight-color]")].map((element) => ({
             color: element.getAttribute("data-office-highlight-color"),
             rgb: getComputedStyle(element).backgroundColor,

@@ -1,14 +1,35 @@
 # Native Office Documents
 
-Status: Roadmap 252–1071 implemented and validated; ordinary tenant and production admission remain closed
-Roadmap: 252 / PLANS 113 foundation through 1071 / PLANS 932 bounded DOCX run shading
-Module: `office_documents` / version 0.9.42
-Decisions: ADR-0079 through ADR-0231; current decision: `ARCHITECTURE_DECISIONS/ADR-0231-bounded-native-office-docx-run-shading.md`
+Status: Roadmap 252–1079 implemented and validated; ordinary tenant and production admission remain closed
+Roadmap: 252 / PLANS 113 foundation through 1079 / PLANS 940 bounded DOCX letter spacing
+Module: `office_documents` / version 0.9.43
+Decisions: ADR-0079 through ADR-0232; current decision: `ARCHITECTURE_DECISIONS/ADR-0232-bounded-native-office-docx-run-letter-spacing.md`
 
-Publication: the implementation through ADR-0231 is published as `513a8803` on
+Publication: the previous implementation through ADR-0231 is published as `513a8803` on
 `kirchherr/kb-write-unit-of-work`, above the previous closeout `be6d4166`.
 Publication closeout documentation follows on the same branch.
 The current restart instructions and complete evidence hashes are in `docs/CURRENT_HANDOFF.md`.
+
+## Bounded DOCX letter spacing (Roadmap 1072–1079)
+
+Direct character spacing maps exactly to native tight/wide at explicitly validated 10 or 20 points: -4/+16 twips
+at 10 pt and -8/+32 twips at 20 pt. Zero maps to an explicit native normal override, including inherited heading
+spacing. The additive native normal enum is available to character formatting, styles and saved comparisons.
+Absence retains the old run shape; no inherited size inference or rounding is introduced.
+
+The API validates the enum and nonzero size basis independently. Malformed values, unsupported bases and spacing
+combined with explicit kerning, scaling or fit-text controls refuse preview while text stays available. Shared
+conversion preserves existing character marks in headings, lists, cells, admitted links and page breaks.
+Native size edits retain native relative-spacing behavior; absolute-spacing editing, Word metrics, style
+inheritance and DOCX round-trip fidelity remain separate scope.
+
+Focused tests passed 931/931, including native character/schema/API/PostgreSQL and style coverage. The exact
+desktop/mobile check passed 2/2, followed
+by 52/52 selected Chromium checks in 7.6 minutes with retries disabled (46 browser and six native model cases).
+All ten actual print assignments and explicit normal overrides passed. Independent equal-glyph PDF measurements
+confirm tight/normal/wide advances at both sizes within 0.12 pt subpixel tolerance; both full pages passed visual
+review. Full quality passed at 14:33 UTC on 2026-11-30 with Ruff, 1046 formatted files, Mypy over 686 sources
+and Pytest at 100 percent. Source v1 is retained; final source v2 covers the zero heading. Evidence is in the handoff.
 
 ## Bounded DOCX run shading (Roadmap 1064–1071)
 

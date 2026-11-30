@@ -59,7 +59,7 @@ TEXT_COLORS = {"black", "slate", "red", "orange", "green", "teal", "blue", "purp
 FONT_FAMILIES = {"sans", "serif", "mono"}
 HIGHLIGHT_COLORS = {"yellow", "lime", "cyan", "pink", "lavender", "gray"}
 VERTICAL_POSITIONS = {"superscript", "subscript"}
-LETTER_SPACING = {"tight", "wide"}
+LETTER_SPACING = {"normal", "tight", "wide"}
 TEXT_CASES = {"uppercase", "smallCaps"}
 PARAGRAPH_FORMAT_ATTRIBUTES = {
     "textAlign",

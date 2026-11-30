@@ -112,6 +112,7 @@
 :is(.document-page .tiptap,.office-print-document .office-print-content) [data-office-highlight-color="gray"]{background-color:#e5e7eb;box-decoration-break:clone;-webkit-box-decoration-break:clone;print-color-adjust:exact;-webkit-print-color-adjust:exact}
 :is(.document-page .tiptap,.office-print-document .office-print-content) [data-office-vertical-position="superscript"]{vertical-align:super}
 :is(.document-page .tiptap,.office-print-document .office-print-content) [data-office-vertical-position="subscript"]{vertical-align:sub}
+:is(.document-page .tiptap,.office-print-document .office-print-content) [data-office-letter-spacing="normal"]{letter-spacing:normal}
 :is(.document-page .tiptap,.office-print-document .office-print-content) [data-office-letter-spacing="tight"]{letter-spacing:-.02em}
 :is(.document-page .tiptap,.office-print-document .office-print-content) [data-office-letter-spacing="wide"]{letter-spacing:.08em}
 :is(.document-page .tiptap,.office-print-document .office-print-content) [data-office-text-case="uppercase"]{text-transform:uppercase;font-variant-caps:normal}

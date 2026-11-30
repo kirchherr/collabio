@@ -146,6 +146,10 @@ def seed_stored_docx_sources(*, report: bool = False) -> None:
     from docx_font_size_fixture import SOURCE_VERSION as font_size_source_version
     from docx_font_size_fixture import font_size_docx
     from docx_image_fixture import image_docx
+    from docx_letter_spacing_fixture import SOURCE_ID as letter_spacing_source_id
+    from docx_letter_spacing_fixture import SOURCE_TITLE as letter_spacing_source_title
+    from docx_letter_spacing_fixture import SOURCE_VERSION as letter_spacing_source_version
+    from docx_letter_spacing_fixture import letter_spacing_docx
     from docx_list_fixture import SOURCE_ID as list_source_id
     from docx_list_fixture import SOURCE_TITLE as list_source_title
     from docx_list_fixture import SOURCE_VERSION as list_source_version
@@ -216,6 +220,12 @@ def seed_stored_docx_sources(*, report: bool = False) -> None:
         title=navigation_source_title,
     )
     main(content=list_docx(), source_id=list_source_id, version=list_source_version, title=list_source_title)
+    main(
+        content=letter_spacing_docx(),
+        source_id=letter_spacing_source_id,
+        version=letter_spacing_source_version,
+        title=letter_spacing_source_title,
+    )
     main(
         content=run_shading_docx(),
         source_id=shading_source_id,

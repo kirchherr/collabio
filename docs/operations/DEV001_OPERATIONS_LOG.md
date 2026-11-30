@@ -2027,3 +2027,53 @@ Validation passed on dev001 with project `collabio`: 685 focused tests, two exac
 selected browser/model cases without retries, independent PDF inspection, full quality and eight documentation
 contracts. Publication documents are synchronized with exact scoped hashes and documentation contracts are
 repeated before the documentation-only regular push. Protected `.tmp/`, `erp_modul.md` and `review.md` remain excluded.
+
+
+## 2026-11-30 Native Office DOCX letter spacing
+
+ADR-0232 admits exact twip-to-native spacing only at a direct 10/20-point nonzero basis. Explicit zero maps to
+the additive native normal enum/UI/CSS, resetting inherited headings. Independent API enum/basis validation
+and shared run conversion preserve existing marks, source authorization, classification, provenance and confirmed save.
+
+The first seed attempt hit the immutable fixture identity guard because a new local alias collided with the
+existing paragraph-spacing alias. Unique letter_spacing_source aliases fixed it without replacing any version.
+The unmocked v1 browser proof then demonstrated seven missing spacing attributes. An ADR archive-path correction
+preceded functional checks and revalidated the eight already synchronized sources plus five unchanged docs.
+V1 focused/exact checks passed, but the v1 matrix was deliberately stopped after discovering inherited heading
+spacing. INT did not stop the own Compose client; TERM targeted only the identified own regression process under
+the workflow's held locks. Cleanup removed its test database and both health checks stayed ok. No other process
+or project was stopped. Partial artifacts remain under roadmap-1079-interrupted-v1 and roadmap-1079-check-v1.
+
+Thirteen scoped hashes guarded the normal-value extension. A Ruff nested-if finding was corrected before final
+functional acceptance, with all thirteen formatted source hashes checked again. Version v1 remains immutable;
+stored-docx-letter-spacing-v2 adds the explicit-zero heading. The source picker selects v2 and exact provenance
+is asserted. The first full quality run then found the legacy character validator test still listing normal as invalid.
+The test now admits normal positively and rejects uppercase NORMAL. Fourteen scoped source hashes guarded this
+test-only correction; focused acceptance adds the existing character schema/API/PostgreSQL suites. The completed
+browser matrix and PDFs remain valid because no product, browser or fixture code changed. The failed quality log
+remains at tmp/office0232-quality-initial-failed.log. No durable storage layout or migration changed; no reset or pull was used.
+
+Builds/tests/service actions used /home/extern/collabio and project collabio, preflight plus build.lock before
+docker.lock, with scoped synchronization under git.lock. Only work-e2e-api/work-e2e-rich-document-parser were
+recreated; stores, isolated image decoder and port 42880 were reused. postgres-test was started temporarily.
+
+Final focused tests passed 931/931 including character schema/API/PostgreSQL and named styles; exact desktop/mobile passed 2/2; selected Chromium
+passed 52/52 in 7.6 minutes without retries (46 browser and six native model cases). All ten actual print
+assignments and explicit normal overrides passed. Poppler measures equal ten-M rows with expected tight/normal/wide
+advances at 10/20 pt within 0.12 pt browser quantization. Coordinate matching handles Poppler's mixed-size line
+grouping. Both complete one-page PDFs passed visual review; heading, mixed and table labels remain present.
+
+Full quality passed at 14:33 UTC: Ruff, 1046 formatted files, Mypy over 686 sources, Pytest at 100 percent
+with the known Starlette/AnyIO warning. Fourteen source/eight evidence hashes matched after transfer; manifests
+are tmp/office0232-sources.sha256 and tmp/office0232-evidence.sha256; verifier tmp/office0232-pdf-verify.py.
+
+| Image | Image ID |
+| --- | --- |
+| `collabio-work-e2e:latest` | `sha256:b704152c8d35859e65b75e060d87a603af07c7e3267b5209643d258782ac6e1e` |
+| `collabio-work-e2e-api:latest` | `sha256:129f84b64a7ce639dd2b2aefde742fcaed2c4434f8a146924df54c8089143542` |
+| `collabio-work-e2e-rich-document-parser:latest` | `sha256:335f83982c4d0c6917d15ecc79177c8b17087c82bc9ccbf8379e84dc49275760` |
+| `collabio-quality:latest` | `sha256:b3248a8c3eda634fda572eee0b0ebc05043a01d0f92b35827ce9df8d1498c679` |
+
+Cleanup removed the temporary PostgreSQL test container. Both health endpoints returned ok; review API/parser
+remain healthy. Checks used http://127.0.0.1:8000/health and http://192.168.0.108:42880/health. The separately
+synchronized remote Git tree remains at add05b4. Protected operator files remain excluded.

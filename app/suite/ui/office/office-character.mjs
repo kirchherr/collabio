@@ -11,7 +11,7 @@ export const OFFICE_HIGHLIGHT_COLORS = Object.freeze({
   yellow: "Gelb", lime: "Hellgrün", cyan: "Hellblau", pink: "Rosa", lavender: "Lavendel", gray: "Grau",
 });
 export const OFFICE_VERTICAL_POSITIONS = Object.freeze({ superscript: "Hochgestellt", subscript: "Tiefgestellt" });
-export const OFFICE_LETTER_SPACING = Object.freeze({ tight: "Eng", wide: "Weit" });
+export const OFFICE_LETTER_SPACING = Object.freeze({ normal: "Normal", tight: "Eng", wide: "Weit" });
 export const OFFICE_TEXT_CASES = Object.freeze({ uppercase: "Großbuchstaben", smallCaps: "Kapitälchen" });
 export const OFFICE_CHARACTER_VALUES = Object.freeze({
   fontFamily: Object.freeze(Object.keys(OFFICE_FONT_FAMILIES)),

@@ -4,6 +4,65 @@ Updated: 2026-11-30
 
 ## Authoritative restart state
 
+Roadmap 1079 / PLANS 940 / ADR-0232 adds bounded direct DOCX letter spacing. Office documentation is at 0.9.43.
+The previous published closeout is `75506f39` on `kirchherr/kb-write-unit-of-work`. The letter-spacing block and its
+closeout are ready for the operator-authorized Git publication. Office remains ahead of CRM.
+
+The isolated parser maps -4/+16 twips at direct 10 pt and -8/+32 twips at direct 20 pt exactly to the existing
+tight/wide native values (-0.02em/+0.08em). Other nonzero values and missing/inexact font bases refuse preview;
+there is no rounding or inherited-size inference. Explicit zero stays distinct from absence and now sets native
+normal spacing. The additive normal enum, character/style UI option and CSS reset inherited heading spacing.
+The API independently validates the enum and nonzero font basis. Malformed markers and spacing combined with
+explicit kerning, scaling or fit-text controls refuse preview while text remains available. Shared conversion
+covers headings, lists, cells, admitted links and page breaks. Native font edits retain native relative-spacing
+behavior; absolute-spacing editing, style inheritance, full Word metrics and DOCX round-trip fidelity remain separate.
+
+Standard Work E2E seeds `work-e2e-stored-docx-letter-spacing/stored-docx-letter-spacing-v2` as a confidential source.
+Version v1 remains immutable. Version v2 adds the explicit-zero heading and is independently bound to final
+preview/save provenance. Review: `http://192.168.0.108:42880/office?review=docx-letter-spacing-adr0232`.
+
+The initial unmocked v1 stored-source run demonstrated the missing seven spacing attributes; report, screenshot
+and trace remain under `roadmap-1079-before`. A subsequent v1 run was deliberately interrupted after identifying
+the inherited-heading zero case; its partial matrix and exact checks remain under `roadmap-1079-interrupted-v1`
+and `roadmap-1079-check-v1`, with corresponding v1 logs. They are not final acceptance. The normal override and
+source v2 below close that gap without overwriting v1 or existing source versions.
+
+Focused tests passed 931/931, including native character/schema/API/PostgreSQL and style coverage. The exact
+desktop/mobile check passed 2/2. The selected
+Chromium matrix passed 52/52 in 7.6 minutes with retries disabled: 46 browser cases and six native model checks.
+It covers authorization, classification, exact provenance, confirmed save, readback, reopening, explicit normal
+heading/row overrides, mixed formatting and all ten actual print-media spacing assignments. The native model
+check retains normal in presentation and detects an explicit-normal same-text change.
+
+Independent Poppler inspection measures equal ten-M rows at both sizes. Tight/normal/wide advances match the
+admitted point adjustments over nine character intervals within 0.12 pt of browser subpixel quantization.
+Both complete one-page PDFs passed visual review without clipping or overlap; heading, mixed-format and table
+labels remain present. Poppler's font-size-dependent line grouping is handled using actual label/glyph coordinates.
+Preview captures show only the visible scrolling-preview portion; complete PDFs cover every assignment.
+
+Full quality passed at 14:33 UTC on 2026-11-30 with Ruff, 1046 format-conformant files, Mypy over 686
+sources and Pytest at 100 percent with the known Starlette/AnyIO warning. Cleanup removed the temporary PostgreSQL
+test container. Both health endpoints returned `ok`; review API/parser remain healthy. All fourteen source and
+eight evidence hashes matched after transfer to the operator workstation.
+
+| Evidence under `e2e/work/artifacts/roadmap-1079/` and `tmp/` | SHA-256 |
+| --- | --- |
+| `results.json` | `10c17d827efeb496b091dcd7824d05e7548185acda3db86c1e8b8f8d4ba63bf0` |
+| `office-docx-letter-spacing-desktop-chromium.png` | `68ddf464ba8927ba52bb78e3d25dd237b01df04c9a593dff2270a96768cfee1a` |
+| `office-docx-letter-spacing-desktop-chromium.pdf` | `9a038ecae9379bdd810e90eb36ad8d2d655768b9f6715c2b3375b9e981baf180` |
+| `office-docx-letter-spacing-mobile-chromium.png` | `d8b0a4288acaa782dbd293f569a401c6a8da0c1c900b312959544fa82556f01a` |
+| `office-docx-letter-spacing-mobile-chromium.pdf` | `09941eb9da4c2ab0b4b89435430ebdaf027044d76f22b7c0f298b92f6166db7e` |
+| `office0232-sources.sha256` | `b70208a7b4c45cceb797e768de3ea0cfd034b155ebe5766abf989bfc636bf323` |
+| `office0232-quality.log` | `932e8f6d61f5adc19a1784375daad1008bf7e591cb63d487d4969bf89b56a0ff` |
+| `office0232-pdf.log` | `e2eabfabda6769dbbb3c0b784255db6efe076ad5a699df0dd761ea4efb87bb3c` |
+
+Use dev001 at `/home/extern/collabio` with explicit project `collabio`. Read `/home/extern/AGENTS.md`, inspect
+services and ports, acquire `build.lock` before `docker.lock`, and compare scoped baselines under `git.lock`.
+Preserve the separately synchronized tree at Git HEAD `add05b4`, the review override and protected local
+`.tmp/`, `erp_modul.md` and `review.md`.
+
+## Retained Roadmap 1071 restart state (2026-11-30)
+
 Roadmap 1071 / PLANS 932 / ADR-0231 adds bounded direct DOCX run shading. The Office module documentation is at 0.9.42.
 The implementation through ADR-0231 is published as `513a8803` on `kirchherr/kb-write-unit-of-work`, above
 the previous closeout `be6d4166`. Publication documentation follows on the same branch. Office remains ahead of CRM.
@@ -6374,7 +6433,7 @@ Primary code and runbooks:
 
 ## Continuation point
 
-Resume from Roadmap 1071 / PLANS 932 / ADR-0231 and the operator's next scope. Office remains ahead of CRM under the
+Resume from Roadmap 1079 / PLANS 940 / ADR-0232 and the operator's next scope. Office remains ahead of CRM under the
 existing priority decision. Preserve exact source/version authorization, text/structure consistency,
 classification and confirmed save. External destinations, fields, exact Word pagination, live collaboration,
 productive DOCX export and WOPI retain separate gates.
@@ -6415,9 +6474,9 @@ Copyable prompt for the next chat:
 ```text
 Arbeite in C:\Users\tkirchherr\Documents\suite am Collabio-Projekt weiter. Lies AGENTS.md und
 docs/CURRENT_HANDOFF.md vollständig, anschließend den aktuellen Office-Abschnitt in PLANS.md,
-docs/ROADMAP.md, docs/modules/OFFICE_NATIVE_DOCUMENTS.md sowie ADR-0211 bis ADR-0231.
+docs/ROADMAP.md, docs/modules/OFFICE_NATIVE_DOCUMENTS.md sowie ADR-0211 bis ADR-0232.
 
-Stand: Roadmap 1071 / PLANS 932 / ADR-0231, begrenzter Import direkter DOCX-Textschattierung.
+Stand: Roadmap 1079 / PLANS 940 / ADR-0232, begrenzter Import direkter DOCX-Zeichenabstaende.
 Die Implementierung einschließlich ADR-0215 bis ADR-0231 ist bis 513a8803 auf
 kirchherr/kb-write-unit-of-work gepusht. Der Dokumentationsabschluss folgt auf demselben Branch.
 Der begrenzte Importblock ist abgeschlossen. Prüfe vor Änderungen Log und Arbeitsbaum.
@@ -6429,7 +6488,7 @@ Vorher /home/extern/AGENTS.md lesen, Projekte/Container/Ports prüfen und Koordi
 SSH: extern@192.168.0.108, Identity C:\Users\tkirchherr\.ssh\id_ed25519_collabio_dev001, HostKeyAlias=dev001.
 Remote-Git ist älter und der Arbeitsbaum enthält synchronisierte Änderungen: nichts zurücksetzen oder blind pullen.
 Review benötigt docker-compose.yml plus tmp/roadmap-310-review.override.yml, Profil work-e2e.
-Review: http://192.168.0.108:42880/office?review=docx-run-shading-adr0231
+Review: http://192.168.0.108:42880/office?review=docx-letter-spacing-adr0232
 
 .tmp/, erp_modul.md und review.md unangetastet lassen. Keine Tenant-/Pilot-/Produktionsaktivierung ableiten.
 Implementiere den nächsten geschlossenen Block, prüfe ihn angemessen auf dev001 und aktualisiere Roadmap,
