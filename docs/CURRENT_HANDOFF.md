@@ -4,6 +4,66 @@ Updated: 2026-11-30
 
 ## Authoritative restart state
 
+Roadmap 1087 / PLANS 948 / ADR-0233 adds bounded native DOCX line breaks. Office documentation is at 0.9.44.
+The previous published closeout is `44ee94b2` on `kirchherr/kb-write-unit-of-work`. The line-break block and its
+closeout are ready for the operator-authorized Git publication. Office remains ahead of CRM.
+
+Canonical LF in structured DOCX runs now creates existing native hardBreak nodes inside the same paragraph.
+Leading, repeated and trailing breaks remain in nonempty admitted paragraphs. Exact text and validated marks
+survive on surrounding text; break nodes remain unmarked. The shared conversion covers headings, lists, cells
+and existing cell-paragraph separators. Literal LF in a structured run has the same newline semantics. Legacy
+string-only parser payloads and otherwise discarded empty DOCX paragraphs retain their previous behavior.
+
+The isolated parser admits empty direct br leaves with default/textWrapping type and absent/none clearing,
+plus empty attribute-free cr leaves. Column/clearing breaks, malformed and misplaced markers add an unsupported
+structure block while existing text extraction stays available. The API independently limits expanded inline
+content to 4,000 nodes before native document validation. Existing page-break semantics, source authorization,
+exact provenance, classification and confirmed save stay intact. Internal links with control characters remain
+outside their existing admission. Floating-object clearing and full Word pagination/fidelity remain separate.
+
+Standard Work E2E seeds the confidential source
+`work-e2e-stored-docx-line-breaks/stored-docx-line-breaks-v1`.
+Review: `http://192.168.0.108:42880/office?review=docx-line-breaks-adr0233`.
+The initial unmocked stored-source browser run demonstrated zero native breaks instead of the required twelve.
+Its report, screenshot and trace remain under `roadmap-1087-before`; log: `tmp/office0233-proof-browser.log`.
+
+Focused tests passed 962/962, including native character/schema/API/PostgreSQL and style coverage.
+The targeted desktop/mobile check passed 6/6, covering line breaks, paragraph indentation and spacing.
+The selected Chromium matrix passed 54/54 in 7.8 minutes with retries disabled: 48 browser cases and six native
+model checks. It covers source denial, exact provenance,
+classification, confirmed save, exact readback, reopening and all twelve native print breaks across headings,
+body text, leading/repeated/trailing positions, mixed formatting, list items and table header/body cells.
+
+Independent Poppler inspection confirms four distinct aligned lines with compact vertical advances, the extra
+blank line from repeated breaks, and separate heading/mixed/list/header/cell lines in both one-page PDFs.
+The prior indentation positions also passed their one-point gate. Spacing uses the declared 11-point native
+print base with the same one-point tolerance; all eight label positions match Roadmap 1079 within 0.01 pt.
+Both complete pages passed visual review without clipping or overlap. Preview screenshots show only the
+visible scrolling-preview portion; complete PDFs cover all admitted content.
+
+Full quality passed at 16:22 UTC on 2026-11-30: Ruff, 1051 format-conformant files, Mypy over 688
+sources and Pytest at 100 percent with the known Starlette/AnyIO warning. Cleanup removed the temporary
+PostgreSQL test container. Both health endpoints returned ok; review API/parser remain healthy.
+All nine source and eight evidence hashes matched after transfer to the operator workstation.
+
+| Evidence under `e2e/work/artifacts/roadmap-1087/` and `tmp/` | SHA-256 |
+| --- | --- |
+| `results.json` | `647849ef07e3e90f5ac8f79733b8665d785cc4fddfe0744dd728fbe33685b89b` |
+| `office-docx-line-breaks-desktop-chromium.png` | `e2550846b8e7e66c3e4ff05392dc4dff428a6786ebe645335b6020433f49638b` |
+| `office-docx-line-breaks-desktop-chromium.pdf` | `a1173e1fa2cd8ba28a6a5f912d4a71c35da683f803de309570f5a00ed999ba6a` |
+| `office-docx-line-breaks-mobile-chromium.png` | `6f2d07d24ef93e836cabc944090c9a265681a62714b6fe30e1899eb248debf28` |
+| `office-docx-line-breaks-mobile-chromium.pdf` | `83c20316fc6117b8eebc598c689ff8e08f4b9d871d26b45c7d5ce7d90ece47d5` |
+| `office0233-sources.sha256` | `61fe14abe1c4c1fe9f66d3b93c8fc11664e1e3c1e419bb0c7dfee9411228647f` |
+| `office0233-quality.log` | `91d08262b14d9805e036c715be2849272ea57256f7e0649e690931188a07bc18` |
+| `office0233-pdf.log` | `42203878d69d81898dc3d7168fce5f2cfe4e16575553ada50d316dbf1193dc3e` |
+
+Use dev001 at `/home/extern/collabio` with explicit project `collabio`. Read `/home/extern/AGENTS.md`, inspect
+services and ports, acquire `build.lock` before `docker.lock`, and compare scoped baselines under `git.lock`.
+Preserve the separately synchronized tree at Git HEAD `add05b4`, the review override and protected local
+`.tmp/`, `erp_modul.md` and `review.md`.
+
+## Retained Roadmap 1079 restart state (2026-11-30)
+
 Roadmap 1079 / PLANS 940 / ADR-0232 adds bounded direct DOCX letter spacing. Office documentation is at 0.9.43.
 The implementation through ADR-0232 is published as `d1d83726` on `kirchherr/kb-write-unit-of-work`, above
 the previous closeout `75506f39`. Publication documentation follows on the same branch. Office remains ahead of CRM.
@@ -6434,7 +6494,7 @@ Primary code and runbooks:
 
 ## Continuation point
 
-Resume from Roadmap 1079 / PLANS 940 / ADR-0232 and the operator's next scope. Office remains ahead of CRM under the
+Resume from Roadmap 1087 / PLANS 948 / ADR-0233 and the operator's next scope. Office remains ahead of CRM under the
 existing priority decision. Preserve exact source/version authorization, text/structure consistency,
 classification and confirmed save. External destinations, fields, exact Word pagination, live collaboration,
 productive DOCX export and WOPI retain separate gates.
@@ -6475,9 +6535,9 @@ Copyable prompt for the next chat:
 ```text
 Arbeite in C:\Users\tkirchherr\Documents\suite am Collabio-Projekt weiter. Lies AGENTS.md und
 docs/CURRENT_HANDOFF.md vollständig, anschließend den aktuellen Office-Abschnitt in PLANS.md,
-docs/ROADMAP.md, docs/modules/OFFICE_NATIVE_DOCUMENTS.md sowie ADR-0211 bis ADR-0232.
+docs/ROADMAP.md, docs/modules/OFFICE_NATIVE_DOCUMENTS.md sowie ADR-0211 bis ADR-0233.
 
-Stand: Roadmap 1079 / PLANS 940 / ADR-0232, begrenzter Import direkter DOCX-Zeichenabstaende.
+Stand: Roadmap 1087 / PLANS 948 / ADR-0233, begrenzte native DOCX-Zeilenumbrueche.
 Die Implementierung einschließlich ADR-0215 bis ADR-0232 ist bis d1d83726 auf
 kirchherr/kb-write-unit-of-work gepusht. Der Dokumentationsabschluss folgt auf demselben Branch.
 Der begrenzte Importblock ist abgeschlossen. Prüfe vor Änderungen Log und Arbeitsbaum.
@@ -6489,7 +6549,7 @@ Vorher /home/extern/AGENTS.md lesen, Projekte/Container/Ports prüfen und Koordi
 SSH: extern@192.168.0.108, Identity C:\Users\tkirchherr\.ssh\id_ed25519_collabio_dev001, HostKeyAlias=dev001.
 Remote-Git ist älter und der Arbeitsbaum enthält synchronisierte Änderungen: nichts zurücksetzen oder blind pullen.
 Review benötigt docker-compose.yml plus tmp/roadmap-310-review.override.yml, Profil work-e2e.
-Review: http://192.168.0.108:42880/office?review=docx-letter-spacing-adr0232
+Review: http://192.168.0.108:42880/office?review=docx-line-breaks-adr0233
 
 .tmp/, erp_modul.md und review.md unangetastet lassen. Keine Tenant-/Pilot-/Produktionsaktivierung ableiten.
 Implementiere den nächsten geschlossenen Block, prüfe ihn angemessen auf dev001 und aktualisiere Roadmap,

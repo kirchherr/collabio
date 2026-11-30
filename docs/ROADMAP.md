@@ -754,6 +754,9 @@ Aufgaben:
 - [x] Direkte DOCX-Zeichenabstaende ohne Rundung auf native Stufen abbilden, Nichtnullwerte nur bei direkter
   10-/20-Punkt-Basis. Explizite Null in Ueberschriften und reale Zeichenweiten im PDF nachweisen
   (Roadmap 1072-1079 / PLANS 933-940).
+- [x] Direkte DOCX-Zeilenumbrueche als native Inline-Umbruchknoten erhalten. Fuehrende, wiederholte und abschliessende
+  Umbrueche innerhalb nichtleerer Absaetze begrenzen; Spalten-/Clearing-Umbrueche ablehnen und gespeicherte
+  Quelle, Wiedereroeffnen sowie reale PDF-Zeilenpositionen nachweisen (Roadmap 1080-1087 / PLANS 941-948).
 - [x] Diktat in Dokumente ueber Voice Transcript Flow (Roadmap 760-767 / PLANS 621-628).
 - [x] Text-to-Speech Adapter Interface (Roadmap 768-775 / PLANS 629-636).
 - [x] Tests: AI darf Business Record nicht automatisch committen (Roadmap 641-647 / PLANS 502-508).

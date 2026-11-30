@@ -19,7 +19,8 @@ const indentation = [
 
 async function verifyIndentation(root) {
   const nodes = root.locator("h1[data-office-indent-left],p[data-office-indent-left]");
-  await expect(nodes).toHaveText(["EINZUGKOPF", "BASISLINKS", "LINKSEINZUG", "RECHTSBASIS", "RECHTSEINZUG", "ERSTZEILE FOLGEZEILE", "HAENGEERSTE HAENGEFOLGE"]);
+  await expect(nodes).toHaveText(["EINZUGKOPF", "BASISLINKS", "LINKSEINZUG", "RECHTSBASIS", "RECHTSEINZUG", "ERSTZEILE FOLGEZEILE", "HAENGEERSTE HAENGEFOLGE"], { useInnerText: true });
+  for (const index of [5, 6]) await expect(nodes.nth(index).locator("br:not(.ProseMirror-trailingBreak)")).toHaveCount(1);
   for (const [index, attrs] of indentation.entries()) {
     const node = nodes.nth(index);
     await expect(node).toHaveAttribute("data-office-indent-left", String(attrs.indentLeft));

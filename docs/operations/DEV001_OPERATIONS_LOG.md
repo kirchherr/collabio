@@ -2090,3 +2090,69 @@ Validation passed on dev001 with project `collabio`: 931 focused tests including
 desktop/mobile cases, 52 selected browser/model cases without retries, independent PDF inspection, full quality
 and eight documentation contracts. Publication documents are synchronized with exact scoped hashes and the
 documentation checks are repeated before their regular push. Protected `.tmp/`, `erp_modul.md` and `review.md` remain excluded.
+
+
+## 2026-11-30 Native Office DOCX line breaks
+
+ADR-0233 maps canonical LF from structured runs to existing native hardBreak nodes in the same paragraph.
+Exact surrounding text/marks and leading/repeated/trailing breaks remain in nonempty admitted paragraphs.
+The isolated parser admits empty direct default/textWrapping br leaves with absent/none clearing and empty
+attribute-free cr leaves. Unsupported types, clearing, malformed and misplaced markers add an unsupported
+canonical block while text extraction remains available. The API bounds expanded inline content to 4,000 nodes.
+Existing page breaks, source authorization, provenance, classification and confirmed save retain their contracts.
+
+The initial unmocked stored-source proof showed zero native breaks instead of twelve. Its report/screenshot/trace
+remain under roadmap-1087-before, with tmp/office0233-proof-browser.log. Standard seeding uses unique aliases for
+work-e2e-stored-docx-line-breaks/stored-docx-line-breaks-v1, retaining every existing immutable source version.
+
+The first focused run passed 961 cases; one new expectation omitted the existing empty paragraph attrs object.
+That expectation was corrected after retrieving and checking all seven formatted source hashes. The failed log
+remains at tmp/office0233-focused-initial.log. No product code changed for this test-only correction.
+
+The first matrix passed fourteen cases before an existing indentation check exposed textContent semantics:
+real br nodes do not contribute newline text. Indentation and analogous spacing assertions now use visible
+innerText and separately require native break counts. Nine scoped source hashes guarded this test-only update.
+The first matrix and two-case exact check remain under roadmap-1087-initial and roadmap-1087-check-initial,
+with corresponding initial logs. The final six-case targeted check and full matrix below supersede them.
+No product, Python test or source fixture changed after the 962-case focused acceptance.
+
+All actions used /home/extern/collabio and project collabio. Preflight checked projects, containers and ports;
+build.lock preceded docker.lock, with exact baseline comparison under git.lock before scoped synchronization.
+Only review API/parser were recreated; existing stores, isolated image decoder and port 42880 were reused.
+postgres-test was temporary. No migration, reset, remote pull, production activation or other-project change occurred.
+
+Focused tests passed 962/962 including native character/schema/API/PostgreSQL and styles. Exact desktop/mobile
+passed 6/6 across line breaks, indentation and spacing; selected Chromium passed 54/54 in 7.8 minutes
+without retries (48 browser, six native model cases).
+All twelve print breaks, exact save/reopen and security/provenance checks passed. Independent Poppler inspection
+confirms four distinct aligned lines, a repeated-break blank line and heading/mixed/list/header/cell lines.
+An initial inspection assumed identical baseline advances; marked text around unmarked native breaks gives a
+slightly different final-line advance. The independent gate now asserts distinct aligned compact lines and a
+blank-line gap between 1.5 and 2.5 ordinary line advances, rather than inferring Word line metrics. No product
+code changed for this inspection correction. Both full one-page PDFs passed visual review. Source/evidence
+manifests contain nine/eight verified hashes.
+
+The repeated legacy spacing formula initially failed by compounding a quantized measured single-line advance.
+Comparison with Roadmap 1079 and the retained Roadmap 1007 PDFs showed identical positions before this block.
+Four isolated CSS print variants did not change those positions. An inline-style diagnostic was blocked by CSP;
+using the existing stylesheet CSSOM retained the policy unchanged. No product stylesheet was modified.
+The corrected independent spacing calculation uses the existing declared 11-point native print font with the
+original one-point tolerance, and separately matches all eight label x/y positions against Roadmap 1079 within
+0.01 pt on both devices. Legacy indentation positions pass unchanged. The failed PDF gate remains in
+tmp/office0233-pdf-initial.log; diagnostic artifacts are under roadmap-1087-css-diagnostic. The completed 54-case
+matrix was retained because only the independent inspection changed; full quality then passed on the same nine sources.
+
+Full quality passed at 16:22 UTC: Ruff, 1051 formatted files, Mypy over 688 sources and Pytest at 100 percent
+with the known Starlette/AnyIO warning. Verifier: tmp/office0233-pdf-verify.py; manifests:
+tmp/office0233-sources.sha256 and tmp/office0233-evidence.sha256.
+
+| Image | Image ID |
+| --- | --- |
+| `collabio-work-e2e:latest` | `sha256:6c5c247c1bc8a2e1c082afa9f20bbdb89ddac21e6f6864197c93553a36cbc83c` |
+| `collabio-work-e2e-api:latest` | `sha256:79a5d4e7715dc32bfd9ecc534a9f3f0d4f85524ac297589ef82f39e7e0b0f51b` |
+| `collabio-work-e2e-rich-document-parser:latest` | `sha256:7ed98f4127af3b337cab4c72aa9143bb8bf1931b660202af9bfc1a53e821e26a` |
+| `collabio-quality:latest` | `sha256:3580105c32da5fafa242038990b9f7c8606d50b1cfad61b96e9e7a4ee9b5a1ff` |
+
+Cleanup removed the temporary PostgreSQL test container. Both health endpoints returned ok and review API/parser
+remain healthy. Checks used http://127.0.0.1:8000/health and http://192.168.0.108:42880/health. The separately
+synchronized remote Git tree remains at add05b4. Protected operator files remain excluded.

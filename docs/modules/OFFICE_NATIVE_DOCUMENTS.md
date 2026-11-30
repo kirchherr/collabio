@@ -1,14 +1,35 @@
 # Native Office Documents
 
-Status: Roadmap 252–1079 implemented and validated; ordinary tenant and production admission remain closed
-Roadmap: 252 / PLANS 113 foundation through 1079 / PLANS 940 bounded DOCX letter spacing
-Module: `office_documents` / version 0.9.43
-Decisions: ADR-0079 through ADR-0232; current decision: `ARCHITECTURE_DECISIONS/ADR-0232-bounded-native-office-docx-run-letter-spacing.md`
+Status: Roadmap 252–1087 implemented and validated; ordinary tenant and production admission remain closed
+Roadmap: 252 / PLANS 113 foundation through 1087 / PLANS 948 bounded DOCX line breaks
+Module: `office_documents` / version 0.9.44
+Decisions: ADR-0079 through ADR-0233; current decision: `ARCHITECTURE_DECISIONS/ADR-0233-bounded-native-office-docx-line-breaks.md`
 
-Publication: the implementation through ADR-0232 is published as `d1d83726` on
+Publication: the previous implementation through ADR-0232 is published as `d1d83726` on
 `kirchherr/kb-write-unit-of-work`, above the previous closeout `75506f39`.
 Publication closeout documentation follows on the same branch.
 The current restart instructions and complete evidence hashes are in `docs/CURRENT_HANDOFF.md`.
+
+## Bounded DOCX line breaks (Roadmap 1080–1087)
+
+Canonical LF in structured runs maps to existing native hardBreak nodes inside the same paragraph. Leading,
+repeated and trailing breaks remain in nonempty admitted paragraphs. Surrounding text retains its exact marks;
+break nodes remain unmarked. Shared conversion covers headings, lists, cells and cell-paragraph separators.
+The legacy string-only contract and otherwise discarded empty DOCX paragraphs remain unchanged.
+
+The parser admits empty direct textWrapping/default br leaves with absent/none clearing and attribute-free cr.
+Unsupported types, clearing, malformed or misplaced markers add an unsupported structure block while existing
+text extraction remains available. The API independently bounds expanded inline content to 4,000 nodes, then
+applies normal document validation. Existing page breaks, source authorization, provenance, classification and
+confirmed save retain their contracts. Column breaks, floating-object clearing and full Word fidelity remain separate.
+
+Focused tests passed 962/962, including native character/schema/API/PostgreSQL and styles. The targeted
+desktop/mobile check passed 6/6, covering line breaks, indentation and spacing. The selected Chromium matrix
+passed 54/54 in 7.8 minutes without retries (48 browser and six native model cases). All twelve native print
+breaks passed. Independent Poppler inspection
+confirms distinct aligned body lines, the repeated-break blank line and the remaining context pairs.
+Both full pages passed visual review. Full quality passed at 16:22 UTC on 2026-11-30 with Ruff, 1051
+formatted files, Mypy over 688 sources and Pytest at 100 percent. Evidence hashes are in the handoff.
 
 ## Bounded DOCX letter spacing (Roadmap 1072–1079)
 

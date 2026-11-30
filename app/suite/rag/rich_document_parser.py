@@ -316,6 +316,8 @@ class RichDocumentParserWorker:
         lists.flush()
         if lists.unsupported:
             blocks.insert(0, {"kind": "unsupported_list_layout"})
+        if not self._docx_line_breaks_supported(body):
+            blocks.insert(0, {"kind": "unsupported_line_break"})
         if unsupported_alignment:
             blocks.insert(0, {"kind": "unsupported_paragraph_alignment"})
         if unsupported_spacing:
@@ -325,6 +327,26 @@ class RichDocumentParserWorker:
         if unsupported_pagination:
             blocks.insert(0, {"kind": "unsupported_paragraph_pagination"})
         return "\n".join(text_lines), tuple(blocks)
+
+    def _docx_line_breaks_supported(self, body: ElementTree.Element) -> bool:
+        for parent in body.iter():
+            for node in parent:
+                if node.tag not in {f"{W}br", f"{W}cr"}:
+                    continue
+                if node.tag == f"{W}br" and node.get(f"{W}type") == "page":
+                    continue
+                if parent.tag != f"{W}r" or len(node) or (node.text or "").strip() or (node.tail or "").strip():
+                    return False
+                if node.tag == f"{W}cr":
+                    if node.attrib:
+                        return False
+                elif (
+                    set(node.attrib) - {f"{W}type", f"{W}clear"}
+                    or node.get(f"{W}type", "textWrapping") != "textWrapping"
+                    or node.get(f"{W}clear", "none") != "none"
+                ):
+                    return False
+        return True
 
     def _docx_paragraph_text(self, paragraph: ElementTree.Element) -> str:
         return self._docx_runs_text(self._docx_paragraph_runs(paragraph))

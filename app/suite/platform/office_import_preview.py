@@ -142,6 +142,8 @@ def _run_content(
     content: list[dict[str, Any]] = []
     plain_parts: list[str] = []
     for value in values:
+        if len(content) >= 4_000:
+            raise OfficeImportPreviewInvalid("parser inline structure is invalid")
         if not isinstance(value, dict):
             raise OfficeImportPreviewInvalid("parser inline run is invalid")
         if navigation and set(value) == {"bookmark"}:
@@ -234,7 +236,18 @@ def _run_content(
             native_marks.append({"type": "crossReference", "attrs": {"targetId": value["target"]}})
         if native_marks:
             node["marks"] = native_marks
-        content.append(node)
+        # Canonical inline LF represents an in-paragraph break, including cell
+        # paragraph separators. Keep native break nodes unmarked; surrounding
+        # text retains the run's validated marks and character attributes.
+        if len(content) + text.count("\n") > 4_000:
+            raise OfficeImportPreviewInvalid("parser inline structure is invalid")
+        for index, part in enumerate(text.split("\n")):
+            if index:
+                content.append({"type": "hardBreak"})
+            if part:
+                content.append({**node, "text": part})
+            if len(content) > 4_000:
+                raise OfficeImportPreviewInvalid("parser inline structure is invalid")
         plain_parts.append(text)
     return content, "".join(plain_parts)
 

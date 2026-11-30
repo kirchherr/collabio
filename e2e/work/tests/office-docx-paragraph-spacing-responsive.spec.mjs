@@ -17,7 +17,8 @@ const spacing = [
 
 async function verifySpacing(root) {
   const nodes = root.locator("h1[data-office-line-spacing],p[data-office-line-spacing]");
-  await expect(nodes).toHaveText(["ABSTANDKOPF", "EINFACH1 EINFACH2", "DOPPELT1 DOPPELT2", "DANACH", "ABSTAND24 ZEILEN15"]);
+  await expect(nodes).toHaveText(["ABSTANDKOPF", "EINFACH1 EINFACH2", "DOPPELT1 DOPPELT2", "DANACH", "ABSTAND24 ZEILEN15"], { useInnerText: true });
+  for (const index of [1, 2, 4]) await expect(nodes.nth(index).locator("br:not(.ProseMirror-trailingBreak)")).toHaveCount(1);
   for (const [index, attrs] of spacing.entries()) {
     const node = nodes.nth(index);
     await expect(node).toHaveAttribute("data-office-spacing-before", String(attrs.spacingBefore));
