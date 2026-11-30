@@ -5,8 +5,8 @@ Updated: 2026-11-30
 ## Authoritative restart state
 
 Roadmap 1079 / PLANS 940 / ADR-0232 adds bounded direct DOCX letter spacing. Office documentation is at 0.9.43.
-The previous published closeout is `75506f39` on `kirchherr/kb-write-unit-of-work`. The letter-spacing block and its
-closeout are ready for the operator-authorized Git publication. Office remains ahead of CRM.
+The implementation through ADR-0232 is published as `d1d83726` on `kirchherr/kb-write-unit-of-work`, above
+the previous closeout `75506f39`. Publication documentation follows on the same branch. Office remains ahead of CRM.
 
 The isolated parser maps -4/+16 twips at direct 10 pt and -8/+32 twips at direct 20 pt exactly to the existing
 tight/wide native values (-0.02em/+0.08em). Other nonzero values and missing/inexact font bases refuse preview;
@@ -44,6 +44,7 @@ Full quality passed at 14:33 UTC on 2026-11-30 with Ruff, 1046 format-conformant
 sources and Pytest at 100 percent with the known Starlette/AnyIO warning. Cleanup removed the temporary PostgreSQL
 test container. Both health endpoints returned `ok`; review API/parser remain healthy. All fourteen source and
 eight evidence hashes matched after transfer to the operator workstation.
+Eight documentation contracts passed on dev001 after exact synchronization of the five documentation files.
 
 | Evidence under `e2e/work/artifacts/roadmap-1079/` and `tmp/` | SHA-256 |
 | --- | --- |
@@ -6477,7 +6478,7 @@ docs/CURRENT_HANDOFF.md vollständig, anschließend den aktuellen Office-Abschni
 docs/ROADMAP.md, docs/modules/OFFICE_NATIVE_DOCUMENTS.md sowie ADR-0211 bis ADR-0232.
 
 Stand: Roadmap 1079 / PLANS 940 / ADR-0232, begrenzter Import direkter DOCX-Zeichenabstaende.
-Die Implementierung einschließlich ADR-0215 bis ADR-0231 ist bis 513a8803 auf
+Die Implementierung einschließlich ADR-0215 bis ADR-0232 ist bis d1d83726 auf
 kirchherr/kb-write-unit-of-work gepusht. Der Dokumentationsabschluss folgt auf demselben Branch.
 Der begrenzte Importblock ist abgeschlossen. Prüfe vor Änderungen Log und Arbeitsbaum.
 Setze bei einer neuen Aufgabenstellung auf dem verifizierten Stand auf. Office hat Vorrang vor CRM.

@@ -5,8 +5,8 @@ Roadmap: 252 / PLANS 113 foundation through 1079 / PLANS 940 bounded DOCX letter
 Module: `office_documents` / version 0.9.43
 Decisions: ADR-0079 through ADR-0232; current decision: `ARCHITECTURE_DECISIONS/ADR-0232-bounded-native-office-docx-run-letter-spacing.md`
 
-Publication: the previous implementation through ADR-0231 is published as `513a8803` on
-`kirchherr/kb-write-unit-of-work`, above the previous closeout `be6d4166`.
+Publication: the implementation through ADR-0232 is published as `d1d83726` on
+`kirchherr/kb-write-unit-of-work`, above the previous closeout `75506f39`.
 Publication closeout documentation follows on the same branch.
 The current restart instructions and complete evidence hashes are in `docs/CURRENT_HANDOFF.md`.
 
