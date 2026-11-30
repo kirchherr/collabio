@@ -5,8 +5,8 @@ Roadmap: 252 / PLANS 113 foundation through 1071 / PLANS 932 bounded DOCX run sh
 Module: `office_documents` / version 0.9.42
 Decisions: ADR-0079 through ADR-0231; current decision: `ARCHITECTURE_DECISIONS/ADR-0231-bounded-native-office-docx-run-shading.md`
 
-Publication: the previous implementation through ADR-0230 is published as `d304ba5c` on
-`kirchherr/kb-write-unit-of-work`, above the previous closeout `f21b3534`.
+Publication: the implementation through ADR-0231 is published as `513a8803` on
+`kirchherr/kb-write-unit-of-work`, above the previous closeout `be6d4166`.
 Publication closeout documentation follows on the same branch.
 The current restart instructions and complete evidence hashes are in `docs/CURRENT_HANDOFF.md`.
 

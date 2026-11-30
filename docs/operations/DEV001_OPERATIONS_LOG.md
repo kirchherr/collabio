@@ -2014,3 +2014,16 @@ tmp/office0231-sources.sha256 and tmp/office0231-evidence.sha256, verifier tmp/o
 Cleanup removed the temporary PostgreSQL test container. Both health endpoints returned ok; review API/parser
 remain healthy. Health checks used http://127.0.0.1:8000/health and http://192.168.0.108:42880/health.
 The separately synchronized remote tree remains at add05b4. Protected operator files remain excluded.
+
+
+### Roadmap 1071 publication closeout
+
+The operator-authorized regular push published implementation `513a8803` above `be6d4166` on
+`kirchherr/kb-write-unit-of-work`. Fourteen explicitly selected files contain nine verified source/decision
+files and five verified documentation files. No force push, reset or remote pull was used; the separately
+synchronized dev001 Git tree remains at `add05b4`.
+
+Validation passed on dev001 with project `collabio`: 685 focused tests, two exact desktop/mobile cases, 49
+selected browser/model cases without retries, independent PDF inspection, full quality and eight documentation
+contracts. Publication documents are synchronized with exact scoped hashes and documentation contracts are
+repeated before the documentation-only regular push. Protected `.tmp/`, `erp_modul.md` and `review.md` remain excluded.
