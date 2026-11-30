@@ -5,8 +5,8 @@ Roadmap: 252 / PLANS 113 foundation through 1087 / PLANS 948 bounded DOCX line b
 Module: `office_documents` / version 0.9.44
 Decisions: ADR-0079 through ADR-0233; current decision: `ARCHITECTURE_DECISIONS/ADR-0233-bounded-native-office-docx-line-breaks.md`
 
-Publication: the previous implementation through ADR-0232 is published as `d1d83726` on
-`kirchherr/kb-write-unit-of-work`, above the previous closeout `75506f39`.
+Publication: the implementation through ADR-0233 is published as `f73f0cc4` on
+`kirchherr/kb-write-unit-of-work`, above the previous closeout `44ee94b2`.
 Publication closeout documentation follows on the same branch.
 The current restart instructions and complete evidence hashes are in `docs/CURRENT_HANDOFF.md`.
 

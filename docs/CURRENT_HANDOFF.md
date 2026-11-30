@@ -5,8 +5,8 @@ Updated: 2026-11-30
 ## Authoritative restart state
 
 Roadmap 1087 / PLANS 948 / ADR-0233 adds bounded native DOCX line breaks. Office documentation is at 0.9.44.
-The previous published closeout is `44ee94b2` on `kirchherr/kb-write-unit-of-work`. The line-break block and its
-closeout are ready for the operator-authorized Git publication. Office remains ahead of CRM.
+The implementation through ADR-0233 is published as `f73f0cc4` on `kirchherr/kb-write-unit-of-work`, above
+the previous closeout `44ee94b2`. Publication documentation follows on the same branch. Office remains ahead of CRM.
 
 Canonical LF in structured DOCX runs now creates existing native hardBreak nodes inside the same paragraph.
 Leading, repeated and trailing breaks remain in nonempty admitted paragraphs. Exact text and validated marks
@@ -45,6 +45,7 @@ Full quality passed at 16:22 UTC on 2026-11-30: Ruff, 1051 format-conformant fil
 sources and Pytest at 100 percent with the known Starlette/AnyIO warning. Cleanup removed the temporary
 PostgreSQL test container. Both health endpoints returned ok; review API/parser remain healthy.
 All nine source and eight evidence hashes matched after transfer to the operator workstation.
+Eight documentation contracts passed on dev001 after exact synchronization of the five documentation files.
 
 | Evidence under `e2e/work/artifacts/roadmap-1087/` and `tmp/` | SHA-256 |
 | --- | --- |
@@ -6538,7 +6539,7 @@ docs/CURRENT_HANDOFF.md vollständig, anschließend den aktuellen Office-Abschni
 docs/ROADMAP.md, docs/modules/OFFICE_NATIVE_DOCUMENTS.md sowie ADR-0211 bis ADR-0233.
 
 Stand: Roadmap 1087 / PLANS 948 / ADR-0233, begrenzte native DOCX-Zeilenumbrueche.
-Die Implementierung einschließlich ADR-0215 bis ADR-0232 ist bis d1d83726 auf
+Die Implementierung einschließlich ADR-0215 bis ADR-0233 ist bis f73f0cc4 auf
 kirchherr/kb-write-unit-of-work gepusht. Der Dokumentationsabschluss folgt auf demselben Branch.
 Der begrenzte Importblock ist abgeschlossen. Prüfe vor Änderungen Log und Arbeitsbaum.
 Setze bei einer neuen Aufgabenstellung auf dem verifizierten Stand auf. Office hat Vorrang vor CRM.
