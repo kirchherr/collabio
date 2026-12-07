@@ -78,7 +78,7 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     assert "httpx==0.28.1" in requirements
     assert "httpx==0.28.1" not in dev_requirements
     assert "httpx2==2.9.1" in dev_requirements
-    assert "Pillow==12.3.0" in preview_requirements
+    assert "Pillow==13.0.0" in preview_requirements
 
     assert dockerfile.count("pip install --require-hashes --requirement") == 4
     image_stage = dockerfile.split("FROM base AS office-image-decoder", 1)[1].split("\nFROM ", 1)[0]
@@ -134,7 +134,7 @@ def test_runtime_and_development_dependency_graphs_are_transitively_hash_locked(
     for path in (REQUIREMENTS_PATH, RUNTIME_LOCK_PATH, DEV_LOCK_PATH):
         assert re.search(r"^cryptography==51\.0\.1(?: |$)", path.read_text(encoding="utf-8"), re.MULTILINE)
     assert "pytest==9.0.3" in dev_lock
-    assert "pillow==12.3.0" in preview_lock
+    assert "pillow==13.0.0" in preview_lock
 
 
 def test_dependency_lock_regeneration_is_atomic_and_host_portable() -> None:
