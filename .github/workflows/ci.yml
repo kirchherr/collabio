@@ -55,7 +55,7 @@ jobs:
         run: docker build --provenance=false --target runtime --tag "${RUNTIME_IMAGE}" .
 
       - name: Smoke-test non-root runtime
-        run: docker run --rm "${RUNTIME_IMAGE}" python -W error -c "import os; import main; assert os.geteuid() == 10001"
+        run: docker run --network none --rm -i "${RUNTIME_IMAGE}" python -W error - < tools/runtime_image_smoke.py
 
       - name: Create evidence directory
         run: mkdir -p artifacts
@@ -63,7 +63,6 @@ jobs:
       - name: Scan repository dependencies, secrets, and configuration
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         env:
-          TRIVY_VEX: ${{ github.workspace }}/security/vex/collabio.openvex.json
           TRIVY_SHOW_SUPPRESSED: "true"
         with:
           version: v0.73.0
@@ -80,7 +79,6 @@ jobs:
       - name: Scan runtime image
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         env:
-          TRIVY_VEX: ${{ github.workspace }}/security/vex/collabio.openvex.json
           TRIVY_SHOW_SUPPRESSED: "true"
         with:
           version: v0.73.0

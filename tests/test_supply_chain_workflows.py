@@ -1,6 +1,5 @@
 import json
 import re
-from datetime import UTC, datetime
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -40,6 +39,11 @@ def test_all_github_actions_use_immutable_commit_references() -> None:
     assert all(IMMUTABLE_ACTION_REF.fullmatch(reference) for reference in references)
 
 
+def test_release_build_context_excludes_operator_data_and_evidence() -> None:
+    exclusions = set((REPO_ROOT / ".dockerignore").read_text(encoding="utf-8").splitlines())
+    assert {"data", ".provider-runtime", "backups/", "tmp/", ".tmp/", "e2e/work/artifacts/"} <= exclusions
+
+
 def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     dockerfile = DOCKERFILE_PATH.read_text(encoding="utf-8")
     base_stages = [line for line in dockerfile.splitlines() if line.endswith(" AS base")]
@@ -61,7 +65,9 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     assert office_tooling is not None
     assert f"    image: {office_frontend_stages[0].split()[1]}\n" in office_tooling.group(1)
     assert "ARG LIBUUID_VERSION=2.42.3-r1" in dockerfile
-    assert 'RUN apk add --no-cache "libuuid=${LIBUUID_VERSION}"' in dockerfile
+    base = dockerfile.split(" AS base\n", 1)[1].split("\nFROM ", 1)[0]
+    assert "RUN apk add --no-cache" in base
+    assert '"libuuid=${LIBUUID_VERSION}"' in base
     assert 'package-ecosystem: "docker"' in dependabot
     assert 'directory: "/"' in dependabot
     assert 'interval: "weekly"' in dependabot
@@ -76,7 +82,7 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
 
     assert dockerfile.count("pip install --require-hashes --requirement") == 4
     image_stage = dockerfile.split("FROM base AS office-image-decoder", 1)[1].split("\nFROM ", 1)[0]
-    assert "ARG GHOSTSCRIPT_VERSION=10.07.1-r0" in image_stage
+    assert "ARG GHOSTSCRIPT_VERSION=10.08.0-r0" in image_stage
     assert '"ghostscript=${GHOSTSCRIPT_VERSION}"' in image_stage
     assert "ARG PY3_CAIROSVG_VERSION=2.9.0-r0" in image_stage
     assert '"py3-cairosvg=${PY3_CAIROSVG_VERSION}"' in image_stage
@@ -125,7 +131,8 @@ def test_runtime_and_development_dependency_graphs_are_transitively_hash_locked(
     assert "sh docker/regenerate-dependency-locks.sh" in dev_lock
     assert "sh docker/regenerate-dependency-locks.sh" in preview_lock
     assert "fastapi==0.141.1" in runtime_lock
-    assert "cryptography==49.0.0" in runtime_lock
+    for path in (REQUIREMENTS_PATH, RUNTIME_LOCK_PATH, DEV_LOCK_PATH):
+        assert re.search(r"^cryptography==51\.0\.1(?: |$)", path.read_text(encoding="utf-8"), re.MULTILINE)
     assert "pytest==9.0.3" in dev_lock
     assert "pillow==12.3.0" in preview_lock
 
@@ -154,7 +161,7 @@ def test_ci_supply_chain_gate_scans_runtime_and_publishes_sbom() -> None:
     assert "needs: quality" in workflow
     assert "docker build --provenance=false --target runtime" in workflow
     assert "Smoke-test non-root runtime" in workflow
-    assert "python -W error -c" in workflow
+    assert "python -W error - < tools/runtime_image_smoke.py" in workflow
     assert "scanners: vuln,secret,misconfig" in workflow
     assert "scanners: license" in workflow
     assert "severity: HIGH,CRITICAL" in workflow
@@ -164,7 +171,7 @@ def test_ci_supply_chain_gate_scans_runtime_and_publishes_sbom() -> None:
     assert "format: cyclonedx" in workflow
     assert "artifacts/collabio-runtime.cdx.json" in workflow
     assert "retention-days: 30" in workflow
-    assert workflow.count("TRIVY_VEX:") == 2
+    assert "TRIVY_VEX:" not in workflow
     assert workflow.count("TRIVY_SHOW_SUPPRESSED:") == 2
     assert workflow.count("skip-files:") == 4
     assert workflow.count("version: v0.73.0") == 5
@@ -209,7 +216,7 @@ def test_release_tags_require_quality_scans_sboms_and_attestations_for_both_imag
     assert "artifacts/image-digest.txt" in workflow
     assert 'IMAGE_DIGEST="${IMAGE_REFERENCE##*@}"' in workflow
     assert "Smoke-test non-root runtime" in workflow
-    assert "python -W error -c" in workflow
+    assert "python -W error - < tools/runtime_image_smoke.py" in workflow
     assert "docker save --output" in workflow
     assert "format: cyclonedx" in workflow
     assert "docker build --provenance=false --target preview-renderer" in workflow
@@ -226,7 +233,7 @@ def test_release_tags_require_quality_scans_sboms_and_attestations_for_both_imag
     assert "subject-path:" not in workflow
     assert "sha256sum" in workflow
     assert "retention-days: 90" in workflow
-    assert workflow.count("TRIVY_VEX:") == 2
+    assert "TRIVY_VEX:" not in workflow
     assert workflow.count("TRIVY_SHOW_SUPPRESSED:") == 2
     assert workflow.count("skip-files:") == 6
     assert workflow.count("version: v0.73.0") == 6
@@ -271,7 +278,7 @@ def test_supply_chain_runbook_defines_failure_and_exception_culture() -> None:
     assert "gh attestation verify" in runbook
 
 
-def test_openvex_decision_is_exact_current_and_code_reachability_guarded() -> None:
+def test_retired_openvex_decision_remains_scoped_to_cryptography_49() -> None:
     vex = json.loads(VEX_PATH.read_text(encoding="utf-8"))
     register = json.loads(VEX_REGISTER_PATH.read_text(encoding="utf-8"))
     statement = vex["statements"][0]
@@ -288,7 +295,7 @@ def test_openvex_decision_is_exact_current_and_code_reachability_guarded() -> No
     assert decision["owner"]
     assert decision["reviewer"]
     assert decision["upstream_reference"].startswith("https://github.com/pyca/cryptography/")
-    assert datetime.fromisoformat(decision["expires_at"]).replace(tzinfo=UTC) > datetime.now(UTC)
+    assert decision["expires_at"] == "2026-12-06"
 
     application_source = "\n".join(path.read_text(encoding="utf-8") for path in sorted(APP_PATH.rglob("*.py"))).lower()
     assert "pkcs7" not in application_source

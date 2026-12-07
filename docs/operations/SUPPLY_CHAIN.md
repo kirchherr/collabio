@@ -28,6 +28,11 @@ the runtime container image, CI actions, SBOMs, and tagged release artifacts.
 
 ## Dependency Locks
 
+The CI and tagged-release smoke tests read `tools/runtime_image_smoke.py` through stdin inside the built
+runtime image. The test boots the application as UID 10001, loads the packaged KMS, storage, retention,
+legacy SQL and module policies, and checks the continuity status with no production evidence supplied.
+The expected state is `missing` with runtime enablement and pilot traffic both disabled.
+
 The lock generator is uv 0.12.2 in an official Python 3.12 Alpine image pinned by manifest digest. It is available
 only through the **tooling** Compose profile and is not copied into development or runtime images.
 
@@ -160,6 +165,10 @@ URL, version, vulnerability, and execution-path assessment in `security/vex/`. T
 records role ownership, upstream evidence, compensating control, review date, and hard expiry. CI fails after expiry or
 as soon as prohibited vulnerable functionality enters application code. A dependency update, upstream-advisory change,
 or new use of the affected API requires a new assessment and a versioned VEX statement.
+
+The cryptography 49.0.0 decision expired on 2026-12-06. Its statement and register entry remain as
+historical evidence. CI and tagged releases scan the replacement 51.0.1 dependency without that statement.
+The upstream fix first shipped in 50.0.0. [Upstream advisory](https://github.com/pyca/cryptography/security/advisories/GHSA-g6cj-pr64-35w5)
 
 ## Tool Updates
 

@@ -35,6 +35,8 @@ class PolicyEngine:
         model = self.model_registry.get(request.model_id)
         if model.model_id not in tenant_policy.allowed_model_ids:
             raise PolicyViolation("Model is not allowed for this tenant")
+        if model.deployment != "local" and not tenant_policy.external_ai_enabled:
+            raise PolicyViolation("External AI is disabled for this tenant")
         if request.purpose in model.blocked_for:
             raise PolicyViolation("Model is blocked for this purpose")
         if request.purpose not in model.approved_for:

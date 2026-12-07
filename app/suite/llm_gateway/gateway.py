@@ -1,4 +1,4 @@
-from suite.ai_control_plane.audit import InMemoryAuditLogger
+from suite.ai_control_plane.audit import InMemoryAuditLogger, stable_hash
 from suite.ai_control_plane.models import InferenceRequest, InferenceResponse, TenantPolicy, UserContext
 from suite.ai_control_plane.policy import PolicyEngine
 from suite.ai_control_plane.registries import InMemoryModelRegistry, InMemoryPromptRegistry
@@ -47,7 +47,12 @@ class LocalLLMGateway:
             source_object_ids=request.source_object_ids,
             input_text=request.input_text,
             output_text=answer,
-            metadata={"purpose": request.purpose, "risk_level": request.risk_level},
+            metadata={
+                "purpose": request.purpose,
+                "risk_level": request.risk_level,
+                "rendered_prompt_hash": stable_hash(prompt),
+                "context_hash": stable_hash(sources_text),
+            },
         )
         return InferenceResponse(
             answer=answer,

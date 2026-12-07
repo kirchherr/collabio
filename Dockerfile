@@ -6,7 +6,7 @@ COPY frontend/office/build.mjs ./
 COPY app/suite/ui/office/ ./src/
 RUN npm run build
 
-FROM python:3.12-alpine@sha256:b64631e04e4920160c50fbe8d8df828f7f35f06f425cb44aa09bca53e708a35a AS base
+FROM python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89 AS base
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -15,7 +15,17 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1
 ENV PIP_ROOT_USER_ACTION=ignore
 
 ARG LIBUUID_VERSION=2.42.3-r1
-RUN apk add --no-cache "libuuid=${LIBUUID_VERSION}"
+ARG BUSYBOX_VERSION=1.37.0-r32
+ARG KRB5_VERSION=1.22.3-r0
+ARG OPENSSL_VERSION=3.5.10-r0
+RUN apk add --no-cache \
+        "libuuid=${LIBUUID_VERSION}" \
+        "busybox=${BUSYBOX_VERSION}" \
+        "busybox-binsh=${BUSYBOX_VERSION}" \
+        "ssl_client=${BUSYBOX_VERSION}" \
+        "krb5-libs=${KRB5_VERSION}" \
+        "libcrypto3=${OPENSSL_VERSION}" \
+        "libssl3=${OPENSSL_VERSION}"
 
 WORKDIR /workspace
 
@@ -51,6 +61,9 @@ RUN addgroup -S -g 10001 collabio \
 COPY --from=office-frontend /office-build/dist /opt/collabio-office
 
 COPY --chown=10001:10001 app ./app
+COPY docs/kms_adapter_policy.json docs/legacy_sql_connector_policy.json docs/retention_manifest_policy.json docs/storage_adapter_policy.json ./docs/
+COPY docs/modules/module_implementation_contract.json ./docs/modules/
+COPY docs/operations/backup_failover_policy.json ./docs/operations/
 COPY --chown=10001:10001 docs/operations/genoffice_evaluation_policy.json ./docs/operations/genoffice_evaluation_policy.json
 COPY --chown=10001:10001 docs/operations/productivity_pilot_policy.json ./docs/operations/productivity_pilot_policy.json
 COPY --chown=10001:10001 infra/self-hosted/provider-stack-policy.json ./infra/self-hosted/provider-stack-policy.json
@@ -66,7 +79,7 @@ CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 FROM base AS office-image-decoder
 
 COPY requirements-preview.lock .
-ARG GHOSTSCRIPT_VERSION=10.07.1-r0
+ARG GHOSTSCRIPT_VERSION=10.08.0-r0
 ARG PY3_CAIROSVG_VERSION=2.9.0-r0
 RUN apk add --no-cache \
         "ghostscript=${GHOSTSCRIPT_VERSION}" \
@@ -121,7 +134,7 @@ ENTRYPOINT ["python", "-m", "suite.platform.source_object_preview_conversion_wor
 
 FROM base AS openxml-validator-build
 
-ARG DOTNET8_SDK_VERSION=8.0.129-r0
+ARG DOTNET8_SDK_VERSION=8.0.134-r0
 
 RUN apk add --no-cache "dotnet8-sdk=${DOTNET8_SDK_VERSION}"
 
@@ -140,7 +153,7 @@ ARG POPPLER_UTILS_VERSION=25.12.0-r1
 ARG FONTCONFIG_VERSION=2.17.1-r1
 ARG DEJAVU_FONT_VERSION=2.37-r6
 ARG LIBERATION_FONT_VERSION=2.1.5-r2
-ARG DOTNET8_RUNTIME_VERSION=8.0.29-r0
+ARG DOTNET8_RUNTIME_VERSION=8.0.34-r0
 
 RUN apk add --no-cache \
         "libreoffice-common=${LIBREOFFICE_VERSION}" \
@@ -172,7 +185,7 @@ ENTRYPOINT ["python", "-m", "suite.operations.genoffice_docx_libreoffice_runner"
 FROM base AS word-fidelity-collector
 
 ARG POPPLER_UTILS_VERSION=25.12.0-r1
-ARG DOTNET8_RUNTIME_VERSION=8.0.29-r0
+ARG DOTNET8_RUNTIME_VERSION=8.0.34-r0
 
 RUN apk add --no-cache \
         "poppler-utils=${POPPLER_UTILS_VERSION}" \

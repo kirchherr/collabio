@@ -13,6 +13,11 @@
 - output_hash
 - metadata
 
+Successful gateway inference records `metadata.rendered_prompt_hash` over the exact UTF-8 prompt passed
+to the provider and `metadata.context_hash` over the supplied source context, including its order and
+separators. Empty context uses the SHA-256 of the empty string. The existing `input_hash` covers the
+user input and `output_hash` the returned answer. Earlier events retain their original chain hashes.
+
 ## Event types
 
 - `ai.inference`
