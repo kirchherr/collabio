@@ -1,8 +1,50 @@
 # Current Project Handoff
 
-Updated: 2026-11-30
+Updated: 2026-12-07
 
 ## Authoritative restart state
+
+The operator selected **production-ready v1 for the entire Suite** on 2026-12-07.
+Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
+The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
+
+The runtime image now carries the release policies exercised by `tools/runtime_image_smoke.py`.
+CI and tagged release run the script as the image user with repository mounts absent and the network disabled.
+Cryptography is pinned to 51.0.1. The expired 49.0.0 VEX decision remains in history and is excluded from active scans.
+Gateway inference checks the tenant's external-AI setting and audits hashes of the rendered prompt and source context.
+
+On dev001 the old image raised `ProductionContinuityReadModelUnavailable` with its default policy path.
+The rebuilt non-root image passed the same path and returned the expected `missing` continuity state
+with no external evidence mounted. The technical changes are in `32c6adc6`. The candidate at
+`tmp/v1-candidate-20261207-03` on dev001 matched all 455 entries in `tmp/v1-patched-inputs.sha256`.
+The pinned base and six patched Alpine packages resolved 26 HIGH runtime package findings. The
+[v1 assessment](operations/PRODUCTION_V1.md) records the exact image config, scan and CycloneDX hashes.
+The dev001 shared checkout and its auto-reloading main API are distinct from this tested image.
+The full quality run passed all 4,113 tests, Ruff, formatting and Mypy. All 60 focused cases passed.
+The temporary PostgreSQL service was removed and both development API health endpoints returned `ok`.
+The offline LibreOffice preview passed structural and pixel checks. The isolated decoder preserved
+three PNG alpha levels and EPS transparency. The repository scan still reports HIGH DS-0002 for the
+development k3d storage node after its scoped exception expired. This requires a security decision.
+The renderer also required a separate Pillow upgrade. Commit `42d9ca80` pins 13.0.0 in the
+preview dependency lock shared by the preview renderer and the isolated image decoder.
+The dev001 snapshot of this commit is `tmp/v1-candidate-20261207-04`.
+The rebuilt preview and decoder each had zero HIGH or CRITICAL vulnerabilities. The decoder
+license scan classified Ghostscript and jbig2dec (AGPL-3.0-or-later) as forbidden. Resolve
+the distribution decision before including this image in a production release.
+Full quality on `42d9ca80` passed 4,113 tests, Ruff, formatting and Mypy. The focused run
+passed 56 tests. All three image scans and their SBOMs are bound to the image configs in the
+v1 assessment. The updated decoder passed the PNG, EPS and SVG pixel checks.
+Desktop and mobile Chromium passed the unmocked stored-DOCX image import in 18 seconds,
+without retries. The tests reopened the explicitly saved confidential document, checked source
+and asset authorization and confirmed alpha 0/128/255. The isolated test containers were removed.
+
+The next infrastructure deliverable is the Suite Helm chart with an install, upgrade and rollback
+rehearsal against the selected deployment profile. The production RAG endpoint also needs persistent
+retrieval, an authoritative current-access check and reads of the exact source chunks. The target
+topology, approved model, signed recovery evidence and independent penetration-test/retest references
+are still outstanding. The release decision remains open across the twelve v1 criteria.
+
+## Retained Office restart state (2026-11-30)
 
 Roadmap 1087 / PLANS 948 / ADR-0233 adds bounded native DOCX line breaks. Office documentation is at 0.9.44.
 The implementation through ADR-0233 is published as `f73f0cc4` on `kirchherr/kb-write-unit-of-work`, above
@@ -6495,7 +6537,7 @@ Primary code and runbooks:
 
 ## Continuation point
 
-Resume from Roadmap 1087 / PLANS 948 / ADR-0233 and the operator's next scope. Office remains ahead of CRM under the
+Resume v1 acceptance from `docs/operations/PRODUCTION_V1.md`. Office remains ahead of CRM under the
 existing priority decision. Preserve exact source/version authorization, text/structure consistency,
 classification and confirmed save. External destinations, fields, exact Word pagination, live collaboration,
 productive DOCX export and WOPI retain separate gates.
@@ -6535,14 +6577,12 @@ Copyable prompt for the next chat:
 
 ```text
 Arbeite in C:\Users\tkirchherr\Documents\suite am Collabio-Projekt weiter. Lies AGENTS.md und
-docs/CURRENT_HANDOFF.md vollständig, anschließend den aktuellen Office-Abschnitt in PLANS.md,
-docs/ROADMAP.md, docs/modules/OFFICE_NATIVE_DOCUMENTS.md sowie ADR-0211 bis ADR-0233.
+docs/CURRENT_HANDOFF.md vollständig, anschließend docs/operations/PRODUCTION_V1.md und den
+Abschnitt Production-Ready v1 in docs/ROADMAP.md. Das aktive Ziel ist Produktionsreife v1 der gesamten Suite.
 
 Stand: Roadmap 1087 / PLANS 948 / ADR-0233, begrenzte native DOCX-Zeilenumbrueche.
-Die Implementierung einschließlich ADR-0215 bis ADR-0233 ist bis f73f0cc4 auf
-kirchherr/kb-write-unit-of-work gepusht. Der Dokumentationsabschluss folgt auf demselben Branch.
-Der begrenzte Importblock ist abgeschlossen. Prüfe vor Änderungen Log und Arbeitsbaum.
-Setze bei einer neuen Aufgabenstellung auf dem verifizierten Stand auf. Office hat Vorrang vor CRM.
+Der Office-Abschluss ist bis c377142e dokumentiert. Prüfe vor Änderungen Log und Arbeitsbaum.
+Nutze für die Releasearbeit die aktuellen v1-Nachweise am Anfang des Handoffs. Office hat Vorrang vor CRM.
 Erhalte Quellen-/Versionsbindung, Klassifikation, kanonische Struktur und explizites Speichern.
 
 Builds, Tests und Dienstaktionen ausschließlich auf dev001:/home/extern/collabio via Compose-Projekt collabio.
@@ -6553,6 +6593,6 @@ Review benötigt docker-compose.yml plus tmp/roadmap-310-review.override.yml, Pr
 Review: http://192.168.0.108:42880/office?review=docx-line-breaks-adr0233
 
 .tmp/, erp_modul.md und review.md unangetastet lassen. Keine Tenant-/Pilot-/Produktionsaktivierung ableiten.
-Implementiere den nächsten geschlossenen Block, prüfe ihn angemessen auf dev001 und aktualisiere Roadmap,
-PLANS, ADR, Moduldokumentation, Betriebslog und Handoff mit überprüften Belegen.
+Schließe die offenen v1-Kriterien mit überprüften Nachweisen. Halte Prüfkandidat, technische Befunde,
+Betreiberentscheidungen und verbleibende Voraussetzungen im v1-Abnahmestand und Handoff fest.
 ```

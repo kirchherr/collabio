@@ -3950,6 +3950,9 @@ Enthaelt:
 
 ### Production-Ready v1, Monat 15-16
 
+Aktives Releaseziel seit 2026-12-07. Der [v1-Abnahmestand](operations/PRODUCTION_V1.md) ordnet jedem
+Kriterium die vorhandenen Nachweise und die noch erforderliche Abnahme zu.
+
 Enthaelt:
 
 - [ ] Vollstaendige Betriebsdokumentation.

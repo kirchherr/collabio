@@ -2169,3 +2169,55 @@ Validation passed on dev001 with project `collabio`: 962 focused tests including
 desktop/mobile cases, 54 selected browser/model cases without retries, independent PDF inspection, full quality
 and eight documentation contracts. Publication documents are synchronized with exact scoped hashes and the
 documentation checks are repeated before their regular push. Protected `.tmp/`, `erp_modul.md` and `review.md` remain excluded.
+
+### 2026-12-07 — Production v1 candidate 32c6adc6
+
+The operator selected the Suite's production-v1 criteria. Read the host rules and inventoried Compose
+projects, containers and listening ports in `/home/extern/collabio`. Builds and tests used project
+`collabio` with `build.lock` acquired before `docker.lock`. Scoped transfers compared existing files
+under `git.lock`. The shared Git HEAD was `add05b4`. Its main API has a source bind mount with automatic
+reload. Final application builds used a separate branch snapshot under `tmp/v1-candidate-20261207-03`.
+All 455 Linux build-input hashes matched. Three original Windows byte differences were mixed line
+endings confirmed against their Git blobs. The two local development API ports were 8000 and 42880.
+
+The initial unmounted runtime failed its continuity policy read. The first dependency-aware focused
+run then caught the expired cryptography 49.0.0 VEX decision. The tooling profile regenerated dependency
+locks for 51.0.1. The scanner used a dedicated project-owned cache after the first DB download exhausted
+its container tmpfs. With a fresh DB and the retired VEX inactive, the first two scans found 26 and 23
+HIGH Alpine package findings respectively. The third scan of the patched runtime found zero HIGH and zero
+CRITICAL vulnerabilities. The candidate assessment records the image, SBOM and report hashes.
+
+The main API's configured continuity-report and signer-policy files were absent, and the pilot switch
+was off. This inspection emitted three booleans. Development bases, scans and test evidence are recorded in
+[the v1 assessment](PRODUCTION_V1.md). No release tag, registry promotion or tenant activation occurred.
+
+The `32c6adc6` focused run passed 60 cases and the full quality run passed 4,113. The runtime SBOM
+listed 74 components. Both dev API health endpoints returned `ok` after the temporary PostgreSQL
+container was removed. The Office worker builds, offline one-page renderer check, and decoder
+PNG/EPS alpha checks passed. The source scan reported one HIGH misconfiguration on the dev-only k3d
+storage node. Its exception had expired. The report digests are recorded in the v1 assessment.
+
+The preview renderer also required Trivy's Java DB. The dedicated update service downloaded it
+into the project scanner cache. The ensuing offline image scan found five CRITICAL and 24 HIGH
+vulnerabilities in Pillow 12.3.0. Commit `42d9ca80` updated the separate preview lock to 13.0.0.
+The clean snapshot `tmp/v1-candidate-20261207-04` used the Git archive of `32c6adc6` plus those
+three changed files. Compose built separate `collabio/v1-preview:20261207-p13` and
+`collabio/v1-decoder:20261207-p13` images under the host locks. The updated preview passed
+qpdf, pdfinfo and pixel reconstruction. Both scans reported zero CRITICAL or HIGH vulnerabilities.
+The decoder scan classified the AGPL licenses of Ghostscript and jbig2dec as forbidden.
+The project retained the two reports and SBOMs under `tmp/v1-p13-{preview,decoder}-scan-output/`.
+
+The final API scan had zero HIGH or CRITICAL vulnerabilities. The license and configuration
+results are recorded per image in the assessment. Ruff, formatting, Mypy and 4,113 tests passed
+on the final candidate, plus 56 focused tests and exact PNG/EPS/SVG decoder checks. The new
+source scan confirmed HIGH DS-0002 on the k3d development node. The release decision remains open.
+
+The regular Work E2E API was serving review on 42880. Two additional Chromium checks used
+the candidate's Work E2E definitions under the same Compose project with `v1p13-` service
+names, private socket volumes, an internal network and no published ports. The inherited generic
+parser socket initializer was omitted from the test configuration after verifying the dedicated
+test-volume initializer ran the same command. Both desktop and mobile stored-DOCX alpha cases
+passed without retries in 18 seconds. The Playwright report hash is
+`887a68ebc256566f7026b4203b332ff450f557f5865280b68518c8c188e2c848`. The test containers and
+temporary PostgreSQL service were removed. The original nine Collabio services were running and
+ports 8000 and 42880 both returned `ok`.

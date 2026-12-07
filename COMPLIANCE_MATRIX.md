@@ -49,6 +49,24 @@ This matrix maps external requirements and internal controls to product capabili
 
 ## Release Rule
 
+### Production v1 evidence mapping
+
+The following mappings identify controls to review against the release candidate. Site owners record
+applicability, the operating period, the responsible reviewer and the result for their deployment.
+
+| Operating control | Reference controls | Product evidence | Operating evidence outstanding |
+| --- | --- | --- | --- |
+| Enforce current access before returning a source or invoking a model (CM-002/009/010/011) | BSI IT-Grundschutz ORP.4, ISO/IEC 27001:2022 Annex A 5.18, OWASP ASVS 5.0 V8.3.1, NIST CSF 2.0 PR.AA-05 | [RAG authorization tests](tests/test_rag_security.py) and [AI usage policy](app/suite/ai_control_plane/policy.py) | Demonstrate a permission withdrawal against the deployed principal directory and persistent retrieval path. |
+| Protect the audit trail (CM-007) | BSI OPS.1.1.5, ISO Annex A 8.15, OWASP ASVS V16.2/V16.4, NIST PR.PS-04 | [Audit chain](tests/test_audit_chain.py), [inference audit schema](docs/AI_AUDIT_SCHEMA.md) and [WORM verification](docs/operations/AUDIT_WORM_SNAPSHOTS.md) | Verify a signed snapshot from the target system against an independent trust policy and show the monitoring review. |
+| Restore an exact version (CM-006/007/008) | BSI CON.3, ISO Annex A 8.13, NIST PR.DS-11 | [Backup and restore drills](docs/operations/BACKUP_FAILOVER.md) and [continuity gate](docs/operations/PRODUCTION_CONTINUITY_DEPLOYMENT_GATE.md) | Provide a timed offsite recovery bound to production topology and the three accountable signatures. |
+| Identify and remediate vulnerable release components (CM-014) | BSI OPS.1.1.3, ISO Annex A 8.8, NIST ID.RA-01 | [Runtime scan, SBOM and release procedure](docs/operations/SUPPLY_CHAIN.md) | Reconcile findings to the candidate digest and record independent review of open risks. |
+
+Reference editions and identifiers can be checked in the [BSI E-Akte profile](https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Grundschutz/Hilfsmittel/Profile/Profil_Nutzung_E-Akte_Bund.pdf?__blob=publicationFile&v=4#page=18),
+[ISO/IEC 27002:2022 control catalogue](https://www.iso.org/standard/75652.html), [OWASP authorization](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x17-V8-Authorization.md),
+[OWASP logging](https://github.com/OWASP/ASVS/blob/v5.0.0/5.0/en/0x25-V16-Security-Logging-and-Error-Handling.md) and the [NIST CSF 2.0 reference tool](https://csrc.nist.gov/Projects/cybersecurity-framework/Filters).
+
+### Existing release rules
+
 Native Office document authoring (Roadmap 252) maps to CM-001/002 (tenant and current object ACLs), CM-003/004/005/008
 (shared classification, retention, Legal Hold and KMS metadata), CM-007 (metadata-only audit and immutable receipts),
 CM-014 (pinned local editor bundle, integrity lock and license inventory), and CM-017/018/019/020 (module migration,
