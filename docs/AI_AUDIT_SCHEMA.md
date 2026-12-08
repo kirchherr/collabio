@@ -22,6 +22,8 @@ user input and `output_hash` the returned answer. Earlier events retain their or
 
 - `ai.inference`
 - `rag.retrieval`
+- `rag.query_embedding` records the successful query embedding's model ID, version and checksum,
+  the input hash and a hash of the JSON-serialized result vector. The audit event omits the vector and query text.
 - `voice.transcript`
 - `search.keyword.query`
 - `vector.reindex.started`

@@ -47,10 +47,23 @@ development image and synthetic provider configuration. Site OIDC, database, S3 
 workflows still need a rehearsal against the actual deployment profile.
 Full dev001 quality passed with 4,113 tests, Ruff, formatting and Mypy.
 
-The next application deliverable is the production RAG endpoint. It needs persistent
-retrieval, an authoritative current-access check and reads of the exact source chunks. The target
-topology, approved model, signed recovery evidence and independent penetration-test/retest references
-are still outstanding. The release decision remains open across the twelve v1 criteria.
+The [persistent RAG query profile](RAG_SECURITY_MODEL.md#persistent-query-endpoint) reads exact
+chunks of the current saved plain-text document from versioned object storage. The production
+default is disabled. Opt-in requires signed identity, PostgreSQL principals, pgvector, PostgreSQL
+audit and two registered local Ollama models. Active ABAC bindings withhold source context.
+The implementation and Helm opt-in are in `cfb616be`. Commit `5a8a8a0e` also rejects missing
+or demo JWT signing keys for the persistent profile. The 20 focused dev001 checks passed with
+PostgreSQL and MinIO. They cover revocation during embedding, immediately before dispatch and
+during generation, digest mismatch, exact citations, supersession, worker rebuild and deletion.
+Full dev001 quality at `5a8a8a0e` passed Ruff, formatting, Mypy and all 4,115 tests.
+The [operations record](operations/DEV001_OPERATIONS_LOG.md#2026-12-08-persistent-rag-api)
+includes the focused and full logs, Helm rendering checks, packaged runtime smoke and cleanup.
+
+The next v1 acceptance step is to index an approved corpus with the actual local embedding model
+and rehearse queries, revocation, provider restart and workload limits on the target topology.
+The dev001 regression uses a synthetic HTTP model service. The site model IDs and digests, hardware
+and approved tenant/data scope are outstanding. Signed recovery evidence and independent
+penetration-test/retest references are also pending. The release decision remains open.
 
 ## Retained Office restart state (2026-11-30)
 

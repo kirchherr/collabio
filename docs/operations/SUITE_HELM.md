@@ -27,6 +27,13 @@ Helm values file and release history.
 | `SUITE_OIDC_ISSUER`, `SUITE_OIDC_AUDIENCE`, `SUITE_OIDC_JWKS_JSON` | Approved issuer, audience and its RS256 public verification keys |
 | `SUITE_S3_ENDPOINT_URL`, `SUITE_S3_ACCESS_KEY_ID`, `SUITE_S3_SECRET_ACCESS_KEY` | TLS endpoint and scoped object-store credentials |
 
+Chart 0.2.0 adds the optional boolean `persistentRag` (default `false`). To commission this
+profile, supply `OLLAMA_BASE_URL`, `SUITE_RAG_EMBEDDING_MODEL_ID`, `SUITE_RAG_EMBEDDING_MODEL_VERSION`
+and `SUITE_RAG_ANSWER_MODEL_ID` in the same external Secret. Provision the approved gateway and
+PostgreSQL model records, the tenant policy and scoped egress to the local Ollama service before
+enabling the value. The chart keeps its default network isolation in both modes.
+See the [persistent query profile](../RAG_SECURITY_MODEL.md#persistent-query-endpoint).
+
 Use transport security and the trust roots required by the site. Keep migration-owner credentials
 with the separate migration procedure. A Secret update takes effect when the pod is replaced.
 For key rotation, prepare a versioned Secret, change `runtimeSecret` and verify authentication

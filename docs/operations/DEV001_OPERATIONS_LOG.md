@@ -2243,3 +2243,25 @@ Ruff, 985 formatted files and Mypy over 688 sources. The temporary PostgreSQL co
 was removed. After verifying ownership, cleanup uninstalled the release and confirmed deletion
 of the synthetic namespace and its test volume. The original nine Compose services remained
 running. Both API health responses on 8000 and 42880 returned `ok`.
+
+## 2026-12-08 Persistent RAG API
+
+The candidate under `/home/extern/collabio/tmp/rag-v1-20261208/checkout` was prepared from
+`890687a8`. All twelve changed runtime, test and chart files matched `5a8a8a0e` by Git blob ID.
+Compose project `collabio` ran the checks under `build.lock` followed by `docker.lock`.
+The rehearsal started `postgres-test` and a private tmpfs-backed `rag-test-minio`, with no new
+published ports. Each quality container mounted the candidate checkout. Signed JWTs, PostgreSQL
+principals, document ACLs, versioned object bytes, pgvector and PostgreSQL audit used the application
+path. A synthetic loopback HTTP service supplied Ollama-compatible embeddings and answers.
+
+| Evidence under `tmp/rag-v1-20261208/` | Result | SHA-256 |
+| --- | --- | --- |
+| `focus-candidate2.log` | 20 focused API, ACL and pgvector tests passed with the MinIO integration enabled | `92b67ca284d05a8c79a211229eb2eda3bfc945b07eeb40751121bbac17472796` |
+| `quality-candidate2.log` | Ruff passed, 988 files formatted, Mypy passed on 690 files, 4,115 pytest cases passed | `663ab992df6a6161db8e76275c8ee53d37641296e6edcd06d2eb50b42b1cd7ba` |
+| `helm.log` | Chart 0.2.0 linted and rendered offline in both modes. Model Secret references were present only on opt-in, both NetworkPolicies denied traffic by default, and the schema rejected a string opt-in. | `f17919b72756de22829fb83d1b7b6d31e21098cb1faddcd3a4ee5db6977feced` |
+| `runtime.log` | Packaged non-root runtime passed the offline smoke, disabled production default and explicit PostgreSQL/S3 factory construction. | `e4fadcbc76894d126b8407c416f4696ae760b5af86918844ea3dbd64cc038f09` |
+
+The local candidate image config was `sha256:b45adbce54b1d8e6c83452034dc53d25ba54807271582244e51993c6bd320c36`.
+Cleanup checked project, service and Compose file ownership and removed both test containers. The
+shared PostgreSQL test volume was retained. The nine original Collabio services remained running.
+Both existing API health endpoints (8000 and 42880) returned `ok`.

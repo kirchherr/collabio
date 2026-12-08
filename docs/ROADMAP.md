@@ -3966,7 +3966,9 @@ Enthaelt:
 - [ ] GoBD-Verfahrensdokumentation.
 - [ ] BSI/ISO/OWASP/NIST-Mapping.
 - [ ] Lokale LLM Provider produktiv betreibbar.
-- [ ] RAG mit persistentem Vector Store.
+- [ ] RAG mit persistentem Vector Store. Der [API-Nachweis auf dev001](RAG_SECURITY_MODEL.md#persistent-query-endpoint)
+  deckt gespeicherte Textdokumente, Rechteentzug, Versionswechsel, Neuindizierung und Löschung ab.
+  Die Abnahme mit den freigegebenen Modellen der Zielumgebung steht aus.
 - [ ] AI Governance und Human Oversight operational.
 
 ### Enterprise v1.5

@@ -9,7 +9,9 @@ evidence in [Production-ready v1](docs/operations/PRODUCTION_V1.md). Office mile
 remains the accepted feature baseline.
 
 The [Suite API Helm rehearsal](docs/operations/SUITE_HELM.md) passed on dev001 on 2026-12-08.
-Site integration and the persistent RAG endpoint remain open v1 deliverables.
+The [persistent RAG query profile](docs/RAG_SECURITY_MODEL.md#persistent-query-endpoint) now handles
+versioned plain-text documents. Site acceptance requires approved local models and a complete
+index-to-query rehearsal on the target topology.
 
 Theme: Turn the proven foundation into coherent product workflows without weakening its gates.
 

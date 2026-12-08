@@ -1,5 +1,37 @@
 # RAG Security Model
 
+## Persistent query endpoint
+
+`POST /v1/rag/query` uses the following profile when `SUITE_RAG_BACKEND=pgvector`.
+Production defaults to `disabled`. A disabled endpoint returns HTTP 503 after authentication.
+Development retains the demo backend by default.
+
+| Runtime setting | Required value or authority |
+| --- | --- |
+| Authentication | `SUITE_AUTH_MODE=jwt` or `oidc`, with `SUITE_PRINCIPAL_DIRECTORY_BACKEND=postgres`. JWT requires an explicit signing key distinct from the demo key. |
+| Sources | `SUITE_WORKSPACE_SOURCE_OBJECT_REPOSITORY_BACKEND=postgres` and `SUITE_WORKSPACE_SOURCE_OBJECT_CONTENT_STORE_BACKEND=s3-compatible`. Configure the versioned S3 buckets and credentials through the source repository. Use the same application DSN for source metadata and principals. |
+| Audit | `SUITE_AUDIT_LOGGER_BACKEND=postgres` and the separate audit-writer DSN. |
+| Embedding model | `SUITE_RAG_EMBEDDING_MODEL_ID` and `SUITE_RAG_EMBEDDING_MODEL_VERSION` select an approved, unretired local Ollama cosine model in `collabio.embedding_models`. The app role reads this catalog. Deployment operators manage it. |
+| Gateway | Set `OLLAMA_BASE_URL` to the controlled local service and `SUITE_RAG_ANSWER_MODEL_ID` to the answer model. Both model IDs must match their installed Ollama tag names and approved SHA-256 digests in the gateway registry. Restrict changes to the service and installed tags to authorized operators. |
+| Tenant policy | Enable AI and RAG for the tenant and allow both model IDs, the query class `ai_prompt` and the applicable source classes. Provision the policy and approved models before starting the API. |
+
+The supported source is the latest persisted version of a root `text/plain` document in
+`saved_version` or `business_record` state, up to 1 MiB. The indexer must use the same embedding
+model version, plain-text extractor and 1,200-character chunker with zero overlap.
+Tenant-scoped pgvector rows supply candidates. Current membership, typed document ACL, grant expiry,
+ACL version and hash, classification, retention and legal-hold metadata must match before reading
+the exact stored object version. The API recomputes the chunk hash and checks access again after
+the read. All selected chunks share one fresh authorization snapshot immediately before the
+gateway sends context and another before the API releases the answer. Losing access at either
+boundary blocks the response. A tenant with active ABAC bindings receives no source context in this profile.
+A query with no authorized chunks returns empty sources and an empty answer. Model or storage
+unavailability returns HTTP 503. Policy denials return HTTP 403.
+
+The dev001 regression uses a signed JWT, PostgreSQL, pgvector and an isolated versioned MinIO
+bucket. A synthetic local HTTP service exercises the Ollama inventory, embedding and generation
+protocol. Site acceptance requires the approved model artifacts, site identity and storage,
+vectors generated with that model, and a load and recovery rehearsal.
+
 ## Required flow
 
 ```text
