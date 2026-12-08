@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "image",
+    "runtimeSecret",
+    "dataClaim",
+    "resources"
+  ],
+  "properties": {
+    "image": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9.:-]*/[a-z0-9._/-]+@sha256:[0-9a-f]{64}$"
+    },
+    "runtimeSecret": {
+      "$ref": "#/definitions/resourceName"
+    },
+    "dataClaim": {
+      "$ref": "#/definitions/resourceName"
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requests",
+        "limits"
+      ],
+      "properties": {
+        "requests": {
+          "$ref": "#/definitions/capacity"
+        },
+        "limits": {
+          "$ref": "#/definitions/capacity"
+        }
+      }
+    }
+  },
+  "definitions": {
+    "resourceName": {
+      "type": "string",
+      "maxLength": 253,
+      "pattern": "^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$"
+    },
+    "capacity": {
+      "type": "object",
+      "required": [
+        "cpu",
+        "memory"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "type": "string",
+          "minLength": 1
+        },
+        "memory": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

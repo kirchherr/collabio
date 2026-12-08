@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name | quote }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: &selector
+      app.kubernetes.io/name: collabio
+      app.kubernetes.io/instance: {{ .Release.Name | quote }}
+  template:
+    metadata:
+      labels: *selector
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: {{ .Values.image | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - {name: SUITE_ENV, value: production}
+            - {name: SUITE_AUTH_MODE, value: oidc}
+            - {name: SUITE_DATA_DIR, value: /workspace/data}
+            - {name: SUITE_SOURCE_OBJECT_RUNTIME_SEED_DEMO, value: "0"}
+            - {name: SUITE_PRODUCTIVITY_PILOT_RUNTIME_ENABLED, value: "0"}
+            - {name: SUITE_WORKSPACE_SOURCE_OBJECT_CONTENT_STORE_BACKEND, value: s3-compatible}
+            {{- range $setting := list "SUITE_AUDIT_LOGGER_BACKEND" "SUITE_AUTHZ_ADMIN_STORE_BACKEND" "SUITE_PRINCIPAL_DIRECTORY_BACKEND" "SUITE_JWT_REPLAY_STORE_BACKEND" "SUITE_WORKSPACE_SOURCE_OBJECT_REPOSITORY_BACKEND" }}
+            - name: {{ $setting }}
+              value: postgres
+            {{- end }}
+            {{- range $key := list "SUITE_DATABASE_DSN" "SUITE_AUDIT_DATABASE_DSN" "SUITE_AUTHZ_ADMIN_DATABASE_DSN" "SUITE_OIDC_ISSUER" "SUITE_OIDC_AUDIENCE" "SUITE_OIDC_JWKS_JSON" "SUITE_S3_ENDPOINT_URL" "SUITE_S3_ACCESS_KEY_ID" "SUITE_S3_SECRET_ACCESS_KEY" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.runtimeSecret | quote }}
+                  key: {{ $key }}
+            {{- end }}
+          startupProbe:
+            httpGet: &health
+              path: /health
+              port: http
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: *health
+          livenessProbe:
+            httpGet: *health
+            periodSeconds: 30
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - {name: data, mountPath: /workspace/data}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.dataClaim | quote }}
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

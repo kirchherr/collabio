@@ -1,0 +1,12 @@
+# Supply an admitted registry image by digest at install time.
+image: ""
+# Pre-provision these resources in the release namespace.
+runtimeSecret: ""
+dataClaim: ""
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi
