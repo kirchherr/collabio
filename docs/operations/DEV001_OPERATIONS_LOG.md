@@ -2221,3 +2221,25 @@ passed without retries in 18 seconds. The Playwright report hash is
 `887a68ebc256566f7026b4203b332ff450f557f5865280b68518c8c188e2c848`. The test containers and
 temporary PostgreSQL service were removed. The original nine Collabio services were running and
 ports 8000 and 42880 both returned `ok`.
+
+### 2026-12-08 — Suite API Helm commissioning
+
+The dev001 control and test services ran under Compose project `collabio` in
+`/home/extern/collabio` with `build.lock` acquired before `docker.lock`. The existing
+three-node `k3d-collabio-provider` cluster was running. The CLI container used the project-local
+Helm and kubectl binaries and the loopback cluster API on 26443. A separate k3d import helper
+loaded the verified amd64 API manifest into the three development nodes. No ports were published.
+
+The rehearsal owned namespace `collabio-helm-20261208`, an external synthetic Secret, one PVC,
+release `suite` and a temporary network probe. The final chart from `2131b567` was installed,
+upgraded from 512 to 640 MiB and rolled back to revision 1. Across the three resulting revisions
+the pod UIDs changed, the claim UID and marker stayed the same, and HTTP health and denial of
+development headers passed. A first network probe expected a timeout and observed active refusal.
+The final test proved both directions with a peer-specific positive control and repeated the
+denial after removing the temporary allowance. Logs and hashes are in the [Helm runbook](SUITE_HELM.md).
+
+Full quality passed on an isolated Git archive with the final chart: 4,113 pytest cases,
+Ruff, 985 formatted files and Mypy over 688 sources. The temporary PostgreSQL container
+was removed. After verifying ownership, cleanup uninstalled the release and confirmed deletion
+of the synthetic namespace and its test volume. The original nine Compose services remained
+running. Both API health responses on 8000 and 42880 returned `ok`.

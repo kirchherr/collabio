@@ -8,6 +8,9 @@ The operator selected production-ready v1 on 2026-12-07. Track the twelve releas
 evidence in [Production-ready v1](docs/operations/PRODUCTION_V1.md). Office milestone 1087 / PLANS 948
 remains the accepted feature baseline.
 
+The [Suite API Helm rehearsal](docs/operations/SUITE_HELM.md) passed on dev001 on 2026-12-08.
+Site integration and the persistent RAG endpoint remain open v1 deliverables.
+
 Theme: Turn the proven foundation into coherent product workflows without weakening its gates.
 
 User priority (2026-09-18): Office development comes before further CRM expansion. Continue native document and version

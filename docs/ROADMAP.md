@@ -3956,7 +3956,8 @@ Kriterium die vorhandenen Nachweise und die noch erforderliche Abnahme zu.
 Enthaelt:
 
 - [ ] Vollstaendige Betriebsdokumentation.
-- [ ] Helm Charts.
+- [ ] Helm Charts. Installation, Upgrade und Rollback der internen API sind auf dev001 geprüft.
+  Die [Abnahme in der Zielumgebung](operations/SUITE_HELM.md) steht aus.
 - [ ] Backup/Restore.
 - [ ] Disaster-Recovery-Test.
 - [ ] Penetrationstest-Fixes.

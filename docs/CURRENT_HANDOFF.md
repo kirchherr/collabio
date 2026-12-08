@@ -1,6 +1,6 @@
 # Current Project Handoff
 
-Updated: 2026-12-07
+Updated: 2026-12-08
 
 ## Authoritative restart state
 
@@ -38,8 +38,16 @@ Desktop and mobile Chromium passed the unmocked stored-DOCX image import in 18 s
 without retries. The tests reopened the explicitly saved confidential document, checked source
 and asset authorization and confirmed alpha 0/128/255. The isolated test containers were removed.
 
-The next infrastructure deliverable is the Suite Helm chart with an install, upgrade and rollback
-rehearsal against the selected deployment profile. The production RAG endpoint also needs persistent
+On 2026-12-08 the [Suite API Helm chart](operations/SUITE_HELM.md) passed fresh installation,
+upgrade and rollback in an isolated namespace of the dev001 provider cluster. The chart is
+committed as `2131b567`. The three pods
+checked health, rejection of development headers and persistence across replacement. Ingress and
+egress were tested in both denied and explicitly allowed states. The proof used the previously scanned
+development image and synthetic provider configuration. Site OIDC, database, S3 and authorization
+workflows still need a rehearsal against the actual deployment profile.
+Full dev001 quality passed with 4,113 tests, Ruff, formatting and Mypy.
+
+The next application deliverable is the production RAG endpoint. It needs persistent
 retrieval, an authoritative current-access check and reads of the exact source chunks. The target
 topology, approved model, signed recovery evidence and independent penetration-test/retest references
 are still outstanding. The release decision remains open across the twelve v1 criteria.
