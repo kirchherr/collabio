@@ -61,6 +61,7 @@ from suite.platform.modules import (
 from suite.storage.adapter_policy import ObjectLockMode, StorageAdapterPolicy, load_storage_adapter_policy
 from suite.storage.s3_compatible_content_store import (
     S3CompatibleBucketCapabilities,
+    S3CompatibleObjectVersionControls,
     S3CompatibleObjectWriteResult,
     S3CompatibleStoredObjectVersion,
 )
@@ -93,6 +94,11 @@ class EmptyS3CompatibleClient:
 
     def bucket_capabilities(self, *, bucket_id: str) -> S3CompatibleBucketCapabilities:
         return self.capabilities[bucket_id]
+
+    def object_version_controls(
+        self, *, bucket_id: str, object_key: str, object_version_id: str
+    ) -> S3CompatibleObjectVersionControls:
+        raise KeyError("empty runtime fake has no object versions")
 
     def put_object(
         self,

@@ -103,6 +103,7 @@ class SourceObjectContentStore(Protocol):
         record: SourceObjectRecord,
         bucket_id: str,
         object_key: str,
+        retain_until_utc: str | None = None,
     ) -> StoredSourceObjectContent: ...
 
     def get(self, *, manifest: StorageObjectManifest) -> bytes: ...
@@ -214,6 +215,7 @@ class InMemorySourceObjectContentStore:
         record: SourceObjectRecord,
         bucket_id: str,
         object_key: str,
+        retain_until_utc: str | None = None,
     ) -> StoredSourceObjectContent:
         content = source_object_content_bytes(record)
         try:
@@ -709,6 +711,7 @@ class PgSourceObjectRepository:
             record=record,
             bucket_id=bucket_profile.bucket_id,
             object_key=object_key,
+            retain_until_utc=retention_manifest.retain_until_utc,
         )
         storage_manifest = build_storage_object_manifest(
             record=record,

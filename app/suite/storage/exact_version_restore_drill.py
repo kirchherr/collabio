@@ -9,7 +9,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, Field
 
-from suite.storage.adapter_policy import ObjectLockMode, StorageAdapterPolicy
+from suite.storage.adapter_policy import StorageAdapterPolicy
 from suite.storage.persistent_source_object_runtime import build_persistent_source_object_repository
 from suite.storage.retention import RetentionManifestPolicy, build_retention_manifest
 from suite.storage.s3_compatible_content_store import (
@@ -40,16 +40,6 @@ class ExactVersionRestoreRepository(Protocol):
     def get(self, *, tenant_id: str, object_id: str, version_id: str) -> SourceObjectRecord: ...
 
     def list_storage_manifests(self, *, tenant_id: str) -> tuple[StorageObjectManifest, ...]: ...
-
-
-class ExactVersionRestoreTargetClient(S3CompatibleObjectStoreClient, Protocol):
-    def object_version_controls(
-        self,
-        *,
-        bucket_id: str,
-        object_key: str,
-        object_version_id: str,
-    ) -> S3CompatibleObjectVersionControls: ...
 
 
 class ExactVersionRestoreItemEvidence(BaseModel):
@@ -100,7 +90,7 @@ class ExactVersionRestoreDrillReport(BaseModel):
 def run_exact_version_restore_drill(
     *,
     repository: ExactVersionRestoreRepository,
-    target_client: ExactVersionRestoreTargetClient,
+    target_client: S3CompatibleObjectStoreClient,
     storage_policy: StorageAdapterPolicy,
     retention_policy: RetentionManifestPolicy,
     source_provider_profile_evidence: S3CompatibleProviderProfileEvidence,
@@ -210,7 +200,7 @@ def run_exact_version_restore_drill(
 def _restore_exact_version(
     *,
     repository: ExactVersionRestoreRepository,
-    target_client: ExactVersionRestoreTargetClient,
+    target_client: S3CompatibleObjectStoreClient,
     storage_policy: StorageAdapterPolicy,
     retention_policy: RetentionManifestPolicy,
     manifest: StorageObjectManifest,
@@ -308,9 +298,7 @@ def _verify_target_controls(
 ) -> tuple[bool, bool, bool]:
     expected_metadata = _target_object_metadata(manifest)
     target_metadata_verified = all(controls.metadata.get(key) == value for key, value in expected_metadata.items())
-    object_lock_verified = controls.object_lock_mode == manifest.object_lock_mode
-    if manifest.object_lock_mode != ObjectLockMode.NONE:
-        object_lock_verified = object_lock_verified and controls.object_lock_retain_until_utc is not None
+    object_lock_verified = controls.covers_lock(manifest.object_lock_mode, manifest.object_lock_retain_until_utc)
     legal_hold_verified = controls.legal_hold_enabled == manifest.object_lock_legal_hold
     if not target_metadata_verified:
         raise SourceObjectStorageError("restore target metadata does not match the source storage manifest")

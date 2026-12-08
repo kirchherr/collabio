@@ -60,7 +60,7 @@
       "versioning_required": true,
       "object_lock_mode": "compliance",
       "legal_hold_supported": true,
-      "default_retention_days": 2555,
+      "default_retention_days": 3650,
       "encryption_required": true,
       "kms_key_refs_required": true,
       "replication_target_required_before_production": true,

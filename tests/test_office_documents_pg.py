@@ -644,7 +644,9 @@ def test_pg_exact_retry_replays_actor_bound_receipt_even_after_later_save(databa
 
 
 class FailingContentStore(InMemorySourceObjectContentStore):
-    def put(self, *, record: SourceObjectRecord, bucket_id: str, object_key: str) -> StoredSourceObjectContent:
+    def put(
+        self, *, record: SourceObjectRecord, bucket_id: str, object_key: str, retain_until_utc: str | None = None
+    ) -> StoredSourceObjectContent:
         raise SourceObjectStorageError("Synthetic pre-PUT outage")
 
 

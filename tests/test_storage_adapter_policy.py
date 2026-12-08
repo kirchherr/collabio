@@ -58,7 +58,7 @@ def test_storage_adapter_policy_requires_secure_bucket_profiles() -> None:
     assert evidence_records.object_lock_mode == ObjectLockMode.COMPLIANCE
     assert business_records.legal_hold_supported
     assert evidence_records.legal_hold_supported
-    assert business_records.default_retention_days >= 2555
+    assert business_records.default_retention_days >= 3650
     assert evidence_records.default_retention_days >= 3650
 
 

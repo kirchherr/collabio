@@ -78,10 +78,12 @@ class RestoreTargetClient:
         corrupt_metadata: bool = False,
         rewrite_reference: bool = False,
         controls_version_mismatch: bool = False,
+        retain_until: str = "2036-07-29T10:00:00Z",
     ) -> None:
         self.corrupt_metadata = corrupt_metadata
         self.rewrite_reference = rewrite_reference
         self.controls_version_mismatch = controls_version_mismatch
+        self.retain_until = retain_until
         self.objects: dict[tuple[str, str, str], StoredTargetVersion] = {}
         self.version_counter = 0
 
@@ -161,7 +163,7 @@ class RestoreTargetClient:
             storage_provider="restore-target",
             object_lock_mode=stored.object_lock_mode,
             object_lock_retain_until_utc=(
-                "2036-07-29T10:00:00Z" if stored.object_lock_mode != ObjectLockMode.NONE else None
+                self.retain_until if stored.object_lock_mode != ObjectLockMode.NONE else None
             ),
             legal_hold_enabled=stored.legal_hold,
             metadata=stored.metadata,
@@ -301,6 +303,12 @@ def test_exact_version_restore_drill_rejects_controls_from_another_version() -> 
     assert report.restore_ready is False
     assert report.restored_object_count == 0
     assert set(report.failed_source_storage_manifest_hashes) == set(report.source_storage_manifest_hashes)
+
+
+def test_restore_target_must_cover_manifest_deadline() -> None:
+    report = _restore_report(RestoreTargetClient(retain_until="2033-06-12T12:00:00Z"))
+    assert not report.restore_ready
+    assert report.failed_source_storage_manifest_hashes
 
 
 def test_restore_target_must_be_independent() -> None:

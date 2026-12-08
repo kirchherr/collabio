@@ -57,6 +57,20 @@ class S3CompatibleObjectVersionControls(BaseModel):
     legal_hold_enabled: bool = False
     metadata: dict[str, str]
 
+    def covers_lock(self, mode: ObjectLockMode, required_until: str | None) -> bool:
+        if self.object_lock_mode != mode:
+            return False
+        if mode == ObjectLockMode.NONE:
+            return True
+        if not self.object_lock_retain_until_utc:
+            return False
+        try:
+            actual = datetime.fromisoformat(self.object_lock_retain_until_utc)
+            minimum = datetime.fromisoformat(required_until) if required_until else actual
+            return actual.utcoffset() is not None and minimum.utcoffset() is not None and actual >= minimum
+        except ValueError:
+            return False
+
 
 class S3CompatibleProviderProfileStatus(StrEnum):
     READY = "ready"
@@ -82,6 +96,10 @@ class S3CompatibleProviderProfileEvidence(BaseModel):
 
 
 class S3CompatibleObjectStoreClient(Protocol):
+    def object_version_controls(
+        self, *, bucket_id: str, object_key: str, object_version_id: str
+    ) -> S3CompatibleObjectVersionControls: ...
+
     def bucket_capabilities(self, *, bucket_id: str) -> S3CompatibleBucketCapabilities: ...
 
     def put_object(
@@ -225,6 +243,7 @@ class S3CompatibleSourceObjectContentStore:
         record: SourceObjectRecord,
         bucket_id: str,
         object_key: str,
+        retain_until_utc: str | None = None,
     ) -> StoredSourceObjectContent:
         bucket_profile = self.storage_policy.bucket(bucket_id)
         capabilities = self.client.bucket_capabilities(bucket_id=bucket_id)
@@ -253,6 +272,17 @@ class S3CompatibleSourceObjectContentStore:
             raise SourceObjectStorageError("object store write result does not match requested object reference")
         if not result.object_version_id.strip():
             raise SourceObjectStorageError("object store write did not return an object version ID")
+        if bucket_profile.object_lock_required:
+            controls = self.client.object_version_controls(
+                bucket_id=bucket_id, object_key=object_key, object_version_id=result.object_version_id
+            )
+            if (
+                (controls.bucket_id, controls.object_key, controls.object_version_id)
+                != (bucket_id, object_key, result.object_version_id)
+                or not controls.covers_lock(bucket_profile.object_lock_mode, retain_until_utc)
+                or controls.legal_hold_enabled != (record.metadata.legal_hold_state == LegalHoldState.ACTIVE)
+            ):
+                raise SourceObjectStorageError("Object version protection does not cover the source retention policy")
         return StoredSourceObjectContent(
             tenant_id=record.metadata.tenant_id,
             object_id=record.metadata.object_id,

@@ -3,7 +3,7 @@ from __future__ import annotations
 import importlib
 import time
 from collections.abc import Callable, Iterable, Mapping
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol, runtime_checkable
 
 from suite.storage.adapter_policy import ObjectLockMode, StorageAdapterPolicy
@@ -103,6 +103,17 @@ class Boto3S3CompatibleObjectStoreClient:
                 raise SourceObjectStorageError("S3-compatible SDK call failed: put_bucket_versioning") from exc
             if bucket_profile.object_lock_required:
                 try:
+                    configuration = self.sdk_client.get_object_lock_configuration(Bucket=bucket_id)
+                    existing = configuration.get("ObjectLockConfiguration", {}).get("Rule", {}).get("DefaultRetention")
+                    if existing:
+                        if existing.get("Mode") != bucket_profile.object_lock_mode.value.upper():
+                            raise SourceObjectStorageError("Existing bucket retention mode requires operator review")
+                        if "Years" in existing:
+                            if int(existing["Years"]) * 365 < bucket_profile.default_retention_days:
+                                raise SourceObjectStorageError("Existing yearly retention requires operator review")
+                            continue
+                        if int(existing["Days"]) >= bucket_profile.default_retention_days:
+                            continue
                     self.sdk_client.put_object_lock_configuration(
                         Bucket=bucket_id,
                         ObjectLockConfiguration={
@@ -137,6 +148,22 @@ class Boto3S3CompatibleObjectStoreClient:
             "Metadata": metadata,
         }
         if object_lock_mode != ObjectLockMode.NONE:
+            config = self._sdk_call(
+                "get_object_lock_configuration",
+                lambda: self.sdk_client.get_object_lock_configuration(Bucket=bucket_id),
+            )
+            rule = config.get("ObjectLockConfiguration", {}).get("Rule", {}).get("DefaultRetention", {})
+            if rule.get("Mode") != object_lock_mode.value.upper():
+                raise SourceObjectStorageError("S3-compatible bucket retention mode differs from the storage policy")
+            start = datetime.fromisoformat(self.stored_at_clock())
+            days, years = rule.get("Days"), rule.get("Years")
+            if type(days) is int and days > 0 and years is None:
+                until = start + timedelta(days=days)
+            elif type(years) is int and years > 0 and days is None:
+                until = start.replace(year=start.year + years, day=1) + timedelta(days=start.day - 1)
+            else:
+                raise SourceObjectStorageError("S3-compatible bucket requires a fixed default retention period")
+            put_params.update(ObjectLockMode=rule["Mode"], ObjectLockRetainUntilDate=until)
             put_params["Metadata"] = {**metadata, "collabio-object-lock-mode": object_lock_mode.value}
         if legal_hold:
             put_params["ObjectLockLegalHoldStatus"] = "ON"
@@ -211,6 +238,8 @@ class Boto3S3CompatibleObjectStoreClient:
                 VersionId=object_version_id,
             ),
         )
+        if head.get("VersionId") != object_version_id:
+            raise SourceObjectStorageError("S3-compatible controls returned an unexpected object version")
         metadata = head.get("Metadata", {})
         if not isinstance(metadata, Mapping):
             metadata = {}

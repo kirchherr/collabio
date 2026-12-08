@@ -7,6 +7,7 @@ from suite.ai_control_plane.models import DataClass
 from suite.storage.adapter_policy import ObjectLockMode, load_storage_adapter_policy
 from suite.storage.s3_compatible_content_store import (
     S3CompatibleBucketCapabilities,
+    S3CompatibleObjectVersionControls,
     S3CompatibleObjectWriteResult,
     S3CompatibleProviderProfileStatus,
     S3CompatibleSourceObjectContentStore,
@@ -47,6 +48,20 @@ class FakeS3CompatibleClient:
 
     def bucket_capabilities(self, *, bucket_id: str) -> S3CompatibleBucketCapabilities:
         return self.capabilities[bucket_id]
+
+    def object_version_controls(
+        self, *, bucket_id: str, object_key: str, object_version_id: str
+    ) -> S3CompatibleObjectVersionControls:
+        stored = self.objects[(bucket_id, object_key, object_version_id)]
+        return S3CompatibleObjectVersionControls(
+            bucket_id=bucket_id,
+            object_key=object_key,
+            object_version_id=object_version_id,
+            object_lock_mode=stored.object_lock_mode,
+            legal_hold_enabled=stored.legal_hold,
+            object_lock_retain_until_utc="2036-06-12T12:00:00Z",
+            metadata=stored.version.metadata,
+        )
 
     def put_object(
         self,
@@ -334,6 +349,13 @@ def test_s3_compatible_content_store_maps_legal_hold_to_object_lock_write() -> N
     fake_stored_object = client.stored_object(stored)
     assert fake_stored_object.object_lock_mode == ObjectLockMode.COMPLIANCE
     assert fake_stored_object.legal_hold is True
+    with pytest.raises(SourceObjectStorageError, match="protection does not cover"):
+        store.put(
+            record=record,
+            bucket_id="business-records",
+            object_key=stored.object_key,
+            retain_until_utc="2036-06-12T12:00:01Z",
+        )
 
 
 def test_s3_compatible_provider_profile_evidence_allows_ready_profile() -> None:

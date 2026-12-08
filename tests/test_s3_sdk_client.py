@@ -56,7 +56,11 @@ class FakeBoto3S3Client:
         bucket = str(kwargs["Bucket"])
         if not self.buckets.get(bucket, {}).get("object_lock"):
             raise RuntimeError("ObjectLockConfigurationNotFoundError")
-        return {"ObjectLockConfiguration": {"ObjectLockEnabled": "Enabled"}}
+        return {
+            "ObjectLockConfiguration": self.buckets[bucket].get(
+                "object_lock_configuration", {"ObjectLockEnabled": "Enabled"}
+            )
+        }
 
     def put_object_lock_configuration(self, **kwargs: object) -> dict[str, object]:
         bucket = str(kwargs["Bucket"])
@@ -78,8 +82,8 @@ class FakeBoto3S3Client:
             "Body": body,
             "Metadata": metadata,
             "LastModified": "2026-06-12T12:00:00Z",
-            "ObjectLockMode": str(metadata.get("collabio-object-lock-mode", "")).upper(),
-            "ObjectLockRetainUntilDate": "2033-06-12T12:00:00Z",
+            "ObjectLockMode": kwargs.get("ObjectLockMode"),
+            "ObjectLockRetainUntilDate": kwargs.get("ObjectLockRetainUntilDate"),
             "ObjectLockLegalHoldStatus": kwargs.get("ObjectLockLegalHoldStatus", "OFF"),
         }
         self.put_object_calls.append(kwargs)
@@ -94,6 +98,7 @@ class FakeBoto3S3Client:
     def head_object(self, **kwargs: object) -> dict[str, object]:
         stored = self.objects[(str(kwargs["Bucket"]), str(kwargs["Key"]), str(kwargs["VersionId"]))]
         result = {
+            "VersionId": str(kwargs["VersionId"]),
             "Metadata": stored["Metadata"],
             "LastModified": stored["LastModified"],
             "ObjectLockLegalHoldStatus": stored["ObjectLockLegalHoldStatus"],
@@ -146,6 +151,10 @@ def test_boto3_s3_compatible_client_bootstraps_bucket_profiles_and_builds_provid
     assert evidence.object_lock_bucket_count == 2
     assert sdk_client.buckets["business-records"]["object_lock"] is True
     assert sdk_client.buckets["evidence-records"]["object_lock"] is True
+    stronger = {"ObjectLockEnabled": "Enabled", "Rule": {"DefaultRetention": {"Mode": "COMPLIANCE", "Years": 12}}}
+    sdk_client.put_object_lock_configuration(Bucket="business-records", ObjectLockConfiguration=stronger)
+    client.ensure_bucket_profiles(storage_policy=storage_policy)
+    assert sdk_client.buckets["business-records"]["object_lock_configuration"] == stronger
 
 
 def test_boto3_s3_compatible_client_put_get_and_list_versions() -> None:
@@ -159,7 +168,10 @@ def test_boto3_s3_compatible_client_put_get_and_list_versions() -> None:
     sdk_client.put_bucket_versioning(Bucket="business-records", VersioningConfiguration={"Status": "Enabled"})
     sdk_client.put_object_lock_configuration(
         Bucket="business-records",
-        ObjectLockConfiguration={"ObjectLockEnabled": "Enabled"},
+        ObjectLockConfiguration={
+            "ObjectLockEnabled": "Enabled",
+            "Rule": {"DefaultRetention": {"Mode": "COMPLIANCE", "Years": 10}},
+        },
     )
 
     result = client.put_object(
@@ -192,6 +204,6 @@ def test_boto3_s3_compatible_client_put_get_and_list_versions() -> None:
     assert isinstance(metadata, dict)
     assert metadata["collabio-object-lock-mode"] == "compliance"
     assert controls.object_lock_mode == ObjectLockMode.COMPLIANCE
-    assert controls.object_lock_retain_until_utc == "2033-06-12T12:00:00Z"
+    assert controls.object_lock_retain_until_utc == "2036-06-12T12:00:00Z"
     assert controls.legal_hold_enabled is True
     assert controls.metadata["tenant_id"] == "tenant-1"
