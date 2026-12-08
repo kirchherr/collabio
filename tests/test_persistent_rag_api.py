@@ -16,7 +16,7 @@ from main import build_app
 from suite.ai_control_plane.models import DataClass, TenantPolicy
 from suite.ai_control_plane.registries import InMemoryModelRegistry
 from suite.persistence.migrator import apply_migrations
-from suite.platform.context import DEFAULT_JWT_AUDIENCE, DEFAULT_JWT_ISSUER
+from suite.platform.context import DEFAULT_DEV_JWT_SECRET, DEFAULT_JWT_AUDIENCE, DEFAULT_JWT_ISSUER
 from suite.rag.persistent import build_rag_pipeline
 from suite.rag.vector_worker import DeletionPropagationCommand, ReindexSourceCommand, VectorIndexWorker
 from suite.storage.adapter_policy import load_storage_adapter_policy
@@ -183,6 +183,13 @@ def test_persistent_rag_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
             monkeypatch.setenv("OLLAMA_BASE_URL", f"http://127.0.0.1:{server.server_port}")
             app = build_app()
             client = TestClient(app)
+            with monkeypatch.context() as settings:
+                for unsafe_key in ("", DEFAULT_DEV_JWT_SECRET):
+                    settings.setenv("SUITE_JWT_HS256_SECRET", unsafe_key)
+                    with pytest.raises(ValueError, match="JWT signing key"):
+                        build_rag_pipeline(
+                            app.state.workspace_source_object_repository, app.state.llm_gateway, app.state.audit_logger
+                        )
             versions = app.state.embedding_model_registry.list_model_versions()
             registered = next(v for v in versions if v.embedding_model_id == model_id)
             with pytest.raises(ValueError, match="read-only"):

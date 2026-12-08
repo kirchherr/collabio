@@ -6,6 +6,7 @@ from suite.ai_control_plane.audit import InMemoryAuditLogger, PgAuditLogger
 from suite.ai_control_plane.models import DataClass, InferenceRequest, Purpose, TenantPolicy, UserContext
 from suite.ai_control_plane.policy import PolicyViolation
 from suite.llm_gateway.gateway import LocalLLMGateway
+from suite.platform.context import DEFAULT_DEV_JWT_SECRET
 from suite.platform.runtime import is_production_environment, suite_auth_mode
 from suite.rag.models import RagQuery, SourceChunk, VectorCandidate
 from suite.rag.pgvector_store import PgvectorEmbeddingModelVersionRegistry, PgvectorVectorStore
@@ -199,6 +200,8 @@ def build_rag_pipeline(
         or not isinstance(audit, PgAuditLogger)
     ):
         raise ValueError("Persistent RAG requires signed authentication, PostgreSQL principals and PostgreSQL audit")
+    if suite_auth_mode() == "jwt" and os.getenv("SUITE_JWT_HS256_SECRET", "").strip() in {"", DEFAULT_DEV_JWT_SECRET}:
+        raise ValueError("Persistent RAG requires an explicitly configured JWT signing key")
     principal_dsn = os.getenv("SUITE_PRINCIPAL_DIRECTORY_DSN") or os.getenv("SUITE_DATABASE_DSN")
     if principal_dsn != source.database_dsn:
         raise ValueError("Persistent RAG requires a shared source and principal database connection configuration")
