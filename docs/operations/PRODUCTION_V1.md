@@ -102,6 +102,12 @@ SHA-256 `5af2208eed31fb7e6aadfd6ec1af98216eca10e2e2363dd076282b4aa5d3a7f7`).
 
 ## Acceptance criteria
 
+The 2026-12-08 read-only check of the main dev001 API and database found no configured RAG
+model selectors, no gateway-approved local Ollama RAG model and no approved local Ollama
+embedding version in PostgreSQL. The existing 4,115-test result covers the development
+candidate. Site indexing, query and provider restart evidence await the target deployment
+and authorized corpus references.
+
 | v1 criterion | Available evidence | Required for acceptance |
 | --- | --- | --- |
 | Operating documentation | [Backup and failover](BACKUP_FAILOVER.md), [provider operations](SELF_HOSTED_PROVIDER_DEVELOPMENT.md), [promotion](SUPPLY_CHAIN.md) | Exercise install, upgrade, rollback and incident procedures for the chosen site. Record responsible operators and handover. |

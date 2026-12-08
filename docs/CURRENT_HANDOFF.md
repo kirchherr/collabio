@@ -65,6 +65,15 @@ The dev001 regression uses a synthetic HTTP model service. The site model IDs an
 and approved tenant/data scope are outstanding. Signed recovery evidence and independent
 penetration-test/retest references are also pending. The release decision remains open.
 
+A read-only check on 2026-12-08 found nine running Collabio services on dev001. In the main
+development API, the Ollama URL, persistent RAG backend and all three model selectors were
+unset. Its gateway registry contained zero local Ollama models approved for RAG. The main
+development database contained zero currently approved local Ollama embedding versions.
+The signed API regression starts from a fixture vector. The site index-to-query run still
+needs vectors produced from the authorized source versions by the approved embedding model.
+Resume with the site deployment reference, both model tags and SHA-256 digests, tenant and
+authorized object/version references. Keep credentials in the site's secret store.
+
 ## Retained Office restart state (2026-11-30)
 
 Roadmap 1087 / PLANS 948 / ADR-0233 adds bounded native DOCX line breaks. Office documentation is at 0.9.44.
