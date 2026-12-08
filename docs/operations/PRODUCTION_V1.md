@@ -100,13 +100,96 @@ idempotent replay and reopening. The source scan on this candidate again reporte
 on the k3d development node (`tmp/v1-p13-source-scan-output/repository-scan.json`,
 SHA-256 `5af2208eed31fb7e6aadfd6ec1af98216eca10e2e2363dd076282b4aa5d3a7f7`).
 
+## Development candidate 97e63d40
+
+The one-shot indexer creates vectors from an authorized saved document with the local gateway.
+The dev001 regression starts with an empty index for its synthetic tenant. The first successful
+index and a retry through the packaged Python entry point each produced two chunks. Revoking the
+group grant during embedding left the index empty. Rolling back a replacement preserved the
+old committed chunks. After a new document version was saved, `top_k=1` returned its exact
+chunk. The focused run passed 31 cases and the full run passed 4,115 cases.
+[Worker invocation and authorization](../RAG_SECURITY_MODEL.md#index-a-saved-document)
+
+The loopback rehearsal used one tenant, one readable document, two chunks and four concurrent
+callers on a shared dev001 host with eight logical CPUs and about 63 GiB RAM. Each operation ran
+once before sampling. The database, audit, versioned object store and HTTP application were real.
+A deterministic local HTTP model supplied embeddings and answers.
+
+To repeat the measurement on dev001, use the isolated candidate Compose configuration and
+its test-only `rag-test-minio` service. Hold the host coordination locks and start the test
+database and MinIO before running the quality service. The test creates a fresh tenant and
+checks the returned citation on every timed query.
+
+```sh
+docker compose -p collabio -f "$candidate/docker-compose.yml" -f "$test_override" \
+  run --rm --no-deps -T -e SUITE_RAG_TEST_MINIO=1 -e SUITE_RAG_TEST_WORKLOAD=1 \
+  quality pytest -qs -o addopts= tests/test_persistent_rag_api.py
+```
+
+| Operation | Samples | Errors | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Signed HTTP module discovery | 100 | 0 | 53.84 | 67.99 | 72.30 |
+| Authorized search through exact chunk read | 100 | 0 | 217.55 | 295.25 | 309.97 |
+| Signed RAG HTTP through citation return | 100 | 0 | 428.21 | 593.09 | 646.96 |
+
+Audit verification covered 416 events for the synthetic tenant in 38.24 ms. Phase 9 acceptance
+still requires representative corpus size, user concurrency, model hardware, a daily audit
+partition and measurement over the target network. WebSocket broadcast requires an admitted
+transport. Mail submission and indexing require the mail service in scope. Measure browser
+document open separately from server-side object reads.
+
+## Protected record recovery
+
+The first PostgreSQL point-in-time recovery reached the named restore point and recovered the
+expected document bytes. The exact MinIO version had Legal Hold enabled but its HEAD response
+lacked Object Lock mode. The former restore check accepted any nonempty deadline, and the
+business-record bucket default of 2,555 days fell short of the configured 3,650-day policy.
+
+Commit `77f9d27d` sends the bucket's retention mode and concrete expiry on the protected PUT
+alongside Legal Hold. The source write checks the exact provider version, mode, expiry and hold
+before committing metadata. Restore requires a deadline at least as late as the manifest.
+Bootstrap provisions the 3,650-day business-record default and preserves longer configured
+periods. Previously stored versions require a provider inventory and an owner decision for
+any shortfall. [Recovery runbook](BACKUP_FAILOVER.md#scope)
+
+The combined candidate repeated the four workloads above. Module discovery, authorized search
+and complete synthetic RAG had p95 values of 65.55, 263.67 and 490.84 ms respectively, with
+100 calls per workload, concurrency four and zero errors. Verifying 416 audit events took
+39.74 ms. The focused run passed 56 tests with PostgreSQL and MinIO. The full run passed
+Ruff, formatting for 990 files, Mypy for 692 files and all 4,116 tests.
+
+On dev001, `pg_verifybackup` verified a PostgreSQL 18 base backup taken before the document
+write. WAL replay paused at the named restore point between v1 and v2. The exact-version
+restore copied the referenced v1 object to a second MinIO instance. Reading the recovered
+database against that target returned all 5,242,880 bytes of v1 and no v2 metadata. The
+target reported Legal Hold ON and COMPLIANCE through 2036-12-05, covering the manifest's
+2036-06-09 deadline. The target database became ready in 3.992 s. Database recovery plus
+the verified object copy took 8.013 s, starting from the prepared backup and archived WAL.
+The entire measured drill from base backup through final read verification took 23.958 s.
+Of 100 exact-version reads at concurrency four, all succeeded (p50 127.18, p95 179.09,
+p99 201.34 ms). This measures server-side content access. The production exercise still
+requires offsite backup retrieval, independent KMS/decryption, promotion and site signatures.
+
+The verified development bundle is `tmp/v1-readiness-1d498f29/final/development-audit-pack.tar.gz`
+on dev001, SHA-256 `0e1418f9c4e1606320a1592525b4240995b7ff785857599f855e6aea83114de8`.
+All 1,442 tracked blobs matched the candidate. The offline packaged-runtime smoke and worker
+CLI smoke passed. The local image config is `sha256:343aa7044a68a671f82a59a1aa7de7f340025e99f0a0c02daa6ba06074c9ac90`.
+The CycloneDX SBOM lists 74 components. With the vulnerability database dated 2026-12-07,
+Trivy reported six MEDIUM and one LOW runtime vulnerability, zero HIGH or CRITICAL runtime
+vulnerabilities, one MEDIUM secret-detector match and 23 HIGH license matches. The source
+scan still reports HIGH DS-0002. Release review, a fresh scan and independent signing remain
+open. [Checksums and operations record](DEV001_OPERATIONS_LOG.md#2026-12-08-rag-indexing-and-protected-record-recovery)
+
 ## Acceptance criteria
 
 The 2026-12-08 read-only check of the main dev001 API and database found no configured RAG
 model selectors, no gateway-approved local Ollama RAG model and no approved local Ollama
-embedding version in PostgreSQL. The existing 4,115-test result covers the development
-candidate. Site indexing, query and provider restart evidence await the target deployment
-and authorized corpus references.
+embedding version in PostgreSQL. The operator named `activeblueai` as a possible endpoint.
+Commissioning needs the reachable URL, serving protocol, TLS trust and access arrangements
+from the application network, the two approved model tags and digests, model-serving hardware,
+and the authorized tenant, principal, object and version references. Provide secrets through
+deployment Secret references. Run the signed query, access-revocation check and model-service
+restart on that deployment before recording site acceptance.
 
 | v1 criterion | Available evidence | Required for acceptance |
 | --- | --- | --- |
@@ -116,11 +199,11 @@ and authorized corpus references.
 | Disaster recovery | [Continuity gate](PRODUCTION_CONTINUITY_DEPLOYMENT_GATE.md) and [signing procedure](PRODUCTION_CONTINUITY_SIGNING_CEREMONY.md) | Bind a real offsite restore, fenced promotion and cross-site PostgreSQL, object-store and KMS recovery to one deployment. Change, security and operations independently sign the bundle. |
 | Penetration-test fixes | [Threat model](../../THREAT_MODEL.md), regression tests and [supply-chain controls](SUPPLY_CHAIN.md) | Obtain the independent report, scope and release reference. Close critical findings and record fixes or signed risk decisions for high findings. Attach retest references. |
 | Audit pack | [Audit/WORM verification](AUDIT_WORM_SNAPSHOTS.md), [release provenance](SUPPLY_CHAIN.md) | Assemble the signed release, SBOM, control results, exceptions and decision for the candidate digest. Independently verify the archive and signatures. |
-| Performance | [Vector benchmark fixtures](../../tests/test_vector_benchmark_fixtures.py) and [live pgvector tests](../../tests/test_pgvector_integration.py) | Measure the workloads and thresholds in [Phase 9](../ROADMAP.md#phase-9-security-hardening-performance-und-audit-readiness). Record load, data sizes, percentile sample counts, error rates and topology. |
+| Performance | [Timed development workloads](#development-candidate-97e63d40), [vector fixtures](../../tests/test_vector_benchmark_fixtures.py) and [live pgvector tests](../../tests/test_pgvector_integration.py) | Measure the workloads and thresholds in [Phase 9](../ROADMAP.md#phase-9-security-hardening-performance-und-audit-readiness). Record load, data sizes, percentile sample counts, error rates and topology. |
 | GoBD procedures | [Office procedure, technical draft](VERFAHRENSDOKUMENTATION_OFFICE.md), [retention](../../RETENTION_POLICIES.yaml) and [legal holds](../../LEGAL_HOLD_MODEL.md) | Process owners specify the actual systems, roles, periods and audit access for in-scope records, trace a sample through the deployed process, and approve the applicable version. |
 | BSI / ISO / OWASP / NIST mapping | The [v1 control mapping](../../COMPLIANCE_MATRIX.md#production-v1-evidence-mapping) binds access, audit, recovery and vulnerability management to references, implementation evidence and residual checks. | Establish site applicability, complete coverage of the scoped frameworks and bind the controls to operating evidence and owner review. |
 | Local LLM operations | [Local gateway](../../app/suite/llm_gateway/gateway.py) and Ollama/vLLM adapters | Identify the approved model, checksum, hardware and serving profile. Verify gateway-only inference, denied-policy behavior, restart and capacity on the intended profile. |
-| RAG with persistent vector store | The [persistent query profile](../RAG_SECURITY_MODEL.md#persistent-query-endpoint) and [signed API test](../../tests/test_persistent_rag_api.py) cover exact chunks, revocation during a query, version changes, index rebuild and deletion against PostgreSQL and MinIO. The model service in this rehearsal is synthetic. | Index an approved site corpus with the approved embedding model. Repeat the query, revocation and recovery checks on the target deployment with both real model digests, the site identity provider and workload thresholds. |
+| RAG with persistent vector store | The [worker and query profile](../RAG_SECURITY_MODEL.md#persistent-query-endpoint) and [signed API test](../../tests/test_persistent_rag_api.py) cover initial indexing, a CLI retry, exact citations, access revocation, version changes and deletion against PostgreSQL and MinIO. The model service in this rehearsal is synthetic. | Index an approved site corpus with the approved embedding model. Repeat the query, revocation and recovery checks on the target deployment with both real model digests, the site identity provider and workload thresholds. |
 | AI governance and human oversight | [AI governance](../AI_GOVERNANCE.md), [real-user admission](PRODUCTIVITY_PILOT_REAL_USER_ADMISSION.md) and [readiness](PRODUCTIVITY_PILOT_REAL_USER_READINESS.md) | Supply accountable purpose, real-user scope, model approval and privacy/workforce decisions. Exercise and review approval, denial, audit and revocation for the target tenant. |
 
 Keep private bundles, raw findings, credentials, personal identifiers and signing material in their designated stores.

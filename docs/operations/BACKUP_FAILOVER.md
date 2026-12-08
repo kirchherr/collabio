@@ -8,6 +8,18 @@ The second rule is just as important: every new durable component must update th
 
 ## Scope
 
+For versioned S3 business records, compare the exact provider version's Object Lock mode,
+retain-until instant and Legal Hold with the source storage manifest. The supplied
+`rp-gobd-10y` policy requires 3,650 days. A prior development bucket defaulted to 2,555 days.
+The write path now checks protection before publishing source metadata. Recovery checks the
+target version against the manifest deadline even when a Legal Hold is active.
+
+When upgrading an existing deployment, inventory previously stored protected versions and
+compare their provider controls with their manifests. A bucket-default change applies to
+future writes. Record short or missing protection for reconciliation by the retention owner.
+If a protected PUT succeeds but control verification fails, the provider version remains
+available for reconciliation and the repository does not publish a successful write receipt.
+
 Native Office documents, reviews and suggestions (migrations 0083/0084/0085) belong to both PostgreSQL and object-storage recovery. Preserve
 `office.documents`, append-only `office.document_versions`, `office.review_threads`, append-only `office.review_events`,
 append-only `office.text_suggestions` and `office.text_suggestion_decisions`,

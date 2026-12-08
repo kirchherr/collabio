@@ -3958,7 +3958,9 @@ Enthaelt:
 - [ ] Vollstaendige Betriebsdokumentation.
 - [ ] Helm Charts. Installation, Upgrade und Rollback der internen API sind auf dev001 geprüft.
   Die [Abnahme in der Zielumgebung](operations/SUITE_HELM.md) steht aus.
-- [ ] Backup/Restore.
+- [ ] Backup/Restore. Auf dev001 sind WAL-Recovery bis zur benannten Zielversion und die Wiederherstellung
+  der geschützten Objektversion auf einer zweiten MinIO-Instanz geprüft.
+  [Zeitmessung und Abnahmegrenzen](operations/PRODUCTION_V1.md#protected-record-recovery)
 - [ ] Disaster-Recovery-Test.
 - [ ] Penetrationstest-Fixes.
 - [ ] Audit Pack.
@@ -3967,7 +3969,9 @@ Enthaelt:
 - [ ] BSI/ISO/OWASP/NIST-Mapping.
 - [ ] Lokale LLM Provider produktiv betreibbar.
 - [ ] RAG mit persistentem Vector Store. Der [API-Nachweis auf dev001](RAG_SECURITY_MODEL.md#persistent-query-endpoint)
-  deckt gespeicherte Textdokumente, Rechteentzug, Versionswechsel, Neuindizierung und Löschung ab.
+  deckt die Erstindizierung gespeicherter Textdokumente, den CLI-Wiederholungslauf, Rechteentzug,
+  Versionswechsel, Neuindizierung und Löschung ab. Die [Entwicklungsmessungen](operations/PRODUCTION_V1.md#development-candidate-97e63d40)
+  erfassen API, autorisierte Suche, RAG und die mandanteneigene Audit-Kette.
   Die Abnahme mit den freigegebenen Modellen der Zielumgebung steht aus.
 - [ ] AI Governance und Human Oversight operational.
 

@@ -2265,3 +2265,34 @@ The local candidate image config was `sha256:b45adbce54b1d8e6c83452034dc53d25ba5
 Cleanup checked project, service and Compose file ownership and removed both test containers. The
 shared PostgreSQL test volume was retained. The nine original Collabio services remained running.
 Both existing API health endpoints (8000 and 42880) returned `ok`.
+
+## 2026-12-08 RAG indexing and protected record recovery
+
+Compose project `collabio` ran from isolated candidate checkouts under
+`/home/extern/collabio/tmp/v1-readiness-1d498f29`. Build and Docker locks were acquired
+in that order. The shared checkout remained on `add05b4`. No test service published a host port.
+The RAG application used a signed caller, PostgreSQL, versioned MinIO and a synthetic
+Ollama-compatible HTTP service. Commit `97e63d40` passed 31 focused and 4,115 full tests.
+
+The initial PITR used `pitr-source` and `pitr-target`. The held object lacked the expected
+provider Object Lock mode. Commit `77f9d27d` corrects protected PUT and deadline verification.
+The final drill used independent `pitr2-source`, `pitr2-target` and `pitr2-minio`, plus
+the test-only `postgres-test` and `rag-test-minio` services. The synthetic held version
+matched byte for byte after WAL replay and copy to the second object store. The later
+version was absent from the recovered database. Both restored provider controls passed.
+
+| Evidence under `tmp/v1-readiness-1d498f29/final/` | Result | SHA-256 |
+| --- | --- | --- |
+| `quality.log` | Ruff, 990 formatted files, 692 Mypy sources, 4,116 tests passed | `2cfa7326db4ff2d2d0c7de7349768242d1a2ef1f4d76a109c70a7dab77e65229` |
+| `workload.log` | 56 tests passed, including three 100-call workloads at concurrency four | `c6d576e4c4745970ccca86701ee0a812e9d851ca0c2cdda1b07be3dbc82732fb` |
+| `pitr.log` | Verified base backup, named restore point, independent 5 MiB object restore, 100 successful reads | `613503fe8e1f1dfe85f69a3b8440f64c06bf3c8d1bc0e193af3ad1008d79481b` |
+| `evidence/runtime.cdx.json` | 74 components | `846ca11272e6e2cd67b32352010c060f4aa022f52c0237f723b83426c0c4ded5` |
+| `evidence/runtime-scan.json` | Zero HIGH or CRITICAL vulnerabilities, 23 HIGH license matches | `36343ae73d6463932c8f7d13ba783687c3a5bae7cd99174dfd3bc3406c18d1d2` |
+| `evidence/source-scan.json` | HIGH DS-0002 on the k3d development node | `9febc82f79771491b64ea1723fb36d228a6378fdbf1e7457b2482a947c6da69f` |
+| `development-audit-pack.tar.gz` | Verified all 13 content entries against the archived checksum manifest | `0e1418f9c4e1606320a1592525b4240995b7ff785857599f855e6aea83114de8` |
+
+The bundle includes the local image config, smoke and cleanup logs. Dev001 retained the
+private synthetic evidence directory with mode 0700. Cleanup checked each container's
+project, service and Compose file labels before removing the seven drill services. The
+shared test volume was retained. The nine original Collabio services remained running.
+The main API on port 8000 and the review API on port 42880 both returned `{"status":"ok"}`.

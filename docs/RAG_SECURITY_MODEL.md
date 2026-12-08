@@ -32,6 +32,31 @@ bucket. A synthetic local HTTP service exercises the Ollama inventory, embedding
 protocol. Site acceptance requires the approved model artifacts, site identity and storage,
 vectors generated with that model, and a load and recovery rehearsal.
 
+## Index a saved document
+
+Run the one-shot worker in the runtime image with the same signed identity, tenant policy,
+model registry, source and audit configuration as the persistent query profile. Give the
+worker its own `SUITE_WORKER_DATABASE_DSN`. Supply the caller's short-lived bearer token
+on standard input from the secret store. The command accepts one explicit tenant, object
+and version per invocation.
+
+```sh
+python -m suite.operations.rag_index_source \
+  --tenant "$tenant" --object "$object_id" --version "$version_id" < "$token_file"
+```
+
+Exit zero returns a JSON chunk count. The worker verifies the model digest against the local
+Ollama inventory and rechecks token expiry, tenant policy, current version, model approval and
+document access before each embedding dispatch. It rechecks authorization at both ends of the
+database write transaction. Index replacement and removal of obsolete chunks commit together
+under the source-version lock shared with deletion. A retry of an active version can replace its
+chunks. A terminal chunk state prevents its reactivation.
+
+The query ranks eligible chunks after joining the current version and authoritative access
+metadata. With `top_k=1`, a superseded version cannot consume the current version's only slot.
+The [development proof](operations/PRODUCTION_V1.md#development-candidate-97e63d40)
+includes an initial index, a CLI retry and revocation during indexing.
+
 ## Required flow
 
 ```text

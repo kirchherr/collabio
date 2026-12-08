@@ -10,8 +10,14 @@ remains the accepted feature baseline.
 
 The [Suite API Helm rehearsal](docs/operations/SUITE_HELM.md) passed on dev001 on 2026-12-08.
 The [persistent RAG query profile](docs/RAG_SECURITY_MODEL.md#persistent-query-endpoint) now handles
-versioned plain-text documents. Site acceptance requires approved local models and a complete
-index-to-query rehearsal on the target topology.
+versioned plain-text documents. The one-shot indexer at `97e63d40` creates the vectors from the
+authorized source through the local gateway. The [dev001 candidate evidence](docs/operations/PRODUCTION_V1.md#development-candidate-97e63d40)
+covers indexing, retrieval and development workload measurements. Site acceptance requires
+approved local models and a complete rehearsal on the target topology.
+
+The [development recovery drill](docs/operations/PRODUCTION_V1.md#protected-record-recovery)
+at `77f9d27d` binds a PostgreSQL restore point to an independently restored MinIO version,
+including the business-record retention deadline and Legal Hold.
 
 Theme: Turn the proven foundation into coherent product workflows without weakening its gates.
 

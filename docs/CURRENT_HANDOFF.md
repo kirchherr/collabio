@@ -69,10 +69,27 @@ A read-only check on 2026-12-08 found nine running Collabio services on dev001. 
 development API, the Ollama URL, persistent RAG backend and all three model selectors were
 unset. Its gateway registry contained zero local Ollama models approved for RAG. The main
 development database contained zero currently approved local Ollama embedding versions.
-The signed API regression starts from a fixture vector. The site index-to-query run still
-needs vectors produced from the authorized source versions by the approved embedding model.
-Resume with the site deployment reference, both model tags and SHA-256 digests, tenant and
-authorized object/version references. Keep credentials in the site's secret store.
+The signed dev001 regression now builds its first vectors from an authorized source version.
+Commit `97e63d40` includes the one-shot indexer and filters superseded versions before the
+top-k limit. The site index-to-query run needs the confirmed endpoint and protocol, both
+approved model tags and SHA-256 digests, tenant and authorized object/version references.
+The operator mentioned `activeblueai` as a possible endpoint. Its URL, provider type and
+deployment identity are pending. Keep credentials in the site's secret store.
+
+Candidate `77f9d27d` closes the Object Lock gap found during the dev001 restore. The source
+write and restore check the exact provider version, retention deadline and Legal Hold. The
+combined candidate passed all 4,116 tests, Ruff and Mypy. A separate PostgreSQL 18 instance
+replayed through v1 and excluded v2. The original 5 MiB were recovered through a second MinIO
+instance with the required COMPLIANCE deadline and hold. Database and object restoration from
+the prepared backup took 8.013 s. Existing deployments need an inventory of historical record
+versions and their actual provider protection. [Release evidence and outstanding acceptance](operations/PRODUCTION_V1.md#protected-record-recovery)
+
+The development bundle binds the source commit, local runtime image, SBOM, offline scans,
+quality results, measurements and recovery evidence. The seven temporary test services
+were removed and both original API health endpoints returned `ok`. Resume site commissioning
+with the confirmed endpoint, model digests and authorized corpus. In parallel, the named
+owners can provide the independent penetration test, recovery signatures, historical
+retention review and distribution/risk decisions recorded in the v1 assessment.
 
 ## Retained Office restart state (2026-11-30)
 

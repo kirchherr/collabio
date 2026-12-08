@@ -22,6 +22,10 @@ user input and `output_hash` the returned answer. Earlier events retain their or
 
 - `ai.inference`
 - `rag.retrieval`
+- `rag.source_embedding` records a successful indexing call with the tenant, caller, model ID,
+  model version and checksum, source object ID, source version and classification. The input and
+  output hashes bind the chunk text and serialized vector. The event precedes the index write.
+  `vector.reindex.completed` records a committed replacement by the persistent document worker.
 - `rag.query_embedding` records the successful query embedding's model ID, version and checksum,
   the input hash and a hash of the JSON-serialized result vector. The audit event omits the vector and query text.
 - `voice.transcript`
