@@ -9,7 +9,12 @@ from suite.llm_gateway.gateway import LocalLLMGateway
 from suite.platform.context import DEFAULT_DEV_JWT_SECRET
 from suite.platform.runtime import is_production_environment, suite_auth_mode
 from suite.rag.models import RagQuery, SourceChunk, VectorCandidate
-from suite.rag.pgvector_store import PgvectorEmbeddingModelVersionRegistry, PgvectorVectorStore
+from suite.rag.pgvector_store import (
+    PgvectorEmbeddingModelVersionRegistry,
+    PgvectorVectorStore,
+    vector_candidate,
+    vector_literal,
+)
 from suite.rag.pipeline import RagPipeline
 from suite.rag.repositories import (
     AuthorizedChunkRepository,
@@ -21,6 +26,49 @@ from suite.rag.source_indexing import FixedSizeTextChunker, PlainTextExtractor
 from suite.storage.s3_compatible_content_store import S3CompatibleSourceObjectContentStore
 from suite.storage.source_object_storage import PgSourceObjectRepository
 from suite.storage.source_objects import SourceObjectRepository, SourceObjectResolver
+
+_READABLE_SOURCE = """
+WITH latest AS (
+    SELECT DISTINCT ON (object_id) * FROM collabio.source_object_metadata
+    WHERE tenant_id = %(tenant_id)s AND object_id = ANY(%(object_ids)s::text[])
+    ORDER BY object_id, persisted_at_utc DESC, version_id DESC
+)
+SELECT DISTINCT ON (s.object_id) s.* FROM latest AS s
+JOIN collabio.embedding_models AS em ON em.embedding_model_id=%(embedding_model_id)s
+  AND em.embedding_model_version=%(embedding_model_version)s
+JOIN collabio.tenant_principals AS p ON p.tenant_id=s.tenant_id AND p.user_id=%(user_id)s
+JOIN collabio.tenant_principal_memberships AS tm ON tm.tenant_id=p.tenant_id
+  AND tm.issuer=p.issuer AND tm.subject=p.subject
+JOIN collabio.object_acl_entries AS a ON a.tenant_id=s.tenant_id AND a.object_id=s.object_id
+  AND a.object_type=s.object_type AND a.acl_version=s.acl_version
+WHERE s.object_type='document'
+  AND s.parent_object_id IS NULL AND s.thread_id IS NULL
+  AND s.lifecycle_state IN ('saved_version','business_record')
+  AND lower(trim(split_part(s.mime_type,';',1)))='text/plain'
+  AND s.content_byte_length BETWEEN 1 AND 1048576
+  AND em.approved_at_utc <= now() AND em.retired_at_utc IS NULL
+  AND s.classification=ANY(em.approved_for_data_classes)
+  AND p.status='active' AND tm.status='active' AND a.status='active'
+  AND a.permission IN ('read','write','admin') AND (a.expires_at_utc IS NULL OR a.expires_at_utc>now())
+  AND NOT EXISTS (SELECT 1 FROM collabio.object_acl_entries newer WHERE newer.tenant_id=s.tenant_id
+    AND newer.object_id=s.object_id AND newer.object_type=s.object_type
+    AND newer.acl_version>s.acl_version)
+  AND NOT EXISTS (SELECT 1 FROM collabio.abac_policy_bindings b
+    WHERE b.tenant_id=s.tenant_id AND b.status='active')
+  AND (
+    (a.acl_subject_type='user' AND a.acl_subject_id=p.user_id)
+    OR (a.acl_subject_type='role' AND a.acl_subject_id=ANY(%(roles)s::text[]) AND EXISTS (
+      SELECT 1 FROM collabio.tenant_principal_role_assignments r
+      JOIN collabio.tenant_roles tr USING (tenant_id,role_id)
+      WHERE r.tenant_id=p.tenant_id AND r.issuer=p.issuer AND r.subject=p.subject
+        AND r.role_id=a.acl_subject_id AND r.status='active' AND tr.status='active'))
+    OR (a.acl_subject_type='group' AND EXISTS (
+      SELECT 1 FROM collabio.tenant_principal_group_memberships g
+      JOIN collabio.tenant_groups tg USING (tenant_id,group_id)
+      WHERE g.tenant_id=p.tenant_id AND g.issuer=p.issuer AND g.subject=p.subject
+        AND g.group_id=a.acl_subject_id AND g.status='active' AND tg.status='active'))
+  )
+"""
 
 
 class PgAuthorizedChunks:
@@ -48,65 +96,53 @@ class PgAuthorizedChunks:
             or candidate.chunk_id != m.chunk_id
         ):
             return False
-        # A newer version, even a tombstone, supersedes the indexed version. Check before
-        # touching object storage and again after reading its hash-verified immutable bytes.
         row = conn.execute(
-            """
-                WITH latest AS (
-                    SELECT * FROM collabio.source_object_metadata
-                    WHERE tenant_id = %(tenant_id)s AND object_id = %(source_object_id)s
-                    ORDER BY persisted_at_utc DESC, version_id DESC LIMIT 1
-                )
-                SELECT 1 FROM latest AS s
-                JOIN collabio.vector_embedding_chunks AS v ON v.tenant_id=s.tenant_id
-                  AND v.source_object_id=s.object_id AND v.source_version_id=s.version_id
-                  AND v.source_object_type=s.object_type AND v.acl_hash=s.acl_hash AND v.acl_version=s.acl_version
-                  AND v.classification=s.classification AND v.retention_policy_id=s.retention_policy_id
-                  AND v.legal_hold_state=s.legal_hold_state
-                JOIN collabio.embedding_models AS em USING (embedding_model_id, embedding_model_version)
-                JOIN collabio.tenant_principals AS p ON p.tenant_id=s.tenant_id AND p.user_id=%(user_id)s
-                JOIN collabio.tenant_principal_memberships AS tm ON tm.tenant_id=p.tenant_id
-                  AND tm.issuer=p.issuer AND tm.subject=p.subject
-                JOIN collabio.object_acl_entries AS a ON a.tenant_id=s.tenant_id AND a.object_id=s.object_id
-                  AND a.object_type=s.object_type AND a.acl_version=s.acl_version
-                WHERE s.object_type='document' AND s.object_type=%(source_object_type)s
-                  AND s.version_id=%(source_version_id)s AND s.parent_object_id IS NULL AND s.thread_id IS NULL
-                  AND s.lifecycle_state IN ('saved_version','business_record')
-                  AND lower(trim(split_part(s.mime_type,';',1)))='text/plain'
-                  AND s.content_byte_length BETWEEN 1 AND 1048576
-                  AND s.acl_hash=%(acl_hash)s AND s.acl_version=%(acl_version)s
-                  AND s.classification=%(classification)s AND s.retention_policy_id=%(retention_policy_id)s
-                  AND s.legal_hold_state=%(legal_hold_state)s
-                  AND v.chunk_id=%(chunk_id)s AND v.content_hash=%(content_hash)s
-                  AND v.embedding_model_id=%(embedding_model_id)s
-                  AND v.embedding_model_version=%(embedding_model_version)s
-                  AND v.lifecycle_state='active' AND (v.expires_at_utc IS NULL OR v.expires_at_utc>now())
-                  AND em.approved_at_utc <= now() AND em.retired_at_utc IS NULL
-                  AND s.classification=ANY(em.approved_for_data_classes)
-                  AND p.status='active' AND tm.status='active' AND a.status='active'
-                  AND a.permission IN ('read','write','admin') AND (a.expires_at_utc IS NULL OR a.expires_at_utc>now())
-                  AND NOT EXISTS (SELECT 1 FROM collabio.object_acl_entries newer WHERE newer.tenant_id=s.tenant_id
-                    AND newer.object_id=s.object_id AND newer.object_type=s.object_type
-                    AND newer.acl_version>s.acl_version)
-                  AND NOT EXISTS (SELECT 1 FROM collabio.abac_policy_bindings b
-                    WHERE b.tenant_id=s.tenant_id AND b.status='active')
-                  AND (
-                    (a.acl_subject_type='user' AND a.acl_subject_id=p.user_id)
-                    OR (a.acl_subject_type='role' AND a.acl_subject_id=ANY(%(roles)s::text[]) AND EXISTS (
-                      SELECT 1 FROM collabio.tenant_principal_role_assignments r
-                      JOIN collabio.tenant_roles tr USING (tenant_id,role_id)
-                      WHERE r.tenant_id=p.tenant_id AND r.issuer=p.issuer AND r.subject=p.subject
-                        AND r.role_id=a.acl_subject_id AND r.status='active' AND tr.status='active'))
-                    OR (a.acl_subject_type='group' AND EXISTS (
-                      SELECT 1 FROM collabio.tenant_principal_group_memberships g
-                      JOIN collabio.tenant_groups tg USING (tenant_id,group_id)
-                      WHERE g.tenant_id=p.tenant_id AND g.issuer=p.issuer AND g.subject=p.subject
-                        AND g.group_id=a.acl_subject_id AND g.status='active' AND tg.status='active'))
-                  ) LIMIT 1
-                """,
-            {**m.model_dump(mode="json"), "user_id": user.user_id, "roles": sorted(user.role_ids)},
+            "WITH readable AS ("
+            + _READABLE_SOURCE
+            + """
+            ) SELECT 1 FROM readable s JOIN collabio.vector_embedding_chunks v
+              ON v.tenant_id=s.tenant_id AND v.source_object_id=s.object_id AND v.source_version_id=s.version_id
+              AND v.source_object_type=s.object_type AND v.acl_hash=s.acl_hash AND v.acl_version=s.acl_version
+              AND v.classification=s.classification AND v.retention_policy_id=s.retention_policy_id
+              AND v.legal_hold_state=s.legal_hold_state
+            WHERE s.version_id=%(source_version_id)s AND s.object_type=%(source_object_type)s
+              AND s.acl_hash=%(acl_hash)s AND s.acl_version=%(acl_version)s
+              AND s.classification=%(classification)s AND s.retention_policy_id=%(retention_policy_id)s
+              AND s.legal_hold_state=%(legal_hold_state)s
+              AND v.chunk_id=%(chunk_id)s AND v.content_hash=%(content_hash)s
+              AND v.embedding_model_id=%(embedding_model_id)s AND v.embedding_model_version=%(embedding_model_version)s
+              AND v.lifecycle_state='active' AND (v.expires_at_utc IS NULL OR v.expires_at_utc>now())
+            """,
+            {
+                **m.model_dump(mode="json"),
+                "object_ids": [m.source_object_id],
+                "user_id": user.user_id,
+                "roles": sorted(user.role_ids),
+            },
         ).fetchone()
         return row is not None
+
+    def require_index_source(
+        self, user: UserContext, object_id: str, version_id: str, model_id: str, model_version: str
+    ) -> None:
+        if object_id in user.readable_object_ids:
+            with psycopg.connect(self.dsn) as conn:
+                conn.execute("SELECT set_config('app.tenant_id', %s, true)", (user.tenant_id,))
+                row = conn.execute(
+                    "SELECT 1 FROM (" + _READABLE_SOURCE + ") readable WHERE version_id=%(source_version_id)s",
+                    {
+                        "tenant_id": user.tenant_id,
+                        "object_ids": [object_id],
+                        "source_version_id": version_id,
+                        "user_id": user.user_id,
+                        "roles": sorted(user.role_ids),
+                        "embedding_model_id": model_id,
+                        "embedding_model_version": model_version,
+                    },
+                ).fetchone()
+                if row is not None:
+                    return
+        raise PolicyViolation("Source is unavailable for indexing")
 
     def get_authorized_chunk(self, *, user_context: UserContext, candidate: VectorCandidate) -> SourceChunk | None:
         if not self.allowed(user_context, candidate):
@@ -170,7 +206,41 @@ class PgRagPipeline(RagPipeline):
             embedding_model_id=self.store.embedding_model_id, embedding_model_version=self.store.embedding_model_version
         )
         embedding = self.llm_gateway.embed_rag_query(query.question, version, user_context, tenant_policy)
-        return self.store.search_by_embedding(tenant_id=user_context.tenant_id, embedding=embedding, top_k=query.top_k)
+        with psycopg.connect(self.store.database_dsn) as conn:
+            conn.execute("SELECT set_config('app.tenant_id', %s, true)", (user_context.tenant_id,))
+            rows = conn.execute(
+                "WITH readable AS ("
+                + _READABLE_SOURCE
+                + """
+                ) SELECT v.chunk_id, 1 - (v.embedding <=> %(vector)s::vector), v.tenant_id, v.source_object_id,
+                  v.source_object_type, v.source_version_id, v.classification, v.retention_policy_id,
+                  v.legal_hold_state, v.acl_hash, v.acl_version, v.created_at_utc,
+                  v.embedding_model_id, v.embedding_model_version,
+                  v.content_hash
+                FROM readable s JOIN collabio.vector_embedding_chunks v ON v.tenant_id=s.tenant_id
+                  AND v.source_object_id=s.object_id AND v.source_version_id=s.version_id
+                  AND v.source_object_type=s.object_type
+                  AND v.acl_hash=s.acl_hash AND v.acl_version=s.acl_version AND v.classification=s.classification
+                  AND v.retention_policy_id=s.retention_policy_id AND v.legal_hold_state=s.legal_hold_state
+                WHERE v.embedding_model_id=%(embedding_model_id)s
+                  AND v.embedding_model_version=%(embedding_model_version)s
+                  AND v.lifecycle_state='active' AND (v.expires_at_utc IS NULL OR v.expires_at_utc>now())
+                  AND v.embedding_dimensions=%(dimensions)s
+                ORDER BY v.embedding <=> %(vector)s::vector, v.source_object_id, v.chunk_id LIMIT %(limit)s
+                """,
+                {
+                    "tenant_id": user_context.tenant_id,
+                    "object_ids": sorted(user_context.readable_object_ids),
+                    "user_id": user_context.user_id,
+                    "roles": sorted(user_context.role_ids),
+                    "embedding_model_id": version.embedding_model_id,
+                    "embedding_model_version": version.embedding_model_version,
+                    "vector": vector_literal(embedding),
+                    "dimensions": len(embedding),
+                    "limit": query.top_k,
+                },
+            ).fetchall()
+        return [vector_candidate(row) for row in rows]
 
 
 def build_rag_pipeline(

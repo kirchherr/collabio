@@ -1,6 +1,8 @@
 import hmac
 import json
 import os
+import subprocess
+import sys
 import time
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -13,8 +15,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from main import build_app
+from rag_workload import run_workload
 from suite.ai_control_plane.models import DataClass, TenantPolicy
+from suite.ai_control_plane.policy import PolicyViolation
 from suite.ai_control_plane.registries import InMemoryModelRegistry
+from suite.operations.rag_index_source import index_document
 from suite.persistence.migrator import apply_migrations
 from suite.platform.context import DEFAULT_DEV_JWT_SECRET, DEFAULT_JWT_AUDIENCE, DEFAULT_JWT_ISSUER
 from suite.rag.persistent import build_rag_pipeline
@@ -168,7 +173,8 @@ def test_persistent_rag_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
                 lookup_pending = revoke_at_dispatch
                 if revoke_during_embedding:
                     set_group_active(False)
-                self.reply({"model": body["model"], "embeddings": [[1, 0, 0]]})
+                vector = [0, 1, 0] if body["input"] == "X" * 1200 else [1, 0, 0]
+                self.reply({"model": body["model"], "embeddings": [vector]})
             else:
                 assert self.path == "/api/generate"
                 prompts.append(body["prompt"])
@@ -219,7 +225,6 @@ def test_persistent_rag_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
             record.metadata.acl_hash = metadata.acl_hash
             record.metadata.classification = metadata.classification
             record.content_byte_length = len(snippet)
-            store.upsert_embedding(record)
             now = int(time.time())
             claims = {
                 "iss": DEFAULT_JWT_ISSUER,
@@ -235,16 +240,73 @@ def test_persistent_rag_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
             question = "Synthetic retrieval question"
 
             def query(expected_status: int = 200) -> list[dict[str, object]]:
-                result = client.post("/v1/rag/query", json={"question": question}, headers=headers)
+                result = client.post("/v1/rag/query", json={"question": question, "top_k": 1}, headers=headers)
                 assert result.status_code == expected_status, result.text
                 return list(result.json().get("sources", []))
 
+            def index(version_id: str) -> int:
+                return index_document(
+                    app,
+                    authorization=headers["Authorization"],
+                    tenant=tenant,
+                    object_id=object_id,
+                    version_id=version_id,
+                    worker_dsn=env_or_skip("SUITE_WORKER_DATABASE_DSN"),
+                )
+
+            revoke_during_embedding = True
+            with pytest.raises(PolicyViolation):
+                index("v1")
+            assert queries == ["X" * 1200]
+            assert store.search_by_embedding(tenant_id=tenant, embedding=[1, 0, 0], top_k=2) == []
+            revoke_during_embedding = False
+            set_group_active(True)
+            assert index("v1") == 2
+            assert queries[-2:] == ["X" * 1200, snippet]
+            if os.getenv("SUITE_RAG_TEST_MINIO") == "1":
+                retry = subprocess.run(
+                    [
+                        sys.executable,
+                        "-m",
+                        "suite.operations.rag_index_source",
+                        "--tenant",
+                        tenant,
+                        "--object",
+                        object_id,
+                        "--version",
+                        "v1",
+                    ],
+                    input=headers["Authorization"].removeprefix("Bearer "),
+                    text=True,
+                    capture_output=True,
+                    timeout=60,
+                    check=True,
+                )
+                assert json.loads(retry.stdout) == {"indexed_chunks": 2}
+            else:
+                assert index("v1") == 2
+            queries.clear()
+            with (
+                pytest.raises(RuntimeError, match="abort transaction"),
+                store.reindex_transaction(tenant, object_id, "v1") as transaction,
+            ):
+                assert (
+                    transaction.mark_source_for_reindex(
+                        tenant_id=tenant, source_object_id=object_id, source_version_id="v1"
+                    )
+                    == 2
+                )
+                raise RuntimeError("abort transaction")
             sources = query()
             assert [(s["object_id"], s["version_id"], s["chunk_id"]) for s in sources] == [
                 (object_id, "v1", "chunk-0001")
             ]
             assert len(prompts) == 1 and snippet in prompts[0] and "XXXX" not in prompts[0]
             assert queries == [question]
+            if os.environ.get("SUITE_RAG_TEST_WORKLOAD") == "1":
+                run_workload(app, headers, question, sources[0], tenant)
+                del prompts[1:]
+                del queries[1:]
             installed_digest = "0" * 64
             query(503)
             assert queries == [question]
@@ -266,7 +328,7 @@ def test_persistent_rag_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
             assert query() == [] and len(prompts) == 1
             record.metadata.content_hash = original_hash
             assert (
-                store.mark_source_for_reindex(tenant_id=tenant, source_object_id=object_id, source_version_id="v1") == 1
+                store.mark_source_for_reindex(tenant_id=tenant, source_object_id=object_id, source_version_id="v1") == 2
             )
             assert query() == []
             worker = VectorIndexWorker(store)
@@ -296,8 +358,9 @@ def test_persistent_rag_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
             newer.manifest_hash = build_source_object_manifest_hash(newer)
             app.state.workspace_source_object_repository.add(source.model_copy(update={"metadata": newer}))
             assert query() == [] and len(prompts) == 3
-            record.metadata.source_version_id = "v2"
-            store.upsert_embedding(record)
+            with pytest.raises(PolicyViolation):
+                index("v1")
+            assert index("v2") == 2
             assert [s["version_id"] for s in query()] == ["v2"]
             revoke_during_generation = True
             assert query(403) == [] and len(prompts) == 5
@@ -306,7 +369,9 @@ def test_persistent_rag_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
             deleted = worker.propagate_deletion(
                 DeletionPropagationCommand(tenant_id=tenant, source_object_id=object_id, source_version_id="v2")
             )
-            assert deleted.transitioned_chunks == 1
+            assert deleted.transitioned_chunks == 2
+            with pytest.raises((ValueError, psycopg.errors.InsufficientPrivilege)):
+                index("v2")
             assert query() == [] and len(prompts) == 5
             with psycopg.connect(owner) as db:
                 db.execute(
@@ -316,6 +381,14 @@ def test_persistent_rag_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
             query(403)
             assert len(queries) == calls
             events = app.state.audit_logger.events_for_tenant(tenant)
+            assert any(
+                event.event_type == "rag.source_embedding"
+                and event.input_hash
+                and event.output_hash
+                and event.source_object_ids == [object_id]
+                and event.metadata["source_version_id"] == "v2"
+                for event in events
+            )
             assert {"rag.query_embedding", "rag.retrieval", "ai.inference"} <= {event.event_type for event in events}
             assert all(question not in e.model_dump_json() and snippet not in e.model_dump_json() for e in events)
         finally:

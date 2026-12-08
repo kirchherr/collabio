@@ -38,6 +38,23 @@ class LocalLLMGateway:
     def embed_rag_query(
         self, text: str, version: EmbeddingModelVersion, user: UserContext, policy: TenantPolicy
     ) -> list[float]:
+        provider = self.approved_embedder(version, user, policy, DataClass.AI_PROMPT)
+        vector = provider.embed(
+            model_id=version.embedding_model_id, checksum=version.checksum, dimensions=version.dimensions, text=text
+        )
+        self.audit_logger.record(
+            user_context=user,
+            event_type="rag.query_embedding",
+            model_id=version.embedding_model_id,
+            input_text=text,
+            output_text=json.dumps(vector),
+            metadata={"model_version": version.embedding_model_version, "checksum": version.checksum},
+        )
+        return vector
+
+    def approved_embedder(
+        self, version: EmbeddingModelVersion, user: UserContext, policy: TenantPolicy, classification: DataClass
+    ) -> OllamaProvider:
         self.policy_engine.authorize_rag(user_context=user, tenant_policy=policy)
         model = self.model_registry.get(version.embedding_model_id)
         if (
@@ -49,7 +66,7 @@ class LocalLLMGateway:
             or not model.supports_embeddings
             or Purpose.RAG not in model.approved_for
             or Purpose.RAG in model.blocked_for
-            or DataClass.AI_PROMPT not in policy.allowed_data_classes & model.allowed_data_classes
+            or classification not in policy.allowed_data_classes & model.allowed_data_classes
             or model.checksum != version.checksum
             or not re.fullmatch(r"sha256:[0-9a-f]{64}", version.checksum)
             or not version.approved_at_utc
@@ -62,16 +79,42 @@ class LocalLLMGateway:
         provider = self.providers.get(model.provider)
         if not isinstance(provider, OllamaProvider):
             raise PolicyViolation("Local embedding provider is unavailable")
+        return provider
+
+    def embed_source_chunk(
+        self,
+        text: str,
+        version: EmbeddingModelVersion,
+        user: UserContext,
+        policy: TenantPolicy,
+        classification: DataClass,
+        source_id: str,
+        source_version: str,
+        authorize: Callable[[], None],
+    ) -> list[float]:
+        if source_id not in user.readable_object_ids or classification not in version.approved_for_data_classes:
+            raise PolicyViolation("Source is unavailable for indexing")
+        provider = self.approved_embedder(version, user, policy, classification)
         vector = provider.embed(
-            model_id=model.model_id, checksum=version.checksum, dimensions=version.dimensions, text=text
+            model_id=version.embedding_model_id,
+            checksum=version.checksum,
+            dimensions=version.dimensions,
+            text=text,
+            authorize=authorize,
         )
         self.audit_logger.record(
             user_context=user,
-            event_type="rag.query_embedding",
-            model_id=model.model_id,
+            event_type="rag.source_embedding",
+            model_id=version.embedding_model_id,
+            source_object_ids=[source_id],
             input_text=text,
             output_text=json.dumps(vector),
-            metadata={"model_version": version.embedding_model_version, "checksum": version.checksum},
+            metadata={
+                "model_version": version.embedding_model_version,
+                "checksum": version.checksum,
+                "source_version_id": source_version,
+                "classification": classification.value,
+            },
         )
         return vector
 

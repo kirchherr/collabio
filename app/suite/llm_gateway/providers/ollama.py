@@ -51,9 +51,15 @@ class OllamaProvider:
             raise ValueError("Unexpected local model response")
         return payload
 
-    def embed(self, *, model_id: str, checksum: str, dimensions: int, text: str) -> list[float]:
+    def embed(
+        self, *, model_id: str, checksum: str, dimensions: int, text: str, authorize: Callable[[], None] | None = None
+    ) -> list[float]:
         payload = self.verified_post(
-            "/api/embed", model_id=model_id, checksum=checksum, fields={"input": text, "truncate": False}
+            "/api/embed",
+            model_id=model_id,
+            checksum=checksum,
+            fields={"input": text, "truncate": False},
+            authorize=authorize,
         )
         vectors = payload.get("embeddings")
         if (

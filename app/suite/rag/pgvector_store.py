@@ -1,6 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+import json
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
+from copy import copy
 from datetime import UTC, datetime
 from typing import Any
 
@@ -26,6 +29,29 @@ def iso_utc(value: Any) -> str:
     return str(value)
 
 
+def vector_candidate(row: tuple[Any, ...]) -> VectorCandidate:
+    return VectorCandidate(
+        chunk_id=str(row[0]),
+        score=float(row[1]),
+        metadata=ChunkMetadata(
+            tenant_id=str(row[2]),
+            source_object_id=str(row[3]),
+            source_object_type=str(row[4]),
+            source_version_id=str(row[5]),
+            chunk_id=str(row[0]),
+            classification=DataClass(str(row[6])),
+            retention_policy_id=str(row[7]),
+            legal_hold_state=str(row[8]),
+            acl_hash=str(row[9]),
+            acl_version=int(row[10]),
+            created_at_utc=iso_utc(row[11]),
+            embedding_model_id=str(row[12]),
+            embedding_model_version=str(row[13]),
+            content_hash=str(row[14]),
+        ),
+    )
+
+
 class PgvectorVectorStore:
     def __init__(
         self,
@@ -41,6 +67,28 @@ class PgvectorVectorStore:
         self.embedding_model_id = embedding_model_id
         self.embedding_model_version = embedding_model_version
         self.query_embedder = query_embedder
+        self._transaction: psycopg.Connection[Any] | None = None
+
+    @contextmanager
+    def _write_session(self) -> Iterator[psycopg.Connection[Any]]:
+        if self._transaction is not None:
+            yield self._transaction
+        else:
+            with psycopg.connect(self.lifecycle_database_dsn) as connection:
+                yield connection
+
+    @staticmethod
+    def _lock_source(connection: psycopg.Connection[Any], tenant: str, object_id: str, version: str) -> None:
+        key = json.dumps([tenant, object_id, version])
+        connection.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (key,))
+
+    @contextmanager
+    def reindex_transaction(self, tenant_id: str, source_id: str, version_id: str) -> Iterator[PgvectorVectorStore]:
+        with psycopg.connect(self.lifecycle_database_dsn) as connection:
+            self._lock_source(connection, tenant_id, source_id, version_id)
+            bound = copy(self)
+            bound._transaction = connection
+            yield bound
 
     def search(self, *, tenant_id: str, query: str, top_k: int) -> list[VectorCandidate]:
         if self.query_embedder is None:
@@ -100,29 +148,7 @@ class PgvectorVectorStore:
                 ),
             ).fetchall()
 
-        return [
-            VectorCandidate(
-                chunk_id=str(row[0]),
-                score=float(row[1]),
-                metadata=ChunkMetadata(
-                    tenant_id=str(row[2]),
-                    source_object_id=str(row[3]),
-                    source_object_type=str(row[4]),
-                    source_version_id=str(row[5]),
-                    chunk_id=str(row[0]),
-                    classification=DataClass(str(row[6])),
-                    retention_policy_id=str(row[7]),
-                    legal_hold_state=str(row[8]),
-                    acl_hash=str(row[9]),
-                    acl_version=int(row[10]),
-                    created_at_utc=iso_utc(row[11]),
-                    embedding_model_id=str(row[12]),
-                    embedding_model_version=str(row[13]),
-                    content_hash=str(row[14]),
-                ),
-            )
-            for row in rows
-        ]
+        return [vector_candidate(row) for row in rows]
 
     def upsert_embedding(self, record: VectorEmbeddingRecord) -> None:
         if record.metadata.embedding_model_id != self.embedding_model_id:
@@ -131,9 +157,9 @@ class PgvectorVectorStore:
             raise ValueError("record embedding_model_version does not match this pgvector store")
 
         metadata = record.metadata
-        with psycopg.connect(self.lifecycle_database_dsn) as connection:
+        with self._write_session() as connection:
             self._set_tenant(connection, metadata.tenant_id)
-            connection.execute(
+            cursor = connection.execute(
                 """
                 INSERT INTO collabio.vector_embedding_chunks (
                     tenant_id,
@@ -212,7 +238,9 @@ class PgvectorVectorStore:
                     metadata.created_at_utc,
                 ),
             )
-            connection.commit()
+
+            if self._transaction is not None and cursor.rowcount != 1:
+                raise ValueError("A terminal vector cannot be reindexed")
 
     def transition_lifecycle(
         self,
@@ -224,7 +252,7 @@ class PgvectorVectorStore:
         lifecycle_state: VectorLifecycleState,
         audit_event_id: str | None = None,
     ) -> bool:
-        with psycopg.connect(self.lifecycle_database_dsn) as connection:
+        with self._write_session() as connection:
             self._set_tenant(connection, tenant_id)
             cursor = connection.execute(
                 self._lifecycle_transition_sql(
@@ -248,7 +276,6 @@ class PgvectorVectorStore:
                     self.embedding_model_version,
                 ),
             )
-            connection.commit()
             return cursor.rowcount == 1
 
     def mark_source_for_reindex(
@@ -259,7 +286,7 @@ class PgvectorVectorStore:
         source_version_id: str,
         audit_event_id: str | None = None,
     ) -> int:
-        with psycopg.connect(self.lifecycle_database_dsn) as connection:
+        with self._write_session() as connection:
             self._set_tenant(connection, tenant_id)
             cursor = connection.execute(
                 """
@@ -283,7 +310,6 @@ class PgvectorVectorStore:
                     self.embedding_model_version,
                 ),
             )
-            connection.commit()
             return cursor.rowcount
 
     def delete_reindex_orphans(
@@ -295,7 +321,7 @@ class PgvectorVectorStore:
         keep_chunk_ids: set[str],
         audit_event_id: str | None = None,
     ) -> int:
-        with psycopg.connect(self.lifecycle_database_dsn) as connection:
+        with self._write_session() as connection:
             self._set_tenant(connection, tenant_id)
             cursor = connection.execute(
                 """
@@ -323,7 +349,6 @@ class PgvectorVectorStore:
                     sorted(keep_chunk_ids),
                 ),
             )
-            connection.commit()
             return cursor.rowcount
 
     def transition_source_lifecycle(
@@ -338,8 +363,9 @@ class PgvectorVectorStore:
         if lifecycle_state == VectorLifecycleState.ACTIVE:
             raise ValueError("source lifecycle propagation cannot reactivate chunks")
 
-        with psycopg.connect(self.lifecycle_database_dsn) as connection:
+        with self._write_session() as connection:
             self._set_tenant(connection, tenant_id)
+            self._lock_source(connection, tenant_id, source_object_id, source_version_id)
             cursor = connection.execute(
                 self._lifecycle_transition_sql(
                     where_clause="""
@@ -360,7 +386,6 @@ class PgvectorVectorStore:
                     self.embedding_model_version,
                 ),
             )
-            connection.commit()
             return cursor.rowcount
 
     def _lifecycle_transition_sql(self, *, where_clause: str, lifecycle_state: VectorLifecycleState) -> str:
