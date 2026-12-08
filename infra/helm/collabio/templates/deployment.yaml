@@ -42,6 +42,16 @@ spec:
             - {name: SUITE_SOURCE_OBJECT_RUNTIME_SEED_DEMO, value: "0"}
             - {name: SUITE_PRODUCTIVITY_PILOT_RUNTIME_ENABLED, value: "0"}
             - {name: SUITE_WORKSPACE_SOURCE_OBJECT_CONTENT_STORE_BACKEND, value: s3-compatible}
+            {{- if .Values.persistentRag }}
+            - {name: SUITE_RAG_BACKEND, value: pgvector}
+            {{- range $key := list "OLLAMA_BASE_URL" "SUITE_RAG_EMBEDDING_MODEL_ID" "SUITE_RAG_EMBEDDING_MODEL_VERSION" "SUITE_RAG_ANSWER_MODEL_ID" }}
+            - name: {{ $key }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.runtimeSecret | quote }}
+                  key: {{ $key }}
+            {{- end }}
+            {{- end }}
             {{- range $setting := list "SUITE_AUDIT_LOGGER_BACKEND" "SUITE_AUTHZ_ADMIN_STORE_BACKEND" "SUITE_PRINCIPAL_DIRECTORY_BACKEND" "SUITE_JWT_REPLAY_STORE_BACKEND" "SUITE_WORKSPACE_SOURCE_OBJECT_REPOSITORY_BACKEND" }}
             - name: {{ $setting }}
               value: postgres

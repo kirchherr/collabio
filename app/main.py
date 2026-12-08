@@ -6,6 +6,7 @@ from typing import Annotated, cast
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, status
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from httpx import HTTPError
 from psycopg import Error as PsycopgError
 
 from suite.ai_control_plane.audit import build_default_audit_logger, canonical_json, stable_hash
@@ -1167,6 +1168,7 @@ from suite.platform.workspace_source_objects import (
     build_default_workspace_source_object_repository,
 )
 from suite.rag.embedding_model_admin import (
+    EmbeddingModelVersionAdminRepository,
     EmbeddingModelVersionAdminService,
     EmbeddingModelVersionApprovalRequest,
     EmbeddingModelVersionRegistrationRequest,
@@ -1175,13 +1177,8 @@ from suite.rag.embedding_model_admin import (
     JsonFileEmbeddingModelVersionRegistry,
 )
 from suite.rag.models import RagQuery, RagResponse
-from suite.rag.pipeline import RagPipeline
-from suite.rag.repositories import (
-    AuthorizedChunkRepository,
-    InMemoryAclAuthorizer,
-    InMemorySourceChunkRepository,
-    InMemoryVectorStore,
-)
+from suite.rag.persistent import PgRagPipeline, build_rag_pipeline
+from suite.rag.repositories import InMemoryAclAuthorizer
 from suite.rag.source_indexing import InMemoryEmbeddingModelVersionRegistry
 from suite.search.keyword import InMemoryKeywordIndex, KeywordSearchService
 from suite.search.models import KeywordSearchQuery, KeywordSearchResponse
@@ -1515,10 +1512,6 @@ def build_app() -> FastAPI:
         registry_dir / "tool_permissions.json",
         seed=InMemoryToolPermissionRegistry.default(),
     )
-    embedding_model_registry = JsonFileEmbeddingModelVersionRegistry.load_or_seed(
-        registry_dir / "embedding_models.json",
-        seed=InMemoryEmbeddingModelVersionRegistry.approved_single_model(),
-    )
     policy_engine = PolicyEngine(
         model_registry=model_registry,
         tool_permission_registry=tool_permission_registry,
@@ -1535,21 +1528,20 @@ def build_app() -> FastAPI:
         audit_logger=audit_logger,
     )
     acl_authorizer = InMemoryAclAuthorizer.demo()
-    rag_pipeline = RagPipeline(
-        vector_store=InMemoryVectorStore.demo(),
-        chunk_repository=AuthorizedChunkRepository(
-            chunk_repository=InMemorySourceChunkRepository.demo(),
-            acl_authorizer=acl_authorizer,
-        ),
-        llm_gateway=llm_gateway,
-        audit_logger=audit_logger,
-    )
     keyword_search_service = KeywordSearchService(
         index=InMemoryKeywordIndex.demo(),
         acl_authorizer=acl_authorizer,
         audit_logger=audit_logger,
     )
     workspace_source_object_repository = build_default_workspace_source_object_repository()
+    rag_pipeline = build_rag_pipeline(workspace_source_object_repository, llm_gateway, audit_logger)
+    embedding_model_registry: EmbeddingModelVersionAdminRepository
+    if isinstance(rag_pipeline, PgRagPipeline):
+        embedding_model_registry = rag_pipeline.versions
+    else:
+        embedding_model_registry = JsonFileEmbeddingModelVersionRegistry.load_or_seed(
+            registry_dir / "embedding_models.json", seed=InMemoryEmbeddingModelVersionRegistry.approved_single_model()
+        )
     workspace_source_object_catalog = build_default_workspace_source_object_catalog()
     office_edit_adapter_registry = build_default_office_edit_adapter_registry()
     source_object_preview_adapter_registry = build_default_source_object_preview_adapter_registry()
@@ -22316,6 +22308,8 @@ def build_app() -> FastAPI:
         query: RagQuery,
         context: Annotated[TenantRequestContext, Depends(get_tenant_request_context)],
     ) -> RagResponse:
+        if rag_pipeline is None:
+            raise HTTPException(status_code=503, detail="RAG retrieval is disabled")
         try:
             return rag_pipeline.answer(
                 query=query,
@@ -22324,6 +22318,8 @@ def build_app() -> FastAPI:
             )
         except PolicyViolation as exc:
             raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except (PsycopgError, SourceObjectStorageError, LookupError, ValueError, HTTPError) as exc:
+            raise HTTPException(status_code=503, detail="RAG retrieval is unavailable") from exc
 
     @app.post("/v1/search/keyword", response_model=KeywordSearchResponse)
     def keyword_search(

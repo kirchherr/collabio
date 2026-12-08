@@ -157,8 +157,15 @@ class SourceChunk(BaseModel):
 
 
 class RagQuery(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=8192)
     top_k: int = Field(default=3, ge=1, le=10)
+
+    @field_validator("question")
+    @classmethod
+    def require_question(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("question must contain text")
+        return value
 
 
 class RagSource(BaseModel):

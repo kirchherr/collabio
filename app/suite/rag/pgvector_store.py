@@ -33,7 +33,7 @@ class PgvectorVectorStore:
         database_dsn: str,
         embedding_model_id: str,
         embedding_model_version: str,
-        query_embedder: Callable[[str], Sequence[float]],
+        query_embedder: Callable[[str], Sequence[float]] | None = None,
         lifecycle_database_dsn: str | None = None,
     ) -> None:
         self.database_dsn = database_dsn
@@ -43,6 +43,8 @@ class PgvectorVectorStore:
         self.query_embedder = query_embedder
 
     def search(self, *, tenant_id: str, query: str, top_k: int) -> list[VectorCandidate]:
+        if self.query_embedder is None:
+            raise ValueError("Query embedding must be provided through the gateway")
         return self.search_by_embedding(
             tenant_id=tenant_id,
             embedding=self.query_embedder(query),
@@ -80,6 +82,8 @@ class PgvectorVectorStore:
                 FROM collabio.vector_embedding_chunks
                 WHERE tenant_id = %s
                   AND lifecycle_state = 'active'
+                  AND (expires_at_utc IS NULL OR expires_at_utc > now())
+                  AND embedding_dimensions = %s
                   AND embedding_model_id = %s
                   AND embedding_model_version = %s
                 ORDER BY embedding <=> %s::vector
@@ -88,6 +92,7 @@ class PgvectorVectorStore:
                 (
                     query_vector,
                     tenant_id,
+                    len(embedding),
                     self.embedding_model_id,
                     self.embedding_model_version,
                     query_vector,
@@ -402,6 +407,12 @@ class PgvectorVectorStore:
 
 
 class PgvectorEmbeddingModelVersionRegistry:
+    _projection = """
+        SELECT embedding_model_id, embedding_model_version, provider, deployment, dimensions,
+               distance_metric, checksum, approved_for_data_classes, approved_at_utc, retired_at_utc
+        FROM collabio.embedding_models
+    """
+
     def __init__(self, *, database_dsn: str) -> None:
         self.database_dsn = database_dsn
 
@@ -413,28 +424,26 @@ class PgvectorEmbeddingModelVersionRegistry:
     ) -> EmbeddingModelVersion:
         with psycopg.connect(self.database_dsn) as connection:
             row = connection.execute(
-                """
-                SELECT
-                    embedding_model_id,
-                    embedding_model_version,
-                    provider,
-                    deployment,
-                    dimensions,
-                    distance_metric,
-                    checksum,
-                    approved_for_data_classes,
-                    approved_at_utc,
-                    retired_at_utc
-                FROM collabio.embedding_models
-                WHERE embedding_model_id = %s
-                  AND embedding_model_version = %s
-                """,
+                self._projection + " WHERE embedding_model_id = %s AND embedding_model_version = %s",
                 (embedding_model_id, embedding_model_version),
             ).fetchone()
 
         if row is None:
             raise LookupError(f"Unknown embedding model version: {embedding_model_id}@{embedding_model_version}")
+        return self._from_row(row)
 
+    def list_model_versions(self) -> tuple[EmbeddingModelVersion, ...]:
+        with psycopg.connect(self.database_dsn) as connection:
+            rows = connection.execute(
+                self._projection + " ORDER BY embedding_model_id, embedding_model_version"
+            ).fetchall()
+        return tuple(self._from_row(row) for row in rows)
+
+    def upsert(self, model_version: EmbeddingModelVersion) -> EmbeddingModelVersion:
+        raise ValueError("The persistent embedding registry is read-only for the API role")
+
+    @staticmethod
+    def _from_row(row: tuple[Any, ...]) -> EmbeddingModelVersion:
         return EmbeddingModelVersion(
             embedding_model_id=str(row[0]),
             embedding_model_version=str(row[1]),

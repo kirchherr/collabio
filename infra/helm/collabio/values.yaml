@@ -3,6 +3,8 @@ image: ""
 # Pre-provision these resources in the release namespace.
 runtimeSecret: ""
 dataClaim: ""
+# Read the Ollama endpoint and approved model selectors from runtimeSecret.
+persistentRag: false
 resources:
   requests:
     cpu: 100m

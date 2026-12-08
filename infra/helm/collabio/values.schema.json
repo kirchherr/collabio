@@ -19,6 +19,9 @@
     "dataClaim": {
       "$ref": "#/definitions/resourceName"
     },
+    "persistentRag": {
+      "type": "boolean"
+    },
     "resources": {
       "type": "object",
       "additionalProperties": false,
