@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any, Protocol, cast, runtime_checkable
@@ -516,7 +516,7 @@ class PgSourceObjectRepository:
         stored_by_key = {self._stored_content_key(stored_content): stored_content for stored_content in stored_objects}
         with psycopg.connect(self.database_dsn) as connection:
             self._set_tenant(connection, tenant_id)
-            storage_manifests = self._list_storage_manifests(connection, tenant_id=tenant_id)
+            storage_manifests = tuple(self._iter_storage_manifests(connection, tenant_id=tenant_id))
 
         verified_manifest_hashes: list[str] = []
         missing_storage_manifest_hashes: list[str] = []
@@ -567,11 +567,15 @@ class PgSourceObjectRepository:
         return draft.model_copy(update={"evidence_hash": build_source_object_content_recovery_evidence_hash(draft)})
 
     def list_storage_manifests(self, *, tenant_id: str) -> tuple[StorageObjectManifest, ...]:
+        return tuple(self.iter_storage_manifests(tenant_id=tenant_id))
+
+    def iter_storage_manifests(self, *, tenant_id: str) -> Iterator[StorageObjectManifest]:
         if not tenant_id.strip():
             raise ValueError("tenant_id must not be empty")
         with psycopg.connect(self.database_dsn) as connection:
+            connection.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
             self._set_tenant(connection, tenant_id)
-            return self._list_storage_manifests(connection, tenant_id=tenant_id)
+            yield from self._iter_storage_manifests(connection, tenant_id=tenant_id)
 
     def _insert_source_metadata(
         self,
@@ -656,14 +660,15 @@ class PgSourceObjectRepository:
             ),
         )
 
-    def _list_storage_manifests(
+    def _iter_storage_manifests(
         self,
         connection: psycopg.Connection[Any],
         *,
         tenant_id: str,
-    ) -> tuple[StorageObjectManifest, ...]:
-        rows = connection.execute(
-            """
+    ) -> Iterator[StorageObjectManifest]:
+        with connection.cursor(name="source_storage_manifests") as cursor:
+            cursor.execute(
+                """
             SELECT
                 schema_version,
                 tenant_id,
@@ -695,9 +700,10 @@ class PgSourceObjectRepository:
             WHERE tenant_id = %s
             ORDER BY manifest_hash
             """,
-            (tenant_id,),
-        ).fetchall()
-        return tuple(self._storage_manifest_from_row(cast(tuple[Any, ...], row)) for row in rows)
+                (tenant_id,),
+            )
+            for row in cursor:
+                yield self._storage_manifest_from_row(cast(tuple[Any, ...], row))
 
     def _prepare_storage_metadata(
         self,

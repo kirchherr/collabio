@@ -297,13 +297,10 @@ class S3CompatibleSourceObjectContentStore:
         )
 
     def get(self, *, manifest: StorageObjectManifest) -> bytes:
-        object_version_id = manifest.object_version_id
-        if self.restore_reference_resolution_enabled:
-            object_version_id = self._resolve_restored_object_version_id(manifest)
         content = self.client.get_object(
             bucket_id=manifest.bucket_id,
             object_key=manifest.object_key,
-            object_version_id=object_version_id,
+            object_version_id=self.version_for_manifest(manifest),
         )
         try:
             verify_content_hash(
@@ -317,7 +314,9 @@ class S3CompatibleSourceObjectContentStore:
             raise SourceObjectStorageError("content_byte_length does not match storage manifest")
         return content
 
-    def _resolve_restored_object_version_id(self, manifest: StorageObjectManifest) -> str:
+    def version_for_manifest(self, manifest: StorageObjectManifest) -> str:
+        if not self.restore_reference_resolution_enabled:
+            return manifest.object_version_id
         expected_metadata = build_s3_restore_binding_metadata(manifest)
         candidates = tuple(
             version

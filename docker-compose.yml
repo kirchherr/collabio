@@ -2905,6 +2905,8 @@ services:
   genoffice-trivy-db-update:
     profiles: ["office-supply-chain"]
     image: aquasec/trivy@sha256:7cced7cae583819fc7806d4cbc0dbbc7cad18b99f7d3e235192e6da8c091045c
+    environment:
+      TMPDIR: /trivy-cache
     user: "${SUITE_RUNTIME_UID:-1000}:${SUITE_RUNTIME_GID:-1000}"
     command:
       - image

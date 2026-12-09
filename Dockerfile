@@ -18,7 +18,9 @@ ARG LIBUUID_VERSION=2.42.3-r1
 ARG BUSYBOX_VERSION=1.37.0-r32
 ARG KRB5_VERSION=1.22.3-r0
 ARG OPENSSL_VERSION=3.5.10-r0
+ARG SQLITE_LIBS_VERSION=3.54.1-r0
 RUN apk add --no-cache \
+        "sqlite-libs=${SQLITE_LIBS_VERSION}" \
         "libuuid=${LIBUUID_VERSION}" \
         "busybox=${BUSYBOX_VERSION}" \
         "busybox-binsh=${BUSYBOX_VERSION}" \
