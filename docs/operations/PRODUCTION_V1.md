@@ -177,8 +177,47 @@ CLI smoke passed. The local image config is `sha256:343aa7044a68a671f82a59a1aa7d
 The CycloneDX SBOM lists 74 components. With the vulnerability database dated 2026-12-07,
 Trivy reported six MEDIUM and one LOW runtime vulnerability, zero HIGH or CRITICAL runtime
 vulnerabilities, one MEDIUM secret-detector match and 23 HIGH license matches. The source
-scan still reports HIGH DS-0002. Release review, a fresh scan and independent signing remain
-open. [Checksums and operations record](DEV001_OPERATIONS_LOG.md#2026-12-08-rag-indexing-and-protected-record-recovery)
+scan reported HIGH DS-0002. The following assessment uses refreshed vulnerability databases.
+[Checksums and operations record](DEV001_OPERATIONS_LOG.md#2026-12-08-rag-indexing-and-protected-record-recovery)
+
+## Endpoint-independent verification on 2026-12-09
+
+The pinned Trivy updater exhausted its 256 MiB temporary filesystem while downloading the
+vulnerability database. The updater now stages downloads on its writable cache volume. The
+separate offline scanner used the vulnerability and Java indexes dated 2026-12-09 and embedded
+configuration checks. Rescanning the prior runtime, preview renderer and decoder found HIGH
+CVE-2026-119373, CVE-2026-119374 and CVE-2026-119379 in Alpine `sqlite-libs` 3.53.4-r0.
+The rebuilt images include 3.54.1-r0. Each scan reported six MEDIUM, one LOW and zero HIGH or
+CRITICAL vulnerabilities. The decoder still has two CRITICAL license classifications for
+Ghostscript and jbig2dec (AGPL-3.0-or-later). Distribution review remains open.
+The CycloneDX reports list 74 runtime, 361 preview and 165 decoder components. The scans
+also classify 21, 174 and 58 license matches respectively as HIGH. The MEDIUM secret-detector
+match in source, runtime and preview points to the previously reviewed public guardrail
+identifier in `roadmap_dashboard.py`.
+
+The read-only inventory at `b49563f0` checks every registered version in one tenant's PostgreSQL
+snapshot. A dev001 rehearsal wrote a synthetic v1 with the earlier `97e63d40` application and
+v2 with the corrected application. Both used the same PostgreSQL and MinIO services. The CLI
+reported the v1 lock/deadline mismatch and verified v2. A second tenant's protected version
+passed. The empty tenant returned `no_protected_versions`. When the provider was unreachable,
+the affected version required review. A repeat with working access passed.
+[Inventory procedure](BACKUP_FAILOVER.md#historical-record-protection)
+
+The packaged CLI verified two exact versions before and after restoring them on a separate
+MinIO instance. Both inventory reports had the same manifest-set digest. The final candidate
+passed 4,122 tests and all four unmocked DOCX browser cases on desktop and mobile. The private
+development evidence archive contains 55 verified entries.
+[Archive digest, image references and cleanup](DEV001_OPERATIONS_LOG.md#2026-12-09-go-live-checks-without-a-model-endpoint)
+
+The shared dev001 API's `tenant-demo` had two registered manifests and zero candidates requiring
+provider protection. This count applies only to that development tenant. Collect the inventory
+from each authorized production tenant and retain the results with the deployment reference.
+
+The effective GitHub rules protect `main` and require both GitHub Actions checks. The public
+response did not disclose bypass actors, and the repository listed zero deployment environments.
+The preceding PR run passed quality and failed at the repository scan before reaching the
+image scan. The source scan still reports DS-0002 on the k3d development storage node.
+[Repository governance](../REPOSITORY_GOVERNANCE.md) · [PR run](https://github.com/kirchherr/collabio/actions/runs/48130482076)
 
 ## Acceptance criteria
 
@@ -235,7 +274,9 @@ On 2026-12-07 the dev001 main API had no mounted continuity report or signer pol
 Its productivity pilot switch was off. The check returned only these three booleans. Production-site evidence
 must come from the accountable operators for that site.
 
-- Verify active default-branch rules and protected staging/production environments with the repository administrator. [Repository governance](../REPOSITORY_GOVERNANCE.md)
+- Active default-branch rules and the two required GitHub Actions checks were verified on 2026-12-09.
+  The environments API returned zero environments. Administrator verification of bypass actors and
+  setup of protected staging and production environments remain open. [Repository governance](../REPOSITORY_GOVERNANCE.md)
 - The 2026-12-07 repository scan reported HIGH DS-0002 on the development k3d storage-node Dockerfile.
   Its scoped exception expired on 2026-12-03. The node runs kubelet, udev and block-device setup as root.
   Resolve the finding or have the designated security reviewer decide on the actual operating risk.

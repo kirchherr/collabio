@@ -1,12 +1,34 @@
 # Current Project Handoff
 
-Updated: 2026-12-08
+Updated: 2026-12-09
 
 ## Authoritative restart state
 
 The operator selected **production-ready v1 for the entire Suite** on 2026-12-07.
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
+
+The current technical candidate is `b49563f0`. The 2026-12-09 vulnerability database identified
+three HIGH SQLite findings in all three earlier images. Runtime, preview renderer and isolated
+decoder now carry `sqlite-libs` 3.54.1-r0. Each rebuilt image had zero HIGH or CRITICAL
+vulnerabilities. DS-0002 on the k3d development node and the decoder's AGPL distribution
+decision remain open. The read-only historical inventory distinguishes deficient original
+versions, verified versions, unreachable storage and an empty protected set. The shared demo
+tenant contained two registered manifests and zero protected candidates. The production tenant
+inventory, actual model endpoint and independent site evidence remain outstanding.
+[Current v1 evidence](operations/PRODUCTION_V1.md#endpoint-independent-verification-on-2026-12-09)
+
+On dev001 all 4,122 tests, 23 focused cases and four unmocked desktop/mobile DOCX browser
+cases passed. The packaged inventory verified two original protected versions and their copies
+on a second MinIO instance. All nine existing services remained up after cleanup. The private
+development archive has SHA-256 `4add29d52f1e2032126053ddc3c5a0234f09e363be82e9ad8fff836ae5a1e867`.
+[Archive location and verification](operations/DEV001_OPERATIONS_LOG.md#2026-12-09-go-live-checks-without-a-model-endpoint)
+
+Before promotion, the repository administrator must verify ruleset bypass permissions and
+configure the staging and production environments. The release owners still need the site
+deployment and tenant scope, performance and recovery measurements, independent penetration
+retest, signed release and continuity evidence, and approval of the site procedures.
+[Acceptance criteria and owners' inputs](operations/PRODUCTION_V1.md#acceptance-criteria)
 
 The runtime image now carries the release policies exercised by `tools/runtime_image_smoke.py`.
 CI and tagged release run the script as the image user with repository mounts absent and the network disabled.
@@ -6610,7 +6632,7 @@ Verify health, ports and other projects, then append the complete operation to t
 
 ## Open human/external lanes
 
-- Import/activate `.github/rulesets/main.json` for main; enforcement remains pending in REPOSITORY_GOVERNANCE.md.
+- Active default-branch rules were verified on 2026-12-09. Administrator verification of bypass actors is pending.
 - Configure protected GitHub staging/production environments and reviewer/bypass policy.
 - Supply accountable real-user purpose/principals/legal basis/privacy/workforce evidence and fresh four-eyes approval.
 - Supply actual production topology, PITR, immutable offsite, fenced promotion and cross-site recovery evidence plus

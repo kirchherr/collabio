@@ -2296,3 +2296,58 @@ private synthetic evidence directory with mode 0700. Cleanup checked each contai
 project, service and Compose file labels before removing the seven drill services. The
 shared test volume was retained. The nine original Collabio services remained running.
 The main API on port 8000 and the review API on port 42880 both returned `{"status":"ok"}`.
+
+## 2026-12-09 Go-live checks without a model endpoint
+
+The private dev001 directory `/home/extern/collabio/tmp/go-live-20261209-2fb11628` contains
+the evidence for candidate `b49563f0`. All 1,444 tracked files matched its Git tree before the
+final build. The work used Compose project `collabio` under the host's build and Docker locks.
+The images carry the local tags `collabio/go-live-{runtime,preview,decoder,quality}:b49563f0`.
+
+The Trivy updater staged the expanded downloads on its cache volume. Offline scans with the
+2026-12-09 indexes reproduced three HIGH SQLite findings in all three earlier application
+images. The final CycloneDX reports record `sqlite-libs` 3.54.1-r0. Each image scan found
+six MEDIUM vulnerabilities and one LOW vulnerability. The source scan reported HIGH DS-0002
+for the development storage node. The decoder scan reported CRITICAL license classifications
+for Ghostscript and jbig2dec. The security and distribution reviews remain open.
+
+| Image | Docker image config SHA-256 |
+| --- | --- |
+| Runtime | `2ec9ffabac331990f8c82e41c243d5aa4e9fc6bdd744b68c2ac5b3a52bac9a4b` |
+| Preview | `50295b141e069d9808fcd6ed2bb16e32b013183cbf36b402605cab91d7509c3c` |
+| Decoder | `caa8ceaf078f774e6c3b22c49b0e3fda5bedbc8479b668d32338bd6a4f668ccf` |
+
+With real PostgreSQL and MinIO, the inventory flagged an underprotected historical version
+written by the earlier application and verified its correctly protected successor. It verified
+a separate tenant's version, reported an empty tenant, and identified an unavailable provider
+version during storage failure. Repeating the check with the provider available succeeded.
+The packaged runtime passed its policy smoke test. The preview renderer validated its PDF and
+pixel reconstruction. The isolated decoder preserved PNG alpha values 0, 127 and 255 and
+passed the EPS and SVG transparency checks.
+
+The focused suite passed all 23 cases. The final development image passed Ruff, the format
+check on 992 files, Mypy on 694 sources and all 4,122 tests in 301.40 s. The SHA-256 of
+`final-quality.log` is `cf900123719c9b84514c70a8a6ee75dc85f2a5c6f26b5cf703a7ca2c7d467cb6`.
+
+Four Playwright cases passed in 32.5 s with desktop and mobile Chromium, real stored DOCX
+sources and the candidate application, parser and decoder. They covered embedded PNG alpha
+through explicit save and reload, asset authorization, classification, source-version binding
+and native line breaks. The reports, screenshots and print samples are under `browser/`.
+The packaged inventory also read the shared `tenant-demo` under a read-only database setting.
+Its two registered manifests contained zero protected versions. The CLI returned exit 2 with
+`no_protected_versions`.
+
+The candidate CLI then verified two protected versions in the original store and their two
+independently restored versions in a second MinIO instance. The manifest-set digests matched.
+The exact-version restore report hash is `cfb46e40d1e011c5199a1f3f1d936bf95fed94f2bd1d0ae20d6302bd8da448a2`.
+
+Cleanup removed the owned `postgres-test`, `rag-test-minio`, `inventory-target` and
+`gld09-*` browser containers, two socket volumes and the browser network. The test services
+published zero host ports. The existing PostgreSQL test volume was retained. A separate count
+of running containers confirmed all nine original services. Both API health responses were `ok`.
+
+The private evidence bundle is `tmp/go-live-20261209-2fb11628/go-live-dev-evidence.tar.gz`
+under `/home/extern/collabio`. All 55 archive entries were read back and verified.
+The archive SHA-256 is `4add29d52f1e2032126053ddc3c5a0234f09e363be82e9ad8fff836ae5a1e867`.
+The SHA-256 of its `evidence-index.json` is `f4c3cb6f74a0fbb456cf520413dc663af1a13234d0d14c6c760be80acbb609fb`.
+[Site acceptance requirements](PRODUCTION_V1.md#acceptance-criteria)

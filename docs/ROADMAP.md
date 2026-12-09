@@ -3961,6 +3961,8 @@ Enthaelt:
 - [ ] Backup/Restore. Auf dev001 sind WAL-Recovery bis zur benannten Zielversion und die Wiederherstellung
   der geschützten Objektversion auf einer zweiten MinIO-Instanz geprüft.
   [Zeitmessung und Abnahmegrenzen](operations/PRODUCTION_V1.md#protected-record-recovery)
+  Für vorhandene Versionen prüft die [mandantenbezogene Bestandsprüfung](operations/BACKUP_FAILOVER.md#historical-record-protection)
+  auch die beim Anbieter gesetzte Sperrfrist und den Legal Hold. Der Nachweis für die Standortdaten steht aus.
 - [ ] Disaster-Recovery-Test.
 - [ ] Penetrationstest-Fixes.
 - [ ] Audit Pack.

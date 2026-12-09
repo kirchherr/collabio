@@ -1,7 +1,7 @@
 # Repository Governance
 
-Status: ruleset policy ready; GitHub enforcement pending
-Date: 2026-08-14
+Status: default-branch rules active. Deployment environment protection awaits administrator setup.
+Date: 2026-12-09
 
 ## Current Status
 
@@ -15,24 +15,17 @@ Implemented:
 - Required checks bound to GitHub Actions application ID `15368` to prevent an unrelated status producer from
   satisfying the gate.
 
-Blocked from this workspace:
+On 2026-12-09 the repository API identified `main` as the default branch. Ruleset 20852341
+was active for that branch. The effective rules blocked deletion and force pushes, required
+linear history and resolved review threads, allowed squash/rebase merges and required both
+strict status checks from GitHub Actions (integration 15368). The public ruleset response
+omitted bypass actors. An administrator must verify the empty bypass list required by the
+repository policy. [Effective rules](https://api.github.com/repos/kirchherr/collabio/rules/branches/main)
 
-- The ruleset has not yet been imported into GitHub repository settings.
-- Branch protection cannot be applied with the Deploy Key because Deploy Keys cannot change repository settings.
-- The GitHub CLI is not installed on this machine.
-- The connected GitHub app can inspect `kirchherr/collabio`, but its available write tools do not include repository
-  rules administration.
-- No administration-scoped `GH_TOKEN` or `GITHUB_TOKEN` is available locally.
-
-Manual fallback:
-
-1. Open `kirchherr/collabio` repository settings in GitHub.
-2. Go to **Rules**, then **Rulesets**, select **New ruleset**, and import `.github/rulesets/main.json`.
-3. Verify enforcement is **Active** and the target is the default branch.
-4. Verify required checks are `quality` and `supply-chain`, both sourced from **GitHub Actions**.
-5. Verify pull requests, resolved review threads, an up-to-date branch, linear history, and zero bypass actors are
-   required while force pushes and deletion are blocked.
-6. Create the ruleset and verify `GET /repos/kirchherr/collabio/rules/branches/main` returns all five rule types.
+The environments API returned zero environments. Configure the staging and production
+reviewers and deployment branch/tag policy before promotion. Record the administrator's
+verification of bypass and reviewer settings in the release evidence.
+[Promotion procedure](operations/SUPPLY_CHAIN.md)
 
 The repository currently has one human administrator. Requiring one approving review would make that administrator
 unable to merge their own pull requests, so the ruleset intentionally requires zero approvals while still requiring a

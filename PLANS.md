@@ -19,6 +19,10 @@ The [development recovery drill](docs/operations/PRODUCTION_V1.md#protected-reco
 at `77f9d27d` binds a PostgreSQL restore point to an independently restored MinIO version,
 including the business-record retention deadline and Legal Hold.
 
+The [historical record inventory](docs/operations/PRODUCTION_V1.md#endpoint-independent-verification-on-2026-12-09)
+checks exact provider controls for each registered version and was exercised with both
+legacy and corrected writers. Run it on the approved production tenant set before acceptance.
+
 Theme: Turn the proven foundation into coherent product workflows without weakening its gates.
 
 User priority (2026-09-18): Office development comes before further CRM expansion. Continue native document and version

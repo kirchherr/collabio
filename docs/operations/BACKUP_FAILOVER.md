@@ -8,6 +8,8 @@ The second rule is just as important: every new durable component must update th
 
 ## Scope
 
+### Historical record protection
+
 For versioned S3 business records, compare the exact provider version's Object Lock mode,
 retain-until instant and Legal Hold with the source storage manifest. The supplied
 `rp-gobd-10y` policy requires 3,650 days. A prior development bucket defaulted to 2,555 days.
@@ -19,6 +21,26 @@ compare their provider controls with their manifests. A bucket-default change ap
 future writes. Record short or missing protection for reconciliation by the retention owner.
 If a protected PUT succeeds but control verification fails, the provider version remains
 available for reconciliation and the repository does not publish a successful write receipt.
+
+Run the read-only historical inventory once per authorized tenant using the candidate runtime,
+the PostgreSQL application role and S3 credentials scoped to version metadata for that tenant.
+Use the existing PostgreSQL workspace-source and S3-compatible content-store settings. For a
+restored store, use its configured restore-reference resolution mode. The database supplies a
+consistent snapshot of registered manifest versions. The scanner compares provider metadata,
+exact version, lock mode, minimum deadline and Legal Hold without requesting document bytes.
+
+```sh
+python -m suite.operations.record_protection_inventory --tenant "$tenant"
+```
+
+Keep the JSON Lines report with the site and image references. Findings identify versions by
+manifest digest and report the first failing check for each version. The final row gives counts
+and a digest of the manifest set. Exit 0 requires at least one verified protected version and
+zero findings. Exit 2 distinguishes `review_required` and `no_protected_versions` in the
+summary. Exit 1 or a missing final summary indicates an incomplete run. Reconcile unregistered
+objects separately through the source-content recovery inventory.
+
+### Native Office recovery
 
 Native Office documents, reviews and suggestions (migrations 0083/0084/0085) belong to both PostgreSQL and object-storage recovery. Preserve
 `office.documents`, append-only `office.document_versions`, `office.review_threads`, append-only `office.review_events`,

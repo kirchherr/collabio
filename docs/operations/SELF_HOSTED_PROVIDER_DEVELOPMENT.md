@@ -18,7 +18,9 @@ Three K3s server containers provide Kubernetes and embedded etcd quorum behavior
 - Runtime credentials, TLS private keys and OpenBao custody material are mode `0600` below the ignored runtime directory.
 - The lifecycle script acquires `build.lock` before `docker.lock`, prints the shared Docker inventory before starts, and has no delete or destroy command.
 - The Ceph toolbox has a read-only root filesystem, RuntimeDefault seccomp, explicit non-root pod/container identities and only bounded `emptyDir` write paths.
-- The k3d storage-node image must run root-only node services and block-device setup. Its sole Trivy exception is path-scoped to that development Dockerfile, carries a rationale, expires after 90 days and cannot suppress findings in application or production images.
+- The k3d storage-node image runs root-only node services and block-device setup. Its
+  Dockerfile-specific Trivy exception expired on 2026-12-03. The current source scan
+  reports HIGH DS-0002. Security review of this development configuration is pending.
 - The application protocol probe is an ephemeral Restricted-PSS Job with an unmounted service-account token, a read-only root filesystem and exact DNS, RGW and OpenBao egress only. It cannot write objects, sign, delete or emit bucket names.
 
 ## Lifecycle
