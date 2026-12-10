@@ -219,6 +219,14 @@ The preceding PR run passed quality and failed at the repository scan before rea
 image scan. The source scan still reports DS-0002 on the k3d development storage node.
 [Repository governance](../REPOSITORY_GOVERNANCE.md) · [PR run](https://github.com/kirchherr/collabio/actions/runs/48130482076)
 
+The PR check at `6fe9d4df` failed during lockfile regeneration. Reproduction on dev001
+identified the transitive uvloop update from 0.23.0 to 0.24.0. Commit `e1ecc234` explicitly
+binds the tested 0.23.0 version on the platforms supported by Uvicorn. All three generated
+locks were byte-identical across two runs. Comparison with the earlier candidate confirmed
+identical package versions and hashes. The rebuilt images passed the packaged smoke checks
+and repeated scans. The 23 focused inventory and policy tests passed.
+[Dev001 verification](DEV001_OPERATIONS_LOG.md#dependency-lock-verification) · [Lockfile CI run](https://github.com/kirchherr/collabio/actions/runs/48367053486)
+
 ## Acceptance criteria
 
 The 2026-12-08 read-only check of the main dev001 API and database found no configured RAG

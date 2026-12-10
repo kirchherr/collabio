@@ -8,7 +8,13 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The current technical candidate is `b49563f0`. The 2026-12-09 vulnerability database identified
+The current technical candidate is `e1ecc234`. It pins the tested uvloop 0.23.0 used by
+`b49563f0`. The unpinned resolver had selected 0.24.0 and failed the PR lockfile check.
+Two regenerations on dev001 produced identical files, with every package version and artifact
+hash matching the tested candidate. The rebuilt images passed their smoke tests and repeated
+scans. [Final image and lock verification](operations/DEV001_OPERATIONS_LOG.md#dependency-lock-verification)
+
+The 2026-12-09 vulnerability database identified
 three HIGH SQLite findings in all three earlier images. Runtime, preview renderer and isolated
 decoder now carry `sqlite-libs` 3.54.1-r0. Each rebuilt image had zero HIGH or CRITICAL
 vulnerabilities. DS-0002 on the k3d development node and the decoder's AGPL distribution

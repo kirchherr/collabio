@@ -2351,3 +2351,22 @@ under `/home/extern/collabio`. All 55 archive entries were read back and verifie
 The archive SHA-256 is `4add29d52f1e2032126053ddc3c5a0234f09e363be82e9ad8fff836ae5a1e867`.
 The SHA-256 of its `evidence-index.json` is `f4c3cb6f74a0fbb456cf520413dc663af1a13234d0d14c6c760be80acbb609fb`.
 [Site acceptance requirements](PRODUCTION_V1.md#acceptance-criteria)
+
+### Dependency lock verification
+
+The PR lock-generation check at `6fe9d4df` failed before the build. The pinned Compose
+resolver reproduced a single transitive package change on dev001, uvloop 0.23.0 to 0.24.0.
+Commit `e1ecc234` binds 0.23.0 explicitly. Two fresh resolutions produced identical
+runtime, development and preview locks. Their package lines and wheel hashes matched
+`b49563f0` exactly. The runtime and development locks gained the resolver's provenance comment
+for the direct requirement. The preview lock was byte-identical to the earlier candidate.
+The three digests are retained in `locks-pinned.sha256` next to the development archive.
+
+Runtime, preview and decoder were rebuilt at `e1ecc234`. The runtime reported uvloop 0.23.0.
+The packaged policy, inventory CLI, PDF and image transparency checks passed. Six inventory
+and 17 supply-chain/storage policy cases passed. The three fresh scans again found six MEDIUM
+and one LOW vulnerability per image. The decoder license findings and source DS-0002 remained.
+The nine original services were running and both API health checks returned `ok`.
+The supplementary manifest `locks/SHA256SUMS` covers the source archive, generated locks,
+build and test logs, final image configurations, SBOMs and reports. All listed files verified.
+Its SHA-256 is `4252f16eb9f200210921932881b890f87ce6c19949092f2df264c4ad5a9a368a`.
