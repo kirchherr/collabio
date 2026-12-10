@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -171,6 +172,9 @@ class VectorIndexWorker:
         self.store = store
         self.audit_sink = audit_sink
 
+    def reindex_store(self, command: ReindexSourceCommand) -> AbstractContextManager[VectorIndexStore]:
+        return nullcontext(self.store)
+
     def reindex_source(self, command: ReindexSourceCommand) -> ReindexSourceResult:
         self._validate_reindex_command(command)
         self._record_worker_event(
@@ -188,22 +192,23 @@ class VectorIndexWorker:
         )
 
         try:
-            marked = self.store.mark_source_for_reindex(
-                tenant_id=command.tenant_id,
-                source_object_id=command.source_object_id,
-                source_version_id=command.source_version_id,
-                audit_event_id=command.audit_event_id,
-            )
-            for chunk in command.chunks:
-                self.store.upsert_embedding(chunk)
+            with self.reindex_store(command) as store:
+                marked = store.mark_source_for_reindex(
+                    tenant_id=command.tenant_id,
+                    source_object_id=command.source_object_id,
+                    source_version_id=command.source_version_id,
+                    audit_event_id=command.audit_event_id,
+                )
+                for chunk in command.chunks:
+                    store.upsert_embedding(chunk)
 
-            deleted_stale = self.store.delete_reindex_orphans(
-                tenant_id=command.tenant_id,
-                source_object_id=command.source_object_id,
-                source_version_id=command.source_version_id,
-                keep_chunk_ids={chunk.metadata.chunk_id for chunk in command.chunks},
-                audit_event_id=command.audit_event_id,
-            )
+                deleted_stale = store.delete_reindex_orphans(
+                    tenant_id=command.tenant_id,
+                    source_object_id=command.source_object_id,
+                    source_version_id=command.source_version_id,
+                    keep_chunk_ids={chunk.metadata.chunk_id for chunk in command.chunks},
+                    audit_event_id=command.audit_event_id,
+                )
         except Exception as exc:
             self._record_worker_event(
                 tenant_id=command.tenant_id,

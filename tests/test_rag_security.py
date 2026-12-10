@@ -1,6 +1,6 @@
 import pytest
 
-from suite.ai_control_plane.audit import InMemoryAuditLogger
+from suite.ai_control_plane.audit import InMemoryAuditLogger, stable_hash
 from suite.ai_control_plane.models import DataClass, TenantPolicy, UserContext
 from suite.ai_control_plane.policy import PolicyEngine, PolicyViolation
 from suite.ai_control_plane.registries import (
@@ -203,6 +203,43 @@ def test_rag_uses_exact_authorized_candidate_chunk_not_whole_source_document() -
     assert "Only this selected chunk may enter the prompt." in prompt
     assert "UNSELECTED_CHUNK_SECRET" not in prompt
     assert retrieval_event.metadata["authorized_chunk_refs"] == ["doc-1:v1:chunk-selected"]
+    inference = pipeline.audit_logger.events[-1]
+    assert inference.event_type == "ai.inference"
+    assert inference.input_hash == stable_hash("Summarize authorized material.")
+    assert inference.output_hash == stable_hash("safe answer")
+    assert inference.metadata["rendered_prompt_hash"] == stable_hash(prompt)
+    start = prompt.index("<authorized_source ")
+    end = prompt.index("</authorized_source>") + len("</authorized_source>")
+    assert inference.metadata["context_hash"] == stable_hash(prompt[start:end])
+    for event in (retrieval_event, inference):
+        stored = event.model_dump_json()
+        assert "Only this selected chunk" not in stored
+        assert "UNSELECTED_CHUNK_SECRET" not in stored
+        assert "Summarize authorized material." not in stored
+        assert "safe answer" not in stored
+
+
+def test_rag_external_model_requires_tenant_opt_in_before_provider_call() -> None:
+    provider = CapturingProvider(response="answer")
+    pipeline = build_rag_pipeline(provider, readable_object_ids={"doc-injected"})
+    model = pipeline.llm_gateway.model_registry.get("mock-summarizer").model_copy(update={"deployment": "external"})
+    registry = InMemoryModelRegistry(models={model.model_id: model})
+    pipeline.llm_gateway.model_registry = registry
+    pipeline.llm_gateway.policy_engine.model_registry = registry
+    policy = tenant_policy()
+    query = RagQuery(question="Which source is authorized?")
+    user = user_context(readable_object_ids={"doc-injected"})
+
+    with pytest.raises(PolicyViolation, match="External AI is disabled"):
+        pipeline.answer(query=query, user_context=user, tenant_policy=policy)
+    assert provider.prompts == []
+
+    response = pipeline.answer(
+        query=query, user_context=user, tenant_policy=policy.model_copy(update={"external_ai_enabled": True})
+    )
+    assert response.answer == "answer"
+    assert len(provider.prompts) == 1
+    assert [source.object_id for source in response.sources] == ["doc-injected"]
 
 
 def test_rag_skips_candidate_when_chunk_metadata_does_not_match_vector_metadata() -> None:

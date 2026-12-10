@@ -1,7 +1,7 @@
 # Repository Governance
 
-Status: initial
-Date: 2026-06-10
+Status: default-branch rules active. Deployment environment protection awaits administrator setup.
+Date: 2026-12-09
 
 ## Current Status
 
@@ -11,21 +11,26 @@ Implemented:
 - GitHub Actions CI workflow.
 - Dependabot configuration.
 - Repository-local Deploy Key for Git push.
+- Importable default-branch ruleset in `.github/rulesets/main.json`.
+- Required checks bound to GitHub Actions application ID `15368` to prevent an unrelated status producer from
+  satisfying the gate.
 
-Blocked from this workspace:
+On 2026-12-09 the repository API identified `main` as the default branch. Ruleset 20852341
+was active for that branch. The effective rules blocked deletion and force pushes, required
+linear history and resolved review threads, allowed squash/rebase merges and required both
+strict status checks from GitHub Actions (integration 15368). The public ruleset response
+omitted bypass actors. An administrator must verify the empty bypass list required by the
+repository policy. [Effective rules](https://api.github.com/repos/kirchherr/collabio/rules/branches/main)
 
-- Branch Protection cannot be applied with the Deploy Key because Deploy Keys cannot change repository settings.
-- The GitHub CLI is not installed on this machine.
-- The connected GitHub app does not currently have access to `kirchherr/collabio`.
-- No `GH_TOKEN` or `GITHUB_TOKEN` is available locally.
+The environments API returned zero environments. Configure the staging and production
+reviewers and deployment branch/tag policy before promotion. Record the administrator's
+verification of bypass and reviewer settings in the release evidence.
+[Promotion procedure](operations/SUPPLY_CHAIN.md)
 
-Manual fallback:
-
-1. Open `kirchherr/collabio` repository settings in GitHub.
-2. Go to Branches and add a ruleset or branch protection rule for `main`.
-3. Require status check `quality`.
-4. Require branches to be up to date before merge.
-5. Disable force pushes and branch deletion.
+The repository currently has one human administrator. Requiring one approving review would make that administrator
+unable to merge their own pull requests, so the ruleset intentionally requires zero approvals while still requiring a
+pull request and green checks. Increase `required_approving_review_count` to `1`, enable stale-review dismissal and
+last-push approval, and add CODEOWNERS review as soon as a second independent maintainer is available.
 
 ## Required Gates
 
@@ -59,12 +64,14 @@ Target branch: `main`
 
 Required controls:
 
-- Require status check `quality`.
+- Require status checks `quality` and `supply-chain` from GitHub Actions.
 - Require branches to be up to date before merge.
 - Block force pushes.
 - Block branch deletion.
-- Require linear history when supported by repository settings.
-- Prefer pull requests over direct pushes once protection is active.
+- Require linear history.
+- Require pull requests and resolved review threads.
+- Allow squash and rebase merges only.
+- Define no bypass actors.
 
 ## Local Git SSH
 
