@@ -7,7 +7,23 @@ Abnahme am Zielstandort. Die [zwölf v1-Kriterien](PRODUCTION_V1.md#acceptance-c
 bleiben der Maßstab für die Produktionsentscheidung. P0 blockiert die Freigabe, P1 gehört
 vor die Nutzung mit echten Daten, P2 kann nach der ersten Abnahme folgen.
 
-## Aktueller Befund zu `6072d0c6`
+## Aktueller Befund zu `a303008c`
+
+**Keine Produktionsfreigabe.** Der [Lizenzkatalog](IMAGE_LICENSE_REVIEW_2026-12-15.md)
+ordnet die 293 verbliebenen Paketmeldungen den geprüften Images zu. Der Decoder
+enthält nur noch eine Python-Installation, 106 Komponenten und 36 Lizenzbefunde.
+Die drei Paket-Scans zeigen keine kritischen Lizenzbefunde. Die Bewertung der
+Medienbibliotheken in der Vorschau, die Quellenbereitstellung und die Rechte an
+eingebetteten Inhalten bleiben offen. Die Tests haben keine Verteilung freigegeben.
+
+Der getaggte Workflow prüft die gespeicherten Archive und ordnet Meldungen und
+Stücklisten vor dem Registry-Zugriff den getesteten Images zu. Die manuelle Promotion
+prüft die Umgebung vor und nach der Freigabe. Die öffentliche GitHub-API bestätigt
+weiterhin null Umgebungen. Der Hauptbranch verlangt beide Prüfungen. Die tatsächlichen
+Bypass-Rechte müssen durch die Administration nachgewiesen werden.
+[Prüfprotokoll](DEV001_OPERATIONS_LOG.md#2026-12-15-image-licenses-and-release-controls)
+
+## Vorheriger Befund zu `6072d0c6`
 
 **Die Produktionsfreigabe bleibt gesperrt.** Im neu gebauten Decoder auf dev001 sind
 beide kritischen Lizenzbefunde entfallen. Die Prüfung umfasst 192 Komponenten, davon
@@ -63,7 +79,7 @@ erfolgreich weiter. Die damalige Prüfung auf dev001 wies DS-0002 aus.
 
 | Priorität | Befund und Auswirkung | Verantwortlich und prüfbarer Abschluss |
 | --- | --- | --- |
-| P0 | Der neue EPS-Decoder ändert die mitzuliefernden Software- und Schriftlizenzen. Die bisherige Veröffentlichung umfasst Runtime und Vorschau. | Produkt und Lizenzverantwortliche prüfen den konkreten Vertriebsweg und die Bildqualität. Vor Auslieferung den Decoder mit Digest, SBOM, Lizenzprüfung und Herkunftsnachweis in den Freigabeprozess aufnehmen. [Lieferkette](SUPPLY_CHAIN.md#office-decoder-inventory) |
+| P0 | Die bisherige Veröffentlichung umfasst Runtime und Vorschau. Medienbibliotheken, Quellmaterialien, Schriften und Ausnahmen erfordern eine Bewertung für den Vertriebsweg. | Produkt, Paketpflege und Lizenzverantwortliche bearbeiten die [Einzelfälle](IMAGE_LICENSE_REVIEW_2026-12-15.md). Vor einer Decoder-Auslieferung Bildqualität abnehmen und dessen Digest, SBOM, Lizenzprüfung und Herkunftsnachweis in den Freigabeprozess aufnehmen. |
 | P0 | GitHub meldete am 15. Dezember fünf aktive Regeln auf `main`, darunter beide Pflichtchecks, und null Deployment-Umgebungen. Die öffentliche Antwort belegt die Bypass-Liste nicht. | Administration benennt unabhängige Reviewer, richtet geschützte Umgebungen für Staging und Produktion ein und verifiziert Branch-Regeln, Selbstfreigabe und Bypass-Rechte. Ein abgelehnter und ein genehmigter Probelauf müssen nachvollziehbar sein. [GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) · [Repository-Regeln](../REPOSITORY_GOVERNANCE.md) |
 | P0 | Die synthetische Wiederherstellung und der leere geschützte Bestand in `tenant-demo` liefern keinen Standortnachweis. Frist und Legal Hold gelten je Objektversion. | Betrieb prüft den vollständigen autorisierten Mandantenbestand, WAL, Offsite-Restore, KMS und kontrollierten Wechsel des Primärsystems. Change, Security und Betrieb signieren dasselbe Paket unabhängig. [Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html) · [Betriebsverfahren](BACKUP_FAILOVER.md#historical-record-protection) |
 | P0 | Die echte Modellbereitstellung und der zugelassene Datenbestand fehlen. Eine Modellliste vor dem Aufruf garantiert keine unveränderliche Zuordnung während der Verarbeitung. | KI-Betrieb fixiert die Modellartefakte, beschränkt Änderungen am Dienst und liefert URL, Protokoll, TLS-Vertrauen, beide Digests, Mandant und freigegebene Versionen. Abnahme mit Indexierung, exakten Zitaten, Rechteentzug, Neustart und Lastmessung. [RAG-Profil](../RAG_SECURITY_MODEL.md#persistent-query-endpoint) |

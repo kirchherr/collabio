@@ -2046,7 +2046,10 @@ unavailable image. Short-lived authenticated blob URLs never enter stored native
 
 The credential-free `office-image-decoder` Compose service has no network, uses a non-root read-only filesystem,
 drops all capabilities and bounds memory, CPU, child processes, output and decode time. It rejects SVG active content
-and external resources before invoking pinned CairoSVG, and accepts only EPSF with a finite bounding box before
+and external resources before invoking CairoSVG 2.9.1. Pillow and CairoSVG use a single
+hash-locked Python stack from `requirements-decoder.lock`. The decoder excludes API and database
+libraries. See the [image license review](../operations/IMAGE_LICENSE_REVIEW_2026-12-15.md).
+The decoder accepts only EPSF with a finite bounding box before
 invoking PSCat 0.8.0 with confined reads, disabled program writes and a transparent canvas.
 Only one rendered page is accepted. A declared high-resolution box takes precedence.
 Deferred boxes require a trailer. The decoder checks output dimensions against the bounded

@@ -4,7 +4,23 @@ Assessment opened 2026-12-07 against the twelve v1 criteria in the [master roadm
 The release decision is **open**. Office development milestone 1087 is accepted. Bind release evidence
 to the candidate commit, OCI digest, deployment configuration and assessment date.
 
-## Decoder and host readiness on 2026-12-15
+## Image licensing and release controls on 2026-12-15
+
+The current candidate is `a303008c`. Read the [license review](IMAGE_LICENSE_REVIEW_2026-12-15.md)
+and [development evidence](DEV001_OPERATIONS_LOG.md#2026-12-15-image-licenses-and-release-controls).
+The decoder uses one hash-locked Python stack with CairoSVG 2.9.1. The three
+images have 217 HIGH and 76 UNKNOWN package license findings, including 22 HIGH
+and 14 UNKNOWN in the decoder. No CRITICAL package license finding or HIGH or
+CRITICAL vulnerability remains in these scans. Owner review of distribution,
+source and notice materials remains open.
+
+The tag workflow checks the saved archives and installed package inventory before
+publication. The promotion workflow checks live reviewer and branch protections
+twice and validates the staging tag before production. No release or promotion
+was executed. Both protected environments are missing. The environment and site
+exercises in the [acceptance criteria](#acceptance-criteria) still require operators.
+
+## Earlier decoder and host readiness on 2026-12-15
 
 Candidate `6072d0c6` replaces Ghostscript with PSCat for single-page EPS. The isolated
 dev001 decoder scan found no CRITICAL license matches. The prior findings below refer
@@ -316,7 +332,7 @@ On 2026-12-07 the dev001 main API had no mounted continuity report or signer pol
 Its productivity pilot switch was off. The check returned only these three booleans. Production-site evidence
 must come from the accountable operators for that site.
 
-- Active default-branch rules and the two required GitHub Actions checks were verified on 2026-12-09.
+- Active default-branch rules and the two required GitHub Actions checks were verified on 2026-12-15.
   The environments API returned zero environments. Administrator verification of bypass actors and
   setup of protected staging and production environments remain open. [Repository governance](../REPOSITORY_GOVERNANCE.md)
 - The separate non-root storage exporter resolved the former HIGH DS-0002 without

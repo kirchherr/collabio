@@ -1,7 +1,7 @@
 # Repository Governance
 
 Status: default-branch rules active. Deployment environment protection awaits administrator setup.
-Date: 2026-12-09
+Date: 2026-12-15
 
 ## Current Status
 
@@ -22,7 +22,10 @@ strict status checks from GitHub Actions (integration 15368). The public ruleset
 omitted bypass actors. An administrator must verify the empty bypass list required by the
 repository policy. [Effective rules](https://api.github.com/repos/kirchherr/collabio/rules/branches/main)
 
-The environments API returned zero environments. Configure the staging and production
+The 2026-12-15 read-only recheck confirmed the same active ruleset, both strict
+GitHub Actions checks and no public bypass list. The [environments API](https://api.github.com/repos/kirchherr/collabio/environments)
+still returned zero environments. The promotion workflow now checks live protection
+before requesting approval and again before registry access. Configure the staging and production
 reviewers and deployment branch/tag policy before promotion. Record the administrator's
 verification of bypass and reviewer settings in the release evidence.
 [Promotion procedure](operations/SUPPLY_CHAIN.md)

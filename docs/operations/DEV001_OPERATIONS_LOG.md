@@ -2581,3 +2581,96 @@ SHA-256 `49ea6ed1da523ebfd6eccc46b0595442dee631892abfd239e7b2af2a16074e6f`.
 [PR CI for 6072d0c6](https://github.com/kirchherr/collabio/actions/runs/49523892680)
 passed quality, the runtime, preview and decoder jobs and the aggregate supply-chain
 check. The previously blocking forbidden-license step passed without an exception.
+
+## 2026-12-15 Image licenses and release controls
+
+The technical candidate is `a303008c`, Git tree `7c4265d447f78dce6174aad6dd895f711c5fbd3b`.
+Local and dev001 source archives matched SHA-256
+`35abc8d9bde8d6d34008a7e55ae3aa11951ae3bec5988365ba89e9360d3ee97a`.
+The private directory is `/home/extern/collabio/tmp/licenses-20261215-e5655de2/verified`.
+All manual builds and tests used dev001, project `collabio`, with the build lock
+before the Docker lock and project, container and port checks before lifecycle work.
+The shared tree remained at `add05b4`. No sudo, sysctl, node action or model endpoint
+was used.
+
+The prior archive contained 326 package findings. The source of the preview media
+dependency was verified from installed Alpine packages. The decoder was separated
+from the API dependency layer and from Alpine's additional Python and Pillow.
+CairoSVG 2.9.0 passed the isolated smoke but Trivy reported HIGH CVE-2026-107378.
+The decoder lock was regenerated with 2.9.1 under the same UTC cutoff. The first
+evidence pass exposed a spaced Python license label that CycloneDX hyphenated.
+The exporter now allows that spelling difference and keeps the original label.
+Lint and a missing test type annotation were corrected. The focused run passed 144 cases.
+
+| Image | Components | Packages with findings | License HIGH / UNKNOWN | Configuration SHA-256 |
+| --- | ---: | ---: | ---: | --- |
+| runtime | 74 | 26 | 21 / 9 | `63a99bd7d95f0d2f4bacb320730e8f02ed85b856c74ad5541b283b6979ff61af` |
+| preview-renderer | 361 | 171 | 174 / 53 | `ca4c6c1ea8d653b21dbbc2600c26257af5c71a66a39993d38a59c41c87e595ff` |
+| office-image-decoder | 106 | 30 | 22 / 14 | `32dfc05df55a927bb919c67eebb0a715908b437959ec8ba8ef427c41950993de` |
+
+Each image passed its smoke, configuration binding and evidence checks. The
+decoder retained 41 Rust entries. All 293 package findings matched installed
+versions and SBOM entries. The [review](IMAGE_LICENSE_REVIEW_2026-12-15.md) links
+the register and the remaining owner decisions. The three image scans each
+reported six MEDIUM and one LOW vulnerability. No HIGH or CRITICAL vulnerability
+or CRITICAL package license match remained. The source scan reported two MEDIUM
+and ten LOW configuration findings. The existing MEDIUM roadmap identifier match
+remained in source, runtime and preview. The decoder had no secret findings.
+Trivy used the offline database and its bundled configuration checks.
+
+The public GitHub REST API confirmed active ruleset 20852341 with strict checks
+`quality` and `supply-chain` from Actions app 15368. It returned zero environments
+and omitted bypass actors. The new promotion checks used fixtures for positive
+and denial paths. No protected workflow was dispatched. No tag was created, no
+image was published and no independent approval was inferred.
+
+The corrected tree passed Ruff and formatting on 1,006 files, Mypy on 701 files,
+and 4,175 tests in 330.90 seconds. SHA-256 of `quality.log` is
+`756e3c359317a1d25f00a6087c4e839dd9773ae0e52dc83801e4f44b77a97891`.
+The private Work E2E run used its own internal network, test PostgreSQL, MinIO,
+migrations, seed, API, decoder socket and browser. All 20 Office image cases
+passed in 173 seconds on desktop and mobile Chromium. None were skipped or flaky.
+The API and renderer tests used synthetic inputs. No new port was published.
+
+The separate lock regeneration initially failed because the private copy of
+the inputs was mode 0600. Making only the copied declarations readable inside the
+private directory allowed the unprivileged uv container to run. All four outputs
+matched byte for byte. The decoder lock SHA-256 is
+`c434a0e86d0ed54ad601cd96b60b430127bbb99710d0fcec3e8408eee00db3cd`.
+[PR CI for a303008c](https://github.com/kirchherr/collabio/actions/runs/49531548288)
+passed quality, the three independent images and the aggregate supply-chain check.
+
+### Repeated synthetic workload
+
+The [December baseline procedure](PRODUCTION_V1.md#development-candidate-97e63d40)
+used four concurrent callers, one warmup, 100 measured operations per path, real
+PostgreSQL and MinIO and a synthetic loopback model. The two workload tests passed
+in 71.22 seconds. Uvicorn emitted two deprecation warnings for its legacy WebSocket
+imports. No WebSocket performance was measured.
+
+| Operation | Errors | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Signed module discovery | 0 | 45.07 | 55.06 | 57.72 |
+| Authorized search through chunk read | 0 | 231.37 | 280.61 | 293.91 |
+| Signed RAG HTTP with exact citations | 0 | 454.45 | 559.66 | 774.60 |
+
+Audit verification covered 416 events in 82 ms. The RAG p99 exceeded the prior
+646.96 ms. One development run does not establish a regression or prove production
+capacity. Repeat with representative data and approved models before admission.
+
+### Extended license evidence and cleanup
+
+An additional offline Trivy run with `--license-full` matched all three saved
+configuration digests. The package name, severity and license tuples were identical
+to the standard scans. Separate loose-file results covered 8 runtime, 18 preview
+and 19 decoder matches. The [file inventory](IMAGE_LICENSE_FILES_2026-12-15.tsv)
+keeps the path, label, category and confidence. Seven matches were HIGH, 38 UNKNOWN
+and none CRITICAL. This supplemental scan was performed on dev001.
+
+Compose ownership checks preceded removal of the temporary database and MinIO
+containers and the isolated browser services. The temporary browser network was
+removed. All nine original services and all three existing K3s servers remained
+running. Both APIs returned `ok` on 8000 and 42880. All 16 evidence hashes verified.
+The 41 files archived privately under `tmp/licenses-20261215-e5655de2/verification.tar.gz`
+matched their originals. Archive SHA-256
+`5356efb47f6a469526494f6a1940a0adc5d57927fad2676492c1adf91176cce6`.

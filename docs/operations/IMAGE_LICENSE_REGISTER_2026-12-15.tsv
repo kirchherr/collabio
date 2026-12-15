@@ -1,0 +1,294 @@
+image	purl	package	version	source	revision	declaration	severity	scanner_label
+office-image-decoder	pkg:apk/alpine/alpine-baselayout-data@3.7.2-r1?arch=x86_64&distro=3.24.4	alpine-baselayout-data	3.7.2-r1	alpine-baselayout	60a7585bbab2fa0f762504eb617dbca90216e31f	GPL-2.0-only	HIGH	GPL-2.0-only
+office-image-decoder	pkg:apk/alpine/alpine-baselayout@3.7.2-r1?arch=x86_64&distro=3.24.4	alpine-baselayout	3.7.2-r1	alpine-baselayout	60a7585bbab2fa0f762504eb617dbca90216e31f	GPL-2.0-only	HIGH	GPL-2.0-only
+office-image-decoder	pkg:apk/alpine/apk-tools@3.0.9-r0?arch=x86_64&distro=3.24.4	apk-tools	3.0.9-r0	apk-tools	13685e8f2cf1c103cbba2fb9efcfcf19f4918df0	GPL-2.0-only	HIGH	GPL-2.0-only
+office-image-decoder	pkg:apk/alpine/busybox-binsh@1.37.0-r32?arch=x86_64&distro=3.24.4	busybox-binsh	1.37.0-r32	busybox	b52cea3aa8201f39769a614bd1a3d422eafc8a1c	GPL-2.0-only	HIGH	GPL-2.0-only
+office-image-decoder	pkg:apk/alpine/busybox@1.37.0-r32?arch=x86_64&distro=3.24.4	busybox	1.37.0-r32	busybox	b52cea3aa8201f39769a614bd1a3d422eafc8a1c	GPL-2.0-only	HIGH	GPL-2.0-only
+office-image-decoder	pkg:apk/alpine/cairo@1.18.4-r1?arch=x86_64&distro=3.24.4	cairo	1.18.4-r1	cairo	e54632f6ef658146c2393a8cbd0368a3707d4991	LGPL-2.1-or-later OR MPL-1.1	HIGH	LGPL-2.1-or-later
+office-image-decoder	pkg:apk/alpine/freetype@2.14.3-r0?arch=x86_64&distro=3.24.4	freetype	2.14.3-r0	freetype	ad16b0afc1a315c4095a75ff72ebbe3cfa29b671	FTL OR GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+office-image-decoder	pkg:apk/alpine/gdbm@1.26-r0?arch=x86_64&distro=3.24.4	gdbm	1.26-r0	gdbm	1ea03990396db618edfcc8a9a0bc6b72662bac8f	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+office-image-decoder	pkg:apk/alpine/keyutils-libs@1.6.3-r4?arch=x86_64&distro=3.24.4	keyutils-libs	1.6.3-r4	keyutils	8bac74716d06c84627ab02d101fd9d2bafd0a34c	GPL-2.0-or-later AND LGPL-2.0-or-later	HIGH	GPL-2.0-or-later
+office-image-decoder	pkg:apk/alpine/keyutils-libs@1.6.3-r4?arch=x86_64&distro=3.24.4	keyutils-libs	1.6.3-r4	keyutils	8bac74716d06c84627ab02d101fd9d2bafd0a34c	GPL-2.0-or-later AND LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+office-image-decoder	pkg:apk/alpine/libapk@3.0.9-r0?arch=x86_64&distro=3.24.4	libapk	3.0.9-r0	apk-tools	13685e8f2cf1c103cbba2fb9efcfcf19f4918df0	GPL-2.0-only	HIGH	GPL-2.0-only
+office-image-decoder	pkg:apk/alpine/libbz2@1.0.8-r6?arch=x86_64&distro=3.24.4	libbz2	1.0.8-r6	bzip2	33283848034c9885d984c8e8697c645c57324938	bzip2-1.0.6	UNKNOWN	bzip-2-1.0.6
+office-image-decoder	pkg:apk/alpine/libcom_err@1.47.4-r0?arch=x86_64&distro=3.24.4	libcom_err	1.47.4-r0	e2fsprogs	8683a6972cb245fbbdb535dad6435a9930bb9374	GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT	HIGH	GPL-2.0-or-later
+office-image-decoder	pkg:apk/alpine/libcom_err@1.47.4-r0?arch=x86_64&distro=3.24.4	libcom_err	1.47.4-r0	e2fsprogs	8683a6972cb245fbbdb535dad6435a9930bb9374	GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT	HIGH	LGPL-2.0-or-later
+office-image-decoder	pkg:apk/alpine/libintl@1.0-r0?arch=x86_64&distro=3.24.4	libintl	1.0-r0	gettext	a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+office-image-decoder	pkg:apk/alpine/libmd@1.2.0-r0?arch=x86_64&distro=3.24.4	libmd	1.2.0-r0	libmd	87b78bc6890645c317d3167bdbb0187502d0cda9	BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain	UNKNOWN	Beerware
+office-image-decoder	pkg:apk/alpine/libmd@1.2.0-r0?arch=x86_64&distro=3.24.4	libmd	1.2.0-r0	libmd	87b78bc6890645c317d3167bdbb0187502d0cda9	BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain	UNKNOWN	Domain
+office-image-decoder	pkg:apk/alpine/libmd@1.2.0-r0?arch=x86_64&distro=3.24.4	libmd	1.2.0-r0	libmd	87b78bc6890645c317d3167bdbb0187502d0cda9	BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain	UNKNOWN	Public
+office-image-decoder	pkg:apk/alpine/libncursesw@6.6_p20260516-r0?arch=x86_64&distro=3.24.4	libncursesw	6.6_p20260516-r0	ncurses	2cee8a7328d061418336ad327b512d96bcd7bc5e	X11	UNKNOWN	X-11
+office-image-decoder	pkg:apk/alpine/libnsl@2.0.1-r2?arch=x86_64&distro=3.24.4	libnsl	2.0.1-r2	libnsl	a9e2a2dc46f377eb25884f7fea9834492de7f518	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+office-image-decoder	pkg:apk/alpine/libpanelw@6.6_p20260516-r0?arch=x86_64&distro=3.24.4	libpanelw	6.6_p20260516-r0	ncurses	2cee8a7328d061418336ad327b512d96bcd7bc5e	X11	UNKNOWN	X-11
+office-image-decoder	pkg:apk/alpine/libx11@1.8.14-r0?arch=x86_64&distro=3.24.4	libx11	1.8.14-r0	libx11	e129d974905f6cf078e41390b58241a73519f572	X11	UNKNOWN	X-11
+office-image-decoder	pkg:apk/alpine/musl-utils@1.2.6-r3?arch=x86_64&distro=3.24.4	musl-utils	1.2.6-r3	musl	8f79d39391b46d6dbf1800fb68b8212a21d5ee2e	MIT AND BSD-2-Clause AND GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+office-image-decoder	pkg:apk/alpine/ncurses-terminfo-base@6.6_p20260516-r0?arch=x86_64&distro=3.24.4	ncurses-terminfo-base	6.6_p20260516-r0	ncurses	2cee8a7328d061418336ad327b512d96bcd7bc5e	X11	UNKNOWN	X-11
+office-image-decoder	pkg:apk/alpine/readline@8.3.3-r1?arch=x86_64&distro=3.24.4	readline	8.3.3-r1	readline	a854c03acdac188901fb012f7acbee70a36e8041	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+office-image-decoder	pkg:apk/alpine/scanelf@1.3.9-r1?arch=x86_64&distro=3.24.4	scanelf	1.3.9-r1	pax-utils	c61801eeacb3ffcd9c2025b09e402153bb93fb39	GPL-2.0-only	HIGH	GPL-2.0-only
+office-image-decoder	pkg:apk/alpine/sqlite-libs@3.54.1-r0?arch=x86_64&distro=3.24.4	sqlite-libs	3.54.1-r0	sqlite	ba70cf544af6e6135d2b830c157ac7fabefad956	blessing	UNKNOWN	blessing
+office-image-decoder	pkg:apk/alpine/ssl_client@1.37.0-r32?arch=x86_64&distro=3.24.4	ssl_client	1.37.0-r32	busybox	b52cea3aa8201f39769a614bd1a3d422eafc8a1c	GPL-2.0-only	HIGH	GPL-2.0-only
+office-image-decoder	pkg:apk/alpine/tzdata@2026f-r0?arch=x86_64&distro=3.24.4	tzdata	2026f-r0	tzdata	63faba7f731ad47f4cd60d3ff34ff1aadd49c091	Public-Domain	UNKNOWN	Public-Domain
+office-image-decoder	pkg:apk/alpine/xz-libs@5.8.4-r0?arch=x86_64&distro=3.24.4	xz-libs	5.8.4-r0	xz	0c088d609f9fe69eedd6b4c7f4b99cdad847c20a	GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later	HIGH	GPL-2.0-or-later
+office-image-decoder	pkg:apk/alpine/xz-libs@5.8.4-r0?arch=x86_64&distro=3.24.4	xz-libs	5.8.4-r0	xz	0c088d609f9fe69eedd6b4c7f4b99cdad847c20a	GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+office-image-decoder	pkg:apk/alpine/xz-libs@5.8.4-r0?arch=x86_64&distro=3.24.4	xz-libs	5.8.4-r0	xz	0c088d609f9fe69eedd6b4c7f4b99cdad847c20a	GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later	UNKNOWN	Public-Domain
+office-image-decoder	pkg:pypi/cairosvg@2.9.1	CairoSVG	2.9.1	cairosvg		LGPL-3.0-or-later	HIGH	LGPL-3.0-or-later
+office-image-decoder	pkg:pypi/cffi@2.1.1	cffi	2.1.1	cffi		MIT-0	UNKNOWN	MIT-0
+office-image-decoder	pkg:pypi/defusedxml@0.7.1	defusedxml	0.7.1	defusedxml		PSFL	UNKNOWN	Python Software Foundation License
+office-image-decoder	pkg:pypi/pillow@13.0.0	pillow	13.0.0	pillow		MIT-CMU	UNKNOWN	MIT-CMU
+preview-renderer	pkg:apk/alpine/alpine-baselayout-data@3.7.2-r1?arch=x86_64&distro=3.24.4	alpine-baselayout-data	3.7.2-r1	alpine-baselayout	60a7585bbab2fa0f762504eb617dbca90216e31f	GPL-2.0-only	HIGH	GPL-2.0-only
+preview-renderer	pkg:apk/alpine/alpine-baselayout@3.7.2-r1?arch=x86_64&distro=3.24.4	alpine-baselayout	3.7.2-r1	alpine-baselayout	60a7585bbab2fa0f762504eb617dbca90216e31f	GPL-2.0-only	HIGH	GPL-2.0-only
+preview-renderer	pkg:apk/alpine/alsa-lib@1.2.15.3-r0?arch=x86_64&distro=3.24.4	alsa-lib	1.2.15.3-r0	alsa-lib	2939b0cfc6acaf6eeb012f4e371d46c537d4e9f9	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/aom-libs@3.14.1-r0?arch=x86_64&distro=3.24.4	aom-libs	3.14.1-r0	aom	ca6a710df98ad5e2b596cf06b44cd82a5ceefc4e	BSD-2-Clause AND custom	UNKNOWN	custom
+preview-renderer	pkg:apk/alpine/apk-tools@3.0.9-r0?arch=x86_64&distro=3.24.4	apk-tools	3.0.9-r0	apk-tools	13685e8f2cf1c103cbba2fb9efcfcf19f4918df0	GPL-2.0-only	HIGH	GPL-2.0-only
+preview-renderer	pkg:apk/alpine/at-spi2-core-libs@2.60.5-r0?arch=x86_64&distro=3.24.4	at-spi2-core-libs	2.60.5-r0	at-spi2-core	127aabdda292243f9eddbf9d4690d52a167de5c3	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/at-spi2-core@2.60.5-r0?arch=x86_64&distro=3.24.4	at-spi2-core	2.60.5-r0	at-spi2-core	127aabdda292243f9eddbf9d4690d52a167de5c3	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/avahi-libs@0.9_rc4-r0?arch=x86_64&distro=3.24.4	avahi-libs	0.9_rc4-r0	avahi	c8147a84799898ff9780bc4f3c179ccc141e8e67	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/bubblewrap@0.12.0-r0?arch=x86_64&distro=3.24.4	bubblewrap	0.12.0-r0	bubblewrap	21ce0edacfd8b359eeb3abc29fbd0b49b023ca1b	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/busybox-binsh@1.37.0-r32?arch=x86_64&distro=3.24.4	busybox-binsh	1.37.0-r32	busybox	b52cea3aa8201f39769a614bd1a3d422eafc8a1c	GPL-2.0-only	HIGH	GPL-2.0-only
+preview-renderer	pkg:apk/alpine/busybox@1.37.0-r32?arch=x86_64&distro=3.24.4	busybox	1.37.0-r32	busybox	b52cea3aa8201f39769a614bd1a3d422eafc8a1c	GPL-2.0-only	HIGH	GPL-2.0-only
+preview-renderer	pkg:apk/alpine/cairo-gobject@1.18.4-r1?arch=x86_64&distro=3.24.4	cairo-gobject	1.18.4-r1	cairo	e54632f6ef658146c2393a8cbd0368a3707d4991	LGPL-2.1-or-later OR MPL-1.1	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/cairo@1.18.4-r1?arch=x86_64&distro=3.24.4	cairo	1.18.4-r1	cairo	e54632f6ef658146c2393a8cbd0368a3707d4991	LGPL-2.1-or-later OR MPL-1.1	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/cdparanoia-libs@10.2-r14?arch=x86_64&distro=3.24.4	cdparanoia-libs	10.2-r14	cdparanoia	c878341873168fef6b5c91c8f5c924a1af67c7c3	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/clucene-contribs@2.3.3.4-r22?arch=x86_64&distro=3.24.4	clucene-contribs	2.3.3.4-r22	clucene	6a56a74cb41e59aea34800094f3e6205ccb4655f	LGPL-2.0-or-later OR Apache-2.0	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/clucene@2.3.3.4-r22?arch=x86_64&distro=3.24.4	clucene	2.3.3.4-r22	clucene	6a56a74cb41e59aea34800094f3e6205ccb4655f	LGPL-2.0-or-later OR Apache-2.0	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/dbus-libs@1.16.6-r0?arch=x86_64&distro=3.24.4	dbus-libs	1.16.6-r0	dbus	66869b7995da16fb73be68f2f57ee7b225db5f5d	AFL-2.1 OR GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/directfb@1.7.7-r8?arch=x86_64&distro=3.24.4	directfb	1.7.7-r8	directfb	81718313f55b85e4727ef421addae5a8e3b0004e	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/encodings@1.1.0-r0?arch=x86_64&distro=3.24.4	encodings	1.1.0-r0	encodings	c690d2215724c06db60faa7a7de4b8f0d2720682	Public Domain	UNKNOWN	Domain
+preview-renderer	pkg:apk/alpine/encodings@1.1.0-r0?arch=x86_64&distro=3.24.4	encodings	1.1.0-r0	encodings	c690d2215724c06db60faa7a7de4b8f0d2720682	Public Domain	UNKNOWN	Public
+preview-renderer	pkg:apk/alpine/eudev-libs@3.2.14-r6?arch=x86_64&distro=3.24.4	eudev-libs	3.2.14-r6	eudev	4133df77f8cc98f92679b79de07736589fa48bff	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/faac@1.31.1-r0?arch=x86_64&distro=3.24.4	faac	1.31.1-r0	faac	fd133eb9c5bdad4ab8aa2bda85a4b1a0ff18837b	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/faad2-libs@2.11.2-r0?arch=x86_64&distro=3.24.4	faad2-libs	2.11.2-r0	faad2	333c64f70965994ccb525551c617af7974e39fc8	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/fdk-aac@2.0.2-r4?arch=x86_64&distro=3.24.4	fdk-aac	2.0.2-r4	fdk-aac	80739e9ec0682399ed55876d26966ea77d6242fb	FDK-AAC	UNKNOWN	FDK-AAC
+preview-renderer	pkg:apk/alpine/font-dejavu@2.37-r6?arch=x86_64&distro=3.24.4	font-dejavu	2.37-r6	font-dejavu	59420f440b2e664f7be1a6e135a3175aab56cd51	Bitstream-Vera	UNKNOWN	Bitstream-Vera
+preview-renderer	pkg:apk/alpine/font-liberation-sans-narrow@1.07.6-r2?arch=x86_64&distro=3.24.4	font-liberation-sans-narrow	1.07.6-r2	font-liberation-sans-narrow	8bac74716d06c84627ab02d101fd9d2bafd0a34c	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/font-liberation@2.1.5-r2?arch=x86_64&distro=3.24.4	font-liberation	2.1.5-r2	font-liberation	5243b30e489157899db4e212596c46389da09b08	OFL-1.1	UNKNOWN	OFL-1.1
+preview-renderer	pkg:apk/alpine/freetype@2.14.3-r0?arch=x86_64&distro=3.24.4	freetype	2.14.3-r0	freetype	ad16b0afc1a315c4095a75ff72ebbe3cfa29b671	FTL OR GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/fribidi@1.0.16-r3?arch=x86_64&distro=3.24.4	fribidi	1.0.16-r3	fribidi	5c9b8291bfb31116907f54dad1c7e03fec51eddb	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/gdbm@1.26-r0?arch=x86_64&distro=3.24.4	gdbm	1.26-r0	gdbm	1ea03990396db618edfcc8a9a0bc6b72662bac8f	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/gdk-pixbuf@2.44.7-r1?arch=x86_64&distro=3.24.4	gdk-pixbuf	2.44.7-r1	gdk-pixbuf	a21007f809f4d279cbce1345fb3c29af0887ffdc	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/glib@2.88.4-r0?arch=x86_64&distro=3.24.4	glib	2.88.4-r0	glib	d76eb1f5547d1294ea66305d592337d246c5a62e	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/glycin-image-rs@2.1.5-r0?arch=x86_64&distro=3.24.4	glycin-image-rs	2.1.5-r0	glycin	78ed74f69dc1a13b83b66986968d454e415acf9a	MPL-2.0 OR LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/glycin-svg@2.1.5-r0?arch=x86_64&distro=3.24.4	glycin-svg	2.1.5-r0	glycin	78ed74f69dc1a13b83b66986968d454e415acf9a	MPL-2.0 OR LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/gmp@6.3.0-r4?arch=x86_64&distro=3.24.4	gmp	6.3.0-r4	gmp	206e7b39f7884d62a174aba4d33a42454518c1c2	LGPL-3.0-or-later OR GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/gmp@6.3.0-r4?arch=x86_64&distro=3.24.4	gmp	6.3.0-r4	gmp	206e7b39f7884d62a174aba4d33a42454518c1c2	LGPL-3.0-or-later OR GPL-2.0-or-later	HIGH	LGPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/gnupg-dirmngr@2.4.9-r1?arch=x86_64&distro=3.24.4	gnupg-dirmngr	2.4.9-r1	gnupg	d71dde667049817d90cb84fe7b1e21630784b52f	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/gnupg-gpgconf@2.4.9-r1?arch=x86_64&distro=3.24.4	gnupg-gpgconf	2.4.9-r1	gnupg	d71dde667049817d90cb84fe7b1e21630784b52f	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/gnupg-keyboxd@2.4.9-r1?arch=x86_64&distro=3.24.4	gnupg-keyboxd	2.4.9-r1	gnupg	d71dde667049817d90cb84fe7b1e21630784b52f	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/gnutls@3.8.14-r0?arch=x86_64&distro=3.24.4	gnutls	3.8.14-r0	gnutls	2ddf7f7a12d7c11b6ced9c174508b9cce9879e32	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/gobject-introspection@1.86.0-r1?arch=x86_64&distro=3.24.4	gobject-introspection	1.86.0-r1	gobject-introspection	f48701aa97c725aaabe89f85bb040ce56954d0bd	LGPL-2.0-or-later AND GPL-2.0-or-later AND MIT	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/gobject-introspection@1.86.0-r1?arch=x86_64&distro=3.24.4	gobject-introspection	1.86.0-r1	gobject-introspection	f48701aa97c725aaabe89f85bb040ce56954d0bd	LGPL-2.0-or-later AND GPL-2.0-or-later AND MIT	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/gpg-agent@2.4.9-r1?arch=x86_64&distro=3.24.4	gpg-agent	2.4.9-r1	gnupg	d71dde667049817d90cb84fe7b1e21630784b52f	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/gpg@2.4.9-r1?arch=x86_64&distro=3.24.4	gpg	2.4.9-r1	gnupg	d71dde667049817d90cb84fe7b1e21630784b52f	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/gpgme@2.3.1-r0?arch=x86_64&distro=3.24.4	gpgme	2.3.1-r0	gpgme	722f3eb2cacfe7c445abff1144e6617184d7e974	LGPL-2.1-or-later AND GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/gpgme@2.3.1-r0?arch=x86_64&distro=3.24.4	gpgme	2.3.1-r0	gpgme	722f3eb2cacfe7c445abff1144e6617184d7e974	LGPL-2.1-or-later AND GPL-3.0-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/gpgmepp@2.0.0-r0?arch=x86_64&distro=3.24.4	gpgmepp	2.0.0-r0	gpgmepp	81b89d3811e1f0d0690d58b020e7d5bb6c647233	LGPL-2.1-or-later AND GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/gpgmepp@2.0.0-r0?arch=x86_64&distro=3.24.4	gpgmepp	2.0.0-r0	gpgmepp	81b89d3811e1f0d0690d58b020e7d5bb6c647233	LGPL-2.1-or-later AND GPL-3.0-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/gpgsm@2.4.9-r1?arch=x86_64&distro=3.24.4	gpgsm	2.4.9-r1	gnupg	d71dde667049817d90cb84fe7b1e21630784b52f	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/graphite2@1.3.14-r6?arch=x86_64&distro=3.24.4	graphite2	1.3.14-r6	graphite2	0016c47e531622da02431c8958156d300ba3ec12	LGPL-2.1-or-later OR MPL-1.1	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/gsm@1.0.23-r0?arch=x86_64&distro=3.24.4	gsm	1.0.23-r0	gsm	aa638de6f94994a5d6f56238d52795988df90778	TU-Berlin-2.0	UNKNOWN	TU-Berlin-2.0
+preview-renderer	pkg:apk/alpine/gst-plugins-bad@1.28.3-r0?arch=x86_64&distro=3.24.4	gst-plugins-bad	1.28.3-r0	gst-plugins-bad	3a9f73115455709c59f4d4895c3562fecbb78c59	GPL-2.0-or-later LGPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/gst-plugins-bad@1.28.3-r0?arch=x86_64&distro=3.24.4	gst-plugins-bad	1.28.3-r0	gst-plugins-bad	3a9f73115455709c59f4d4895c3562fecbb78c59	GPL-2.0-or-later LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/gst-plugins-base@1.28.3-r0?arch=x86_64&distro=3.24.4	gst-plugins-base	1.28.3-r0	gst-plugins-base	5b722a808deeaaf6cb437c7ff6617e2e7adec0d1	GPL-2.0-or-later AND LGPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/gst-plugins-base@1.28.3-r0?arch=x86_64&distro=3.24.4	gst-plugins-base	1.28.3-r0	gst-plugins-base	5b722a808deeaaf6cb437c7ff6617e2e7adec0d1	GPL-2.0-or-later AND LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/gstreamer-ptp-helper@1.28.3-r0?arch=x86_64&distro=3.24.4	gstreamer-ptp-helper	1.28.3-r0	gstreamer	b9a0c60026b2d5cce0b74d5469ea49a2208c4a58	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/gstreamer@1.28.3-r0?arch=x86_64&distro=3.24.4	gstreamer	1.28.3-r0	gstreamer	b9a0c60026b2d5cce0b74d5469ea49a2208c4a58	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/gtk%2B3.0@3.24.52-r0?arch=x86_64&distro=3.24.4	gtk+3.0	3.24.52-r0	gtk+3.0	81ac3343fbf0ae01ce4105c13ae592294cad8843	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/gtk-update-icon-cache@3.24.52-r0?arch=x86_64&distro=3.24.4	gtk-update-icon-cache	3.24.52-r0	gtk+3.0	81ac3343fbf0ae01ce4105c13ae592294cad8843	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/gtk4.0@4.22.4-r0?arch=x86_64&distro=3.24.4	gtk4.0	4.22.4-r0	gtk4.0	c697330c5aef79c143b47481cce5e5b7eb1d2b42	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/hicolor-icon-theme@0.18-r0?arch=x86_64&distro=3.24.4	hicolor-icon-theme	0.18-r0	hicolor-icon-theme	0d5b763d2fa803e7d71b4d2272a138842e4966fa	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/hwdata-pci@0.408-r0?arch=x86_64&distro=3.24.4	hwdata-pci	0.408-r0	hwdata	6f27b0b36ae7a3874f59cedf8c361b4016ee30ac	GPL-2.0-or-later OR XFree86-1.1	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/hwdata-pci@0.408-r0?arch=x86_64&distro=3.24.4	hwdata-pci	0.408-r0	hwdata	6f27b0b36ae7a3874f59cedf8c361b4016ee30ac	GPL-2.0-or-later OR XFree86-1.1	UNKNOWN	XFree-86-1.1
+preview-renderer	pkg:apk/alpine/hyphen@2.8.8-r3?arch=x86_64&distro=3.24.4	hyphen	2.8.8-r3	hyphen	3994b45b6a9e37fd106a57e0f7ab05c2fc04d2d5	GPL-2.0-or-later LGPL-2.0-or-later MPL-1.1	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/hyphen@2.8.8-r3?arch=x86_64&distro=3.24.4	hyphen	2.8.8-r3	hyphen	3994b45b6a9e37fd106a57e0f7ab05c2fc04d2d5	GPL-2.0-or-later LGPL-2.0-or-later MPL-1.1	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/icu-data-en@78.1-r0?arch=x86_64&distro=3.24.4	icu-data-en	78.1-r0	icu	6755fdb21483ba250d374c3244f0f48bc63447e2	ICU	UNKNOWN	ICU
+preview-renderer	pkg:apk/alpine/icu-libs@78.1-r0?arch=x86_64&distro=3.24.4	icu-libs	78.1-r0	icu	6755fdb21483ba250d374c3244f0f48bc63447e2	ICU	UNKNOWN	ICU
+preview-renderer	pkg:apk/alpine/iso-codes@4.20.1-r0?arch=x86_64&distro=3.24.4	iso-codes	4.20.1-r0	iso-codes	3a49dfeacdd77c88349f55632e5f14195bd16cd5	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/keyutils-libs@1.6.3-r4?arch=x86_64&distro=3.24.4	keyutils-libs	1.6.3-r4	keyutils	8bac74716d06c84627ab02d101fd9d2bafd0a34c	GPL-2.0-or-later AND LGPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/keyutils-libs@1.6.3-r4?arch=x86_64&distro=3.24.4	keyutils-libs	1.6.3-r4	keyutils	8bac74716d06c84627ab02d101fd9d2bafd0a34c	GPL-2.0-or-later AND LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/lame-libs@3.100-r5?arch=x86_64&distro=3.24.4	lame-libs	3.100-r5	lame	ffd76e0bae9921b604c4d3fab6e236e6c7b4039a	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libapk@3.0.9-r0?arch=x86_64&distro=3.24.4	libapk	3.0.9-r0	apk-tools	13685e8f2cf1c103cbba2fb9efcfcf19f4918df0	GPL-2.0-only	HIGH	GPL-2.0-only
+preview-renderer	pkg:apk/alpine/libassuan@3.0.2-r0?arch=x86_64&distro=3.24.4	libassuan	3.0.2-r0	libassuan	dc3fc2d94931a406ff0810e5fb276e289d771d99	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libasyncns@0.8-r5?arch=x86_64&distro=3.24.4	libasyncns	0.8-r5	libasyncns	a9e2a2dc46f377eb25884f7fea9834492de7f518	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libatk-1.0@2.60.5-r0?arch=x86_64&distro=3.24.4	libatk-1.0	2.60.5-r0	at-spi2-core	127aabdda292243f9eddbf9d4690d52a167de5c3	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libatk-bridge-2.0@2.60.5-r0?arch=x86_64&distro=3.24.4	libatk-bridge-2.0	2.60.5-r0	at-spi2-core	127aabdda292243f9eddbf9d4690d52a167de5c3	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libblkid@2.42.3-r1?arch=x86_64&distro=3.24.4	libblkid	2.42.3-r1	util-linux	d98c55af59055e6ca60fbe36e171546918709965	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libbz2@1.0.8-r6?arch=x86_64&distro=3.24.4	libbz2	1.0.8-r6	bzip2	33283848034c9885d984c8e8697c645c57324938	bzip2-1.0.6	UNKNOWN	bzip-2-1.0.6
+preview-renderer	pkg:apk/alpine/libcap2@2.78-r0?arch=x86_64&distro=3.24.4	libcap2	2.78-r0	libcap	0c35848136c4c16a1b1672cb812efa88fffef1c2	BSD-3-Clause OR GPL-2.0-only	HIGH	GPL-2.0-only
+preview-renderer	pkg:apk/alpine/libcmis@0.6.2-r0?arch=x86_64&distro=3.24.4	libcmis	0.6.2-r0	libcmis	cb553f0a823e9e4119ba83761a74ca2374363c20	MPL-1.1 GPL-2.0-or-later LGPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libcmis@0.6.2-r0?arch=x86_64&distro=3.24.4	libcmis	0.6.2-r0	libcmis	cb553f0a823e9e4119ba83761a74ca2374363c20	MPL-1.1 GPL-2.0-or-later LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libcom_err@1.47.4-r0?arch=x86_64&distro=3.24.4	libcom_err	1.47.4-r0	e2fsprogs	8683a6972cb245fbbdb535dad6435a9930bb9374	GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libcom_err@1.47.4-r0?arch=x86_64&distro=3.24.4	libcom_err	1.47.4-r0	e2fsprogs	8683a6972cb245fbbdb535dad6435a9930bb9374	GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libcurl@8.23.0-r0?arch=x86_64&distro=3.24.4	libcurl	8.23.0-r0	curl	c65a7b3f6d6bc4b3c0a8a6fff759d8fd05a167ce	curl	UNKNOWN	curl
+preview-renderer	pkg:apk/alpine/libdc1394@2.2.7-r0?arch=x86_64&distro=3.24.4	libdc1394	2.2.7-r0	libdc1394	6867e384dbfbd0b8efadbca989e9778190e89496	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libde265@1.1.3-r0?arch=x86_64&distro=3.24.4	libde265	1.1.3-r0	libde265	c91a404808a54ac43837f3e459595fb868d5d6e1	LGPL-3.0-or-later	HIGH	LGPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/libdvdcss@1.4.3-r0?arch=x86_64&distro=3.24.4	libdvdcss	1.4.3-r0	libdvdcss	3add37f3a9a86b35717f2cf7187158d28b328c2b	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libdvdnav@6.1.1-r1?arch=x86_64&distro=3.24.4	libdvdnav	6.1.1-r1	libdvdnav	be0f852b928313f12250ef38f4f68e62f73308cc	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libdvdread@6.1.3-r2?arch=x86_64&distro=3.24.4	libdvdread	6.1.3-r2	libdvdread	4f8157b2e125ac222cade929bb25bda16305fefc	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libelf@0.195-r0?arch=x86_64&distro=3.24.4	libelf	0.195-r0	elfutils	8f13294206888f3dd44ed74a8eb3dd9934499e81	GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later )	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libelf@0.195-r0?arch=x86_64&distro=3.24.4	libelf	0.195-r0	elfutils	8f13294206888f3dd44ed74a8eb3dd9934499e81	GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later )	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/libelf@0.195-r0?arch=x86_64&distro=3.24.4	libelf	0.195-r0	elfutils	8f13294206888f3dd44ed74a8eb3dd9934499e81	GPL-3.0-or-later AND ( GPL-2.0-or-later OR LGPL-3.0-or-later )	HIGH	LGPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/libflac@1.4.3-r2?arch=x86_64&distro=3.24.4	libflac	1.4.3-r2	flac	253ee9b07f7696cc02f7dda9df81793e506a6c2d	BSD-3-Clause AND GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libfreeaptx@0.2.2-r0?arch=x86_64&distro=3.24.4	libfreeaptx	0.2.2-r0	libfreeaptx	dda0b5a100ff8cb4bd50d64de0fc75157b33ca48	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libgcc@15.2.0-r5?arch=x86_64&distro=3.24.4	libgcc	15.2.0-r5	gcc	423a8ad043d07f2c7546c8ec3e2b0384cda360ae	GPL-2.0-or-later AND LGPL-2.1-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libgcc@15.2.0-r5?arch=x86_64&distro=3.24.4	libgcc	15.2.0-r5	gcc	423a8ad043d07f2c7546c8ec3e2b0384cda360ae	GPL-2.0-or-later AND LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libgcrypt@1.12.2-r0?arch=x86_64&distro=3.24.4	libgcrypt	1.12.2-r0	libgcrypt	0ae860b01c54e362509a5b1354f3dd2369b9dffc	LGPL-2.1-or-later AND GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libgcrypt@1.12.2-r0?arch=x86_64&distro=3.24.4	libgcrypt	1.12.2-r0	libgcrypt	0ae860b01c54e362509a5b1354f3dd2369b9dffc	LGPL-2.1-or-later AND GPL-2.0-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libglycin@2.1.5-r0?arch=x86_64&distro=3.24.4	libglycin	2.1.5-r0	libglycin	ce376ccfea45bbc2bede2c6646f170c477c383c1	MPL-2.0 OR LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libgomp@15.2.0-r5?arch=x86_64&distro=3.24.4	libgomp	15.2.0-r5	gcc	423a8ad043d07f2c7546c8ec3e2b0384cda360ae	GPL-2.0-or-later AND LGPL-2.1-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libgomp@15.2.0-r5?arch=x86_64&distro=3.24.4	libgomp	15.2.0-r5	gcc	423a8ad043d07f2c7546c8ec3e2b0384cda360ae	GPL-2.0-or-later AND LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libgpg-error@1.61-r0?arch=x86_64&distro=3.24.4	libgpg-error	1.61-r0	libgpg-error	8caf2102b9e8f0d9189cc11ad1069060d8a10f53	GPL-2.0-or-later AND LGPL-2.1-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libgpg-error@1.61-r0?arch=x86_64&distro=3.24.4	libgpg-error	1.61-r0	libgpg-error	8caf2102b9e8f0d9189cc11ad1069060d8a10f53	GPL-2.0-or-later AND LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libgudev@238-r1?arch=x86_64&distro=3.24.4	libgudev	238-r1	libgudev	c97799aa548f601eb43cfd276ba52f1a9da85d48	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libhunspell@1.7.3-r0?arch=x86_64&distro=3.24.4	libhunspell	1.7.3-r0	hunspell	88fe9d7d1000629d4fe6548ca4e1bfea2e333218	GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libhunspell@1.7.3-r0?arch=x86_64&distro=3.24.4	libhunspell	1.7.3-r0	hunspell	88fe9d7d1000629d4fe6548ca4e1bfea2e333218	GPL-2.0-or-later OR LGPL-2.1-or-later OR MPL-1.1	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libice@1.1.2-r0?arch=x86_64&distro=3.24.4	libice	1.1.2-r0	libice	d4941e833167c30aa1172e6d8420d084698254ab	X11	UNKNOWN	X-11
+preview-renderer	pkg:apk/alpine/libidn2@2.3.8-r0?arch=x86_64&distro=3.24.4	libidn2	2.3.8-r0	libidn2	8240e09aa2fdd8f9979b2016be082273965aff0c	GPL-2.0-or-later OR LGPL-3.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libidn2@2.3.8-r0?arch=x86_64&distro=3.24.4	libidn2	2.3.8-r0	libidn2	8240e09aa2fdd8f9979b2016be082273965aff0c	GPL-2.0-or-later OR LGPL-3.0-or-later	HIGH	LGPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/libintl@1.0-r0?arch=x86_64&distro=3.24.4	libintl	1.0-r0	gettext	a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libjpeg-turbo@3.1.3-r0?arch=x86_64&distro=3.24.4	libjpeg-turbo	3.1.3-r0	libjpeg-turbo	5fe6bebf850fc964a8525c81548397c39cb6f7cd	BSD-3-Clause AND IJG AND Zlib	UNKNOWN	IJG
+preview-renderer	pkg:apk/alpine/libksba@1.7.0-r0?arch=x86_64&distro=3.24.4	libksba	1.7.0-r0	libksba	a753c0e07020a12107aaf290e8e9b02e149f6666	LGPL-3.0-only AND GPL-2.0-only AND GPL-3.0-only	HIGH	GPL-2.0-only
+preview-renderer	pkg:apk/alpine/libksba@1.7.0-r0?arch=x86_64&distro=3.24.4	libksba	1.7.0-r0	libksba	a753c0e07020a12107aaf290e8e9b02e149f6666	LGPL-3.0-only AND GPL-2.0-only AND GPL-3.0-only	HIGH	GPL-3.0-only
+preview-renderer	pkg:apk/alpine/libksba@1.7.0-r0?arch=x86_64&distro=3.24.4	libksba	1.7.0-r0	libksba	a753c0e07020a12107aaf290e8e9b02e149f6666	LGPL-3.0-only AND GPL-2.0-only AND GPL-3.0-only	HIGH	LGPL-3.0-only
+preview-renderer	pkg:apk/alpine/liblangtag@0.6.7-r0?arch=x86_64&distro=3.24.4	liblangtag	0.6.7-r0	liblangtag	4f8157b2e125ac222cade929bb25bda16305fefc	LGPL-3.0-or-later OR MPL-2.0	HIGH	LGPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/libldap@2.6.15-r0?arch=x86_64&distro=3.24.4	libldap	2.6.15-r0	openldap	dff61c85c6c68e2c5fb8abac65f0dd97d4ad8763	OLDAP-2.8	UNKNOWN	OLDAP-2.8
+preview-renderer	pkg:apk/alpine/libltdl@2.6.0-r1?arch=x86_64&distro=3.24.4	libltdl	2.6.0-r1	libtool	21b05914806e37e3e9de9d1e5a037fc688cbebd6	LGPL-2.0-or-later AND GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libltdl@2.6.0-r1?arch=x86_64&distro=3.24.4	libltdl	2.6.0-r1	libtool	21b05914806e37e3e9de9d1e5a037fc688cbebd6	LGPL-2.0-or-later AND GPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libmd@1.2.0-r0?arch=x86_64&distro=3.24.4	libmd	1.2.0-r0	libmd	87b78bc6890645c317d3167bdbb0187502d0cda9	BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain	UNKNOWN	Beerware
+preview-renderer	pkg:apk/alpine/libmd@1.2.0-r0?arch=x86_64&distro=3.24.4	libmd	1.2.0-r0	libmd	87b78bc6890645c317d3167bdbb0187502d0cda9	BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain	UNKNOWN	Domain
+preview-renderer	pkg:apk/alpine/libmd@1.2.0-r0?arch=x86_64&distro=3.24.4	libmd	1.2.0-r0	libmd	87b78bc6890645c317d3167bdbb0187502d0cda9	BSD-3-Clause AND BSD-2-Clause AND ISC AND Beerware AND Public Domain	UNKNOWN	Public
+preview-renderer	pkg:apk/alpine/libmodplug@0.8.9.0-r3?arch=x86_64&distro=3.24.4	libmodplug	0.8.9.0-r3	libmodplug	33283848034c9885d984c8e8697c645c57324938	custom	UNKNOWN	custom
+preview-renderer	pkg:apk/alpine/libmount@2.42.3-r1?arch=x86_64&distro=3.24.4	libmount	2.42.3-r1	util-linux	d98c55af59055e6ca60fbe36e171546918709965	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libncursesw@6.6_p20260516-r0?arch=x86_64&distro=3.24.4	libncursesw	6.6_p20260516-r0	ncurses	2cee8a7328d061418336ad327b512d96bcd7bc5e	X11	UNKNOWN	X-11
+preview-renderer	pkg:apk/alpine/libnsl@2.0.1-r2?arch=x86_64&distro=3.24.4	libnsl	2.0.1-r2	libnsl	a9e2a2dc46f377eb25884f7fea9834492de7f518	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libpanelw@6.6_p20260516-r0?arch=x86_64&distro=3.24.4	libpanelw	6.6_p20260516-r0	ncurses	2cee8a7328d061418336ad327b512d96bcd7bc5e	X11	UNKNOWN	X-11
+preview-renderer	pkg:apk/alpine/libpciaccess@0.19-r0?arch=x86_64&distro=3.24.4	libpciaccess	0.19-r0	libpciaccess	d5de88aad8098d25c1b9e53d4ca5e6ff6c90e234	X11	UNKNOWN	X-11
+preview-renderer	pkg:apk/alpine/libproxy@0.5.12-r0?arch=x86_64&distro=3.24.4	libproxy	0.5.12-r0	libproxy	851c5e6677e09a71066d12f6585699453fd3d245	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libpulse@17.0-r7?arch=x86_64&distro=3.24.4	libpulse	17.0-r7	pulseaudio	e4821ce2dcff6f6918f0c32b3f5d9573887c4c6b	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libraw1394@2.1.2-r5?arch=x86_64&distro=3.24.4	libraw1394	2.1.2-r5	libraw1394	4f8157b2e125ac222cade929bb25bda16305fefc	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/librsvg@2.62.3-r0?arch=x86_64&distro=3.24.4	librsvg	2.62.3-r0	librsvg	c760246e855451fa4c2a2d77c1938ce51d9d1c77	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/librtmp@2.4_git20190330-r5?arch=x86_64&distro=3.24.4	librtmp	2.4_git20190330-r5	rtmpdump	a96a8227c86de32ad8f0c600abcf7d3469a8ff88	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libseccomp@2.6.2-r0?arch=x86_64&distro=3.24.4	libseccomp	2.6.2-r0	libseccomp	a5e691a7a99db6e621b1e45e37021167eca028ed	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libsndfile@1.2.2-r2?arch=x86_64&distro=3.24.4	libsndfile	1.2.2-r2	libsndfile	3acdcc403bf369664fa1f448972400bc9e79cb98	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libstdc%2B%2B@15.2.0-r5?arch=x86_64&distro=3.24.4	libstdc++	15.2.0-r5	gcc	423a8ad043d07f2c7546c8ec3e2b0384cda360ae	GPL-2.0-or-later AND LGPL-2.1-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libstdc%2B%2B@15.2.0-r5?arch=x86_64&distro=3.24.4	libstdc++	15.2.0-r5	gcc	423a8ad043d07f2c7546c8ec3e2b0384cda360ae	GPL-2.0-or-later AND LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libtasn1@4.21.0-r0?arch=x86_64&distro=3.24.4	libtasn1	4.21.0-r0	libtasn1	771f180774aa0d9d3783d7f4eb9e3788c615658b	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libunistring@1.4.2-r0?arch=x86_64&distro=3.24.4	libunistring	1.4.2-r0	libunistring	30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c	GPL-2.0-or-later OR LGPL-3.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/libunistring@1.4.2-r0?arch=x86_64&distro=3.24.4	libunistring	1.4.2-r0	libunistring	30d9f19340385b2cd16eaf1cc6a9a8b30c4afe1c	GPL-2.0-or-later OR LGPL-3.0-or-later	HIGH	LGPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/libusb@1.0.30-r0?arch=x86_64&distro=3.24.4	libusb	1.0.30-r0	libusb	01432283613d87d80efdd9f78362a4c58c895439	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libwpd@0.10.3-r1?arch=x86_64&distro=3.24.4	libwpd	0.10.3-r1	libwpd	6d3f459f1e2a47230cb5fb845d196b48fbbe1ae5	MPL-2.0 LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libwpg@0.3.4-r0?arch=x86_64&distro=3.24.4	libwpg	0.3.4-r0	libwpg	65cebe6008729bcbbbadc49529e9db647d7721e5	MPL-2.0 LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/libx11@1.8.14-r0?arch=x86_64&distro=3.24.4	libx11	1.8.14-r0	libx11	e129d974905f6cf078e41390b58241a73519f572	X11	UNKNOWN	X-11
+preview-renderer	pkg:apk/alpine/libxi@1.8.4-r0?arch=x86_64&distro=3.24.4	libxi	1.8.4-r0	libxi	d7f98a7160b7857b74d67d052ae0cc56c833a90c	MIT AND X11	UNKNOWN	X-11
+preview-renderer	pkg:apk/alpine/libxkbcommon-x11@1.13.1-r0?arch=x86_64&distro=3.24.4	libxkbcommon-x11	1.13.1-r0	libxkbcommon	76aa0b70442b4172a6770da5875b1bcbe38f3965	MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND LicenseRef-digital-equipment-corporation	UNKNOWN	HPND
+preview-renderer	pkg:apk/alpine/libxkbcommon-x11@1.13.1-r0?arch=x86_64&distro=3.24.4	libxkbcommon-x11	1.13.1-r0	libxkbcommon	76aa0b70442b4172a6770da5875b1bcbe38f3965	MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND LicenseRef-digital-equipment-corporation	UNKNOWN	HPND-sell-variant
+preview-renderer	pkg:apk/alpine/libxkbcommon-x11@1.13.1-r0?arch=x86_64&distro=3.24.4	libxkbcommon-x11	1.13.1-r0	libxkbcommon	76aa0b70442b4172a6770da5875b1bcbe38f3965	MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND LicenseRef-digital-equipment-corporation	UNKNOWN	LicenseRef-digital-equipment-corporation
+preview-renderer	pkg:apk/alpine/libxkbcommon-x11@1.13.1-r0?arch=x86_64&distro=3.24.4	libxkbcommon-x11	1.13.1-r0	libxkbcommon	76aa0b70442b4172a6770da5875b1bcbe38f3965	MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND LicenseRef-digital-equipment-corporation	UNKNOWN	MIT-open-group
+preview-renderer	pkg:apk/alpine/libxkbcommon@1.13.1-r0?arch=x86_64&distro=3.24.4	libxkbcommon	1.13.1-r0	libxkbcommon	76aa0b70442b4172a6770da5875b1bcbe38f3965	MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND LicenseRef-digital-equipment-corporation	UNKNOWN	HPND
+preview-renderer	pkg:apk/alpine/libxkbcommon@1.13.1-r0?arch=x86_64&distro=3.24.4	libxkbcommon	1.13.1-r0	libxkbcommon	76aa0b70442b4172a6770da5875b1bcbe38f3965	MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND LicenseRef-digital-equipment-corporation	UNKNOWN	HPND-sell-variant
+preview-renderer	pkg:apk/alpine/libxkbcommon@1.13.1-r0?arch=x86_64&distro=3.24.4	libxkbcommon	1.13.1-r0	libxkbcommon	76aa0b70442b4172a6770da5875b1bcbe38f3965	MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND LicenseRef-digital-equipment-corporation	UNKNOWN	LicenseRef-digital-equipment-corporation
+preview-renderer	pkg:apk/alpine/libxkbcommon@1.13.1-r0?arch=x86_64&distro=3.24.4	libxkbcommon	1.13.1-r0	libxkbcommon	76aa0b70442b4172a6770da5875b1bcbe38f3965	MIT AND MIT-open-group AND HPND AND HPND-sell-variant AND LicenseRef-digital-equipment-corporation	UNKNOWN	MIT-open-group
+preview-renderer	pkg:apk/alpine/libxslt@1.1.43-r4?arch=x86_64&distro=3.24.4	libxslt	1.1.43-r4	libxslt	e85ecba78539486bd0a685963ca5da3e1652fbd0	X11	UNKNOWN	X-11
+preview-renderer	pkg:apk/alpine/libzbar@0.23.93-r2?arch=x86_64&distro=3.24.4	libzbar	0.23.93-r2	zbar	f3b3b20c95cbbcaf4f81fd1d083352a541c597fa	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/mariadb-connector-c@3.4.6-r0?arch=x86_64&distro=3.24.4	mariadb-connector-c	3.4.6-r0	mariadb-connector-c	1b83a7a9a62de98e2985a62c5676325f6da3fe67	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/mpg123-libs@1.33.5-r0?arch=x86_64&distro=3.24.4	mpg123-libs	1.33.5-r0	mpg123	017919108b432743fd6862fb290980809c9cf60f	LGPL-2.1-only	HIGH	LGPL-2.1-only
+preview-renderer	pkg:apk/alpine/musl-utils@1.2.6-r3?arch=x86_64&distro=3.24.4	musl-utils	1.2.6-r3	musl	8f79d39391b46d6dbf1800fb68b8212a21d5ee2e	MIT AND BSD-2-Clause AND GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/mythes@1.2.4-r4?arch=x86_64&distro=3.24.4	mythes	1.2.4-r4	mythes	8eadce67233f289385ce1bba74e2195bdc144e4a	GPL-2.0-or-later LGPL-2.0-or-later MPL-1.1	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/mythes@1.2.4-r4?arch=x86_64&distro=3.24.4	mythes	1.2.4-r4	mythes	8eadce67233f289385ce1bba74e2195bdc144e4a	GPL-2.0-or-later LGPL-2.0-or-later MPL-1.1	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/ncurses-terminfo-base@6.6_p20260516-r0?arch=x86_64&distro=3.24.4	ncurses-terminfo-base	6.6_p20260516-r0	ncurses	2cee8a7328d061418336ad327b512d96bcd7bc5e	X11	UNKNOWN	X-11
+preview-renderer	pkg:apk/alpine/neon@0.36.0-r0?arch=x86_64&distro=3.24.4	neon	0.36.0-r0	neon	932473be5945fbbc94d2932d0d9408a142e6aaf7	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/nettle@3.10.2-r0?arch=x86_64&distro=3.24.4	nettle	3.10.2-r0	nettle	bf898e6d067c1c0ecc0f5ff39c79fc893399acd8	GPL-2.0-or-later OR LGPL-3.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/nettle@3.10.2-r0?arch=x86_64&distro=3.24.4	nettle	3.10.2-r0	nettle	bf898e6d067c1c0ecc0f5ff39c79fc893399acd8	GPL-2.0-or-later OR LGPL-3.0-or-later	HIGH	LGPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/npth@1.8-r0?arch=x86_64&distro=3.24.4	npth	1.8-r0	npth	bf86ff2a6bc3bc18850fada852dc3653434f2d41	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/numactl@2.0.19-r0?arch=x86_64&distro=3.24.4	numactl	2.0.19-r0	numactl	ac972e48bfad3673dd72e92890f04ffd879215be	LGPL-2.1-only	HIGH	LGPL-2.1-only
+preview-renderer	pkg:apk/alpine/openal-soft-libs@1.25.2-r0?arch=x86_64&distro=3.24.4	openal-soft-libs	1.25.2-r0	openal-soft	095a01c525c5b68543ae82ffa1a4ec4c94d987d2	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/pango@1.57.1-r0?arch=x86_64&distro=3.24.4	pango	1.57.1-r0	pango	18857621f16b29e66140dace710d0ad4016d9a90	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/pinentry@1.3.2-r0?arch=x86_64&distro=3.24.4	pinentry	1.3.2-r0	pinentry	0c05b7bd82c7560340de5c02bf96db417366b697	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/poppler-utils@25.12.0-r1?arch=x86_64&distro=3.24.4	poppler-utils	25.12.0-r1	poppler	5e1b822309fb17cc2ebd46d6fbacb1763acbcdd1	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/poppler@25.12.0-r1?arch=x86_64&distro=3.24.4	poppler	25.12.0-r1	poppler	5e1b822309fb17cc2ebd46d6fbacb1763acbcdd1	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/pyc@3.14.11-r0?arch=x86_64&distro=3.24.4	pyc	3.14.11-r0	python3	a236c40e8ae87b0ec49acbff9ea31bca56d76add	PSF-2.0	UNKNOWN	PSF-2.0
+preview-renderer	pkg:apk/alpine/python3-ndbm@3.14.11-r0?arch=x86_64&distro=3.24.4	python3-ndbm	3.14.11-r0	python3-extra	e9a07d28ba515294bfd373ea418218f2553f19d7	PSF-2.0	UNKNOWN	PSF-2.0
+preview-renderer	pkg:apk/alpine/python3-pyc@3.14.11-r0?arch=x86_64&distro=3.24.4	python3-pyc	3.14.11-r0	python3	a236c40e8ae87b0ec49acbff9ea31bca56d76add	PSF-2.0	UNKNOWN	PSF-2.0
+preview-renderer	pkg:apk/alpine/python3-pycache-pyc0@3.14.11-r0?arch=x86_64&distro=3.24.4	python3-pycache-pyc0	3.14.11-r0	python3	a236c40e8ae87b0ec49acbff9ea31bca56d76add	PSF-2.0	UNKNOWN	PSF-2.0
+preview-renderer	pkg:apk/alpine/python3@3.14.11-r0?arch=x86_64&distro=3.24.4	python3	3.14.11-r0	python3	a236c40e8ae87b0ec49acbff9ea31bca56d76add	PSF-2.0	UNKNOWN	PSF-2.0
+preview-renderer	pkg:apk/alpine/qt6-qtbase-wayland@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase-wayland	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	GPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtbase-wayland@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase-wayland	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-2.1-only
+preview-renderer	pkg:apk/alpine/qt6-qtbase-wayland@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase-wayland	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtbase-wayland@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase-wayland	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	UNKNOWN	Qt-GPL-exception-1.0
+preview-renderer	pkg:apk/alpine/qt6-qtbase-x11@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase-x11	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	GPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtbase-x11@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase-x11	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-2.1-only
+preview-renderer	pkg:apk/alpine/qt6-qtbase-x11@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase-x11	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtbase-x11@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase-x11	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	UNKNOWN	Qt-GPL-exception-1.0
+preview-renderer	pkg:apk/alpine/qt6-qtbase@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	GPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtbase@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-2.1-only
+preview-renderer	pkg:apk/alpine/qt6-qtbase@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtbase@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtbase	6.11.1-r0	qt6-qtbase	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	UNKNOWN	Qt-GPL-exception-1.0
+preview-renderer	pkg:apk/alpine/qt6-qtdeclarative@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtdeclarative	6.11.1-r0	qt6-qtdeclarative	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	GPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtdeclarative@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtdeclarative	6.11.1-r0	qt6-qtdeclarative	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-2.1-only
+preview-renderer	pkg:apk/alpine/qt6-qtdeclarative@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtdeclarative	6.11.1-r0	qt6-qtdeclarative	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtdeclarative@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtdeclarative	6.11.1-r0	qt6-qtdeclarative	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	UNKNOWN	Qt-GPL-exception-1.0
+preview-renderer	pkg:apk/alpine/qt6-qtmultimedia@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtmultimedia	6.11.1-r0	qt6-qtmultimedia	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	GPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtmultimedia@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtmultimedia	6.11.1-r0	qt6-qtmultimedia	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-2.1-only
+preview-renderer	pkg:apk/alpine/qt6-qtmultimedia@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtmultimedia	6.11.1-r0	qt6-qtmultimedia	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtmultimedia@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtmultimedia	6.11.1-r0	qt6-qtmultimedia	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	UNKNOWN	Qt-GPL-exception-1.0
+preview-renderer	pkg:apk/alpine/qt6-qtsvg@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtsvg	6.11.1-r0	qt6-qtsvg	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	GPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtsvg@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtsvg	6.11.1-r0	qt6-qtsvg	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-2.1-only
+preview-renderer	pkg:apk/alpine/qt6-qtsvg@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtsvg	6.11.1-r0	qt6-qtsvg	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	HIGH	LGPL-3.0-only
+preview-renderer	pkg:apk/alpine/qt6-qtsvg@6.11.1-r0?arch=x86_64&distro=3.24.4	qt6-qtsvg	6.11.1-r0	qt6-qtsvg	6a90a193c394ac5e57468bbf61e7176aa894927e	LGPL-2.1-only AND LGPL-3.0-only AND GPL-3.0-only AND Qt-GPL-exception-1.0	UNKNOWN	Qt-GPL-exception-1.0
+preview-renderer	pkg:apk/alpine/raptor2@2.0.16-r1?arch=x86_64&distro=3.24.4	raptor2	2.0.16-r1	raptor2	c9319703e85b9f6fd7cc86bc4061131fa371577b	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/rasqal@0.9.33-r3?arch=x86_64&distro=3.24.4	rasqal	0.9.33-r3	rasqal	e4e34943fd0c4bdcb3d9640e0cc9b6b3872b6aff	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/readline@8.3.3-r1?arch=x86_64&distro=3.24.4	readline	8.3.3-r1	readline	a854c03acdac188901fb012f7acbee70a36e8041	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/redland@1.0.17-r3?arch=x86_64&distro=3.24.4	redland	1.0.17-r3	redland	e71d03010c7b236bb117e54c433c7e14894034f8	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/sbc@2.1-r0?arch=x86_64&distro=3.24.4	sbc	2.1-r0	sbc	2158fff9179327ffdbaaf7789c377cf57964da17	GPL-2.0-or-later AND LGPL-2.1-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/sbc@2.1-r0?arch=x86_64&distro=3.24.4	sbc	2.1-r0	sbc	2158fff9179327ffdbaaf7789c377cf57964da17	GPL-2.0-or-later AND LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/scanelf@1.3.9-r1?arch=x86_64&distro=3.24.4	scanelf	1.3.9-r1	pax-utils	c61801eeacb3ffcd9c2025b09e402153bb93fb39	GPL-2.0-only	HIGH	GPL-2.0-only
+preview-renderer	pkg:apk/alpine/shared-mime-info@2.4-r7?arch=x86_64&distro=3.24.4	shared-mime-info	2.4-r7	shared-mime-info	74df86bcbb3a36bdffe8a4738fadbd44ede405bc	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/soundtouch@2.4.1-r0?arch=x86_64&distro=3.24.4	soundtouch	2.4.1-r0	soundtouch	eca3b12c11bd315f8fc843808cf1e89dea4043fc	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/soxr@0.1.3-r7?arch=x86_64&distro=3.24.4	soxr	0.1.3-r7	soxr	a7ec97e438d943083c5e7ffb0c7a20b546c60d31	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/spandsp@0.0.6-r5?arch=x86_64&distro=3.24.4	spandsp	0.0.6-r5	spandsp	9024026ee6838388f8b87e52a17495786ed85d4e	LGPL-2.1-only	HIGH	LGPL-2.1-only
+preview-renderer	pkg:apk/alpine/sqlite-libs@3.54.1-r0?arch=x86_64&distro=3.24.4	sqlite-libs	3.54.1-r0	sqlite	ba70cf544af6e6135d2b830c157ac7fabefad956	blessing	UNKNOWN	blessing
+preview-renderer	pkg:apk/alpine/ssl_client@1.37.0-r32?arch=x86_64&distro=3.24.4	ssl_client	1.37.0-r32	busybox	b52cea3aa8201f39769a614bd1a3d422eafc8a1c	GPL-2.0-only	HIGH	GPL-2.0-only
+preview-renderer	pkg:apk/alpine/tdb-libs@1.4.15-r1?arch=x86_64&distro=3.24.4	tdb-libs	1.4.15-r1	tdb	138cce73b696a2c7b1af3f4d4c2e7da8b643839d	LGPL-3.0-or-later	HIGH	LGPL-3.0-or-later
+preview-renderer	pkg:apk/alpine/tiff@4.7.2-r0?arch=x86_64&distro=3.24.4	tiff	4.7.2-r0	tiff	bbcfbafeadf5dac4744d065ac69338c1b58fc0d1	libtiff	UNKNOWN	libtiff
+preview-renderer	pkg:apk/alpine/tslib@1.24-r0?arch=x86_64&distro=3.24.4	tslib	1.24-r0	tslib	a83fa360ad5763f7af99da39c0e948c824f0926b	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/ttf-liberation@2.1.5-r2?arch=x86_64&distro=3.24.4	ttf-liberation	2.1.5-r2	font-liberation	5243b30e489157899db4e212596c46389da09b08	OFL-1.1	UNKNOWN	OFL-1.1
+preview-renderer	pkg:apk/alpine/tzdata@2026f-r0?arch=x86_64&distro=3.24.4	tzdata	2026f-r0	tzdata	63faba7f731ad47f4cd60d3ff34ff1aadd49c091	Public-Domain	UNKNOWN	Public-Domain
+preview-renderer	pkg:apk/alpine/x265-libs@4.1-r0?arch=x86_64&distro=3.24.4	x265-libs	4.1-r0	x265	d3b7a03815c4db9a1561bcad406ade4209c08145	GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/xz-libs@5.8.4-r0?arch=x86_64&distro=3.24.4	xz-libs	5.8.4-r0	xz	0c088d609f9fe69eedd6b4c7f4b99cdad847c20a	GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:apk/alpine/xz-libs@5.8.4-r0?arch=x86_64&distro=3.24.4	xz-libs	5.8.4-r0	xz	0c088d609f9fe69eedd6b4c7f4b99cdad847c20a	GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+preview-renderer	pkg:apk/alpine/xz-libs@5.8.4-r0?arch=x86_64&distro=3.24.4	xz-libs	5.8.4-r0	xz	0c088d609f9fe69eedd6b4c7f4b99cdad847c20a	GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later	UNKNOWN	Public-Domain
+preview-renderer	pkg:apk/alpine/zstd-libs@1.6.0-r1?arch=x86_64&distro=3.24.4	zstd-libs	1.6.0-r1	zstd	8875de0237da8c118a74218f07ab60adf722e419	BSD-3-Clause OR GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+preview-renderer	pkg:pypi/cffi@2.1.1	cffi	2.1.1	cffi		MIT-0	UNKNOWN	MIT-0
+preview-renderer	pkg:pypi/pillow@13.0.0	pillow	13.0.0	pillow		MIT-CMU	UNKNOWN	MIT-CMU
+preview-renderer	pkg:pypi/psycopg-binary@3.3.4	psycopg-binary	3.3.4	psycopg-binary		LGPL-3.0-only	HIGH	LGPL-3.0-only
+preview-renderer	pkg:pypi/psycopg@3.3.4	psycopg	3.3.4	psycopg		LGPL-3.0-only	HIGH	LGPL-3.0-only
+preview-renderer	pkg:pypi/typing-extensions@4.16.0	typing_extensions	4.16.0	typing-extensions		PSF-2.0	UNKNOWN	PSF-2.0
+runtime	pkg:apk/alpine/alpine-baselayout-data@3.7.2-r1?arch=x86_64&distro=3.24.4	alpine-baselayout-data	3.7.2-r1	alpine-baselayout	60a7585bbab2fa0f762504eb617dbca90216e31f	GPL-2.0-only	HIGH	GPL-2.0-only
+runtime	pkg:apk/alpine/alpine-baselayout@3.7.2-r1?arch=x86_64&distro=3.24.4	alpine-baselayout	3.7.2-r1	alpine-baselayout	60a7585bbab2fa0f762504eb617dbca90216e31f	GPL-2.0-only	HIGH	GPL-2.0-only
+runtime	pkg:apk/alpine/apk-tools@3.0.9-r0?arch=x86_64&distro=3.24.4	apk-tools	3.0.9-r0	apk-tools	13685e8f2cf1c103cbba2fb9efcfcf19f4918df0	GPL-2.0-only	HIGH	GPL-2.0-only
+runtime	pkg:apk/alpine/busybox-binsh@1.37.0-r32?arch=x86_64&distro=3.24.4	busybox-binsh	1.37.0-r32	busybox	b52cea3aa8201f39769a614bd1a3d422eafc8a1c	GPL-2.0-only	HIGH	GPL-2.0-only
+runtime	pkg:apk/alpine/busybox@1.37.0-r32?arch=x86_64&distro=3.24.4	busybox	1.37.0-r32	busybox	b52cea3aa8201f39769a614bd1a3d422eafc8a1c	GPL-2.0-only	HIGH	GPL-2.0-only
+runtime	pkg:apk/alpine/gdbm@1.26-r0?arch=x86_64&distro=3.24.4	gdbm	1.26-r0	gdbm	1ea03990396db618edfcc8a9a0bc6b72662bac8f	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+runtime	pkg:apk/alpine/keyutils-libs@1.6.3-r4?arch=x86_64&distro=3.24.4	keyutils-libs	1.6.3-r4	keyutils	8bac74716d06c84627ab02d101fd9d2bafd0a34c	GPL-2.0-or-later AND LGPL-2.0-or-later	HIGH	GPL-2.0-or-later
+runtime	pkg:apk/alpine/keyutils-libs@1.6.3-r4?arch=x86_64&distro=3.24.4	keyutils-libs	1.6.3-r4	keyutils	8bac74716d06c84627ab02d101fd9d2bafd0a34c	GPL-2.0-or-later AND LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+runtime	pkg:apk/alpine/libapk@3.0.9-r0?arch=x86_64&distro=3.24.4	libapk	3.0.9-r0	apk-tools	13685e8f2cf1c103cbba2fb9efcfcf19f4918df0	GPL-2.0-only	HIGH	GPL-2.0-only
+runtime	pkg:apk/alpine/libbz2@1.0.8-r6?arch=x86_64&distro=3.24.4	libbz2	1.0.8-r6	bzip2	33283848034c9885d984c8e8697c645c57324938	bzip2-1.0.6	UNKNOWN	bzip-2-1.0.6
+runtime	pkg:apk/alpine/libcom_err@1.47.4-r0?arch=x86_64&distro=3.24.4	libcom_err	1.47.4-r0	e2fsprogs	8683a6972cb245fbbdb535dad6435a9930bb9374	GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT	HIGH	GPL-2.0-or-later
+runtime	pkg:apk/alpine/libcom_err@1.47.4-r0?arch=x86_64&distro=3.24.4	libcom_err	1.47.4-r0	e2fsprogs	8683a6972cb245fbbdb535dad6435a9930bb9374	GPL-2.0-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND MIT	HIGH	LGPL-2.0-or-later
+runtime	pkg:apk/alpine/libintl@1.0-r0?arch=x86_64&distro=3.24.4	libintl	1.0-r0	gettext	a0b12dbf67fb047e79a1b76c6dfe6f2904d0d391	LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+runtime	pkg:apk/alpine/libncursesw@6.6_p20260516-r0?arch=x86_64&distro=3.24.4	libncursesw	6.6_p20260516-r0	ncurses	2cee8a7328d061418336ad327b512d96bcd7bc5e	X11	UNKNOWN	X-11
+runtime	pkg:apk/alpine/libnsl@2.0.1-r2?arch=x86_64&distro=3.24.4	libnsl	2.0.1-r2	libnsl	a9e2a2dc46f377eb25884f7fea9834492de7f518	LGPL-2.0-or-later	HIGH	LGPL-2.0-or-later
+runtime	pkg:apk/alpine/libpanelw@6.6_p20260516-r0?arch=x86_64&distro=3.24.4	libpanelw	6.6_p20260516-r0	ncurses	2cee8a7328d061418336ad327b512d96bcd7bc5e	X11	UNKNOWN	X-11
+runtime	pkg:apk/alpine/musl-utils@1.2.6-r3?arch=x86_64&distro=3.24.4	musl-utils	1.2.6-r3	musl	8f79d39391b46d6dbf1800fb68b8212a21d5ee2e	MIT AND BSD-2-Clause AND GPL-2.0-or-later	HIGH	GPL-2.0-or-later
+runtime	pkg:apk/alpine/ncurses-terminfo-base@6.6_p20260516-r0?arch=x86_64&distro=3.24.4	ncurses-terminfo-base	6.6_p20260516-r0	ncurses	2cee8a7328d061418336ad327b512d96bcd7bc5e	X11	UNKNOWN	X-11
+runtime	pkg:apk/alpine/readline@8.3.3-r1?arch=x86_64&distro=3.24.4	readline	8.3.3-r1	readline	a854c03acdac188901fb012f7acbee70a36e8041	GPL-3.0-or-later	HIGH	GPL-3.0-or-later
+runtime	pkg:apk/alpine/scanelf@1.3.9-r1?arch=x86_64&distro=3.24.4	scanelf	1.3.9-r1	pax-utils	c61801eeacb3ffcd9c2025b09e402153bb93fb39	GPL-2.0-only	HIGH	GPL-2.0-only
+runtime	pkg:apk/alpine/sqlite-libs@3.54.1-r0?arch=x86_64&distro=3.24.4	sqlite-libs	3.54.1-r0	sqlite	ba70cf544af6e6135d2b830c157ac7fabefad956	blessing	UNKNOWN	blessing
+runtime	pkg:apk/alpine/ssl_client@1.37.0-r32?arch=x86_64&distro=3.24.4	ssl_client	1.37.0-r32	busybox	b52cea3aa8201f39769a614bd1a3d422eafc8a1c	GPL-2.0-only	HIGH	GPL-2.0-only
+runtime	pkg:apk/alpine/tzdata@2026f-r0?arch=x86_64&distro=3.24.4	tzdata	2026f-r0	tzdata	63faba7f731ad47f4cd60d3ff34ff1aadd49c091	Public-Domain	UNKNOWN	Public-Domain
+runtime	pkg:apk/alpine/xz-libs@5.8.4-r0?arch=x86_64&distro=3.24.4	xz-libs	5.8.4-r0	xz	0c088d609f9fe69eedd6b4c7f4b99cdad847c20a	GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later	HIGH	GPL-2.0-or-later
+runtime	pkg:apk/alpine/xz-libs@5.8.4-r0?arch=x86_64&distro=3.24.4	xz-libs	5.8.4-r0	xz	0c088d609f9fe69eedd6b4c7f4b99cdad847c20a	GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later	HIGH	LGPL-2.1-or-later
+runtime	pkg:apk/alpine/xz-libs@5.8.4-r0?arch=x86_64&distro=3.24.4	xz-libs	5.8.4-r0	xz	0c088d609f9fe69eedd6b4c7f4b99cdad847c20a	GPL-2.0-or-later AND 0BSD AND Public-Domain AND LGPL-2.1-or-later	UNKNOWN	Public-Domain
+runtime	pkg:pypi/cffi@2.1.1	cffi	2.1.1	cffi		MIT-0	UNKNOWN	MIT-0
+runtime	pkg:pypi/psycopg-binary@3.3.4	psycopg-binary	3.3.4	psycopg-binary		LGPL-3.0-only	HIGH	LGPL-3.0-only
+runtime	pkg:pypi/psycopg@3.3.4	psycopg	3.3.4	psycopg		LGPL-3.0-only	HIGH	LGPL-3.0-only
+runtime	pkg:pypi/typing-extensions@4.16.0	typing_extensions	4.16.0	typing-extensions		PSF-2.0	UNKNOWN	PSF-2.0

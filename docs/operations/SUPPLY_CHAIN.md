@@ -5,9 +5,8 @@ the runtime container image, CI actions, SBOMs, and tagged release artifacts.
 
 ## Non-negotiable Rules
 
-- **requirements.txt**, **requirements-dev.txt**, and **requirements-preview.txt** declare direct constraints;
-  **requirements.lock**, **requirements-dev.lock**, and **requirements-preview.lock** pin the complete transitive
-  graphs and every accepted distribution hash.
+- Runtime, development, preview and decoder each have a requirements input and a
+  corresponding hash lock. The decoder includes the preview Pillow constraint.
 - Docker builds install only lockfiles with **pip --require-hashes**. A declaration change without a regenerated lock
   fails CI before the development image is built.
 - Every third-party GitHub Action uses an immutable commit SHA. The readable version comment is informational only.
@@ -26,7 +25,32 @@ the runtime container image, CI actions, SBOMs, and tagged release artifacts.
 - Deployment admission and promotion use OCI digests. Mutable registry tags are discovery aliases, never trust anchors.
 - Scan output and SBOMs contain component metadata only. Secrets, credentials, source content, or tenant data must never be added.
 
+## Image license review
+
+The [review register](IMAGE_LICENSE_REVIEW_2026-12-15.md) covers the three dev001
+images. For a new build, use the matching `*-licenses.json` and CycloneDX reports
+from the same manifest. A finding records the scanner label and severity alongside
+the package URL, version, installed declaration and source package. Alpine entries
+include the packaging revision when supplied. Python names use normalized separators.
+An upstream source archive and an Alpine packaging commit are distinct inputs.
+
+The isolated inventory reader uses the installed Alpine database and Python distribution
+metadata. It never imports inspected libraries. The exporter checks both package lists
+and versions against CycloneDX and rejects missing declarations for reported packages,
+ambiguous matches and loss of scanner coverage for either ecosystem. A non-SPDX label
+can have spaces replaced by hyphens in CycloneDX. Keep the original label and the
+installed expression. Do not infer a choice of terms from separate scanner rows.
+
+Review additions, removals, changed expressions and changed package revisions against
+the last approved **distribution**. Obtain matching notices and source materials for
+the selected delivery model. Check code, data, fonts, patent terms and exceptions
+separately. The reports carry `review_required`. They cannot record an approval.
+
 ## Office decoder inventory
+
+The networkless decoder uses the patched Python base directly. It installs
+`requirements-decoder.lock` with CairoSVG and Pillow and a pinned native Cairo
+library. Keep the API, database client and second Python installation out of it.
 
 The EPS build pins the Rust builder by digest and verifies SHA-256 for the PSCat and
 cargo-auditable source crates. Both builds use the packaged Cargo locks. The decoder
@@ -53,8 +77,8 @@ The expected state is `missing` with runtime enablement and pilot traffic both d
 The lock generator is uv 0.12.2 in an official Python 3.12 Alpine image pinned by manifest digest. It is available
 only through the **tooling** Compose profile and is not copied into development or runtime images.
 
-All three generators share the UTC upload cutoff `UV_EXCLUDE_NEWER` in `docker-compose.yml`.
-Advance it in a dependency update, regenerate all three files and inspect versions and hashes.
+All four generators share the UTC upload cutoff `UV_EXCLUDE_NEWER` in `docker-compose.yml`.
+Advance it in a dependency update, regenerate all four files and inspect versions and hashes.
 Use the same process for urgent fixes. The cutoff controls package resolution. Vulnerability
 databases still need a fresh download for the release assessment.
 [uv resolution](https://docs.astral.sh/uv/concepts/resolution/)
@@ -67,13 +91,13 @@ docker compose build
 docker compose run --rm quality
 ~~~
 
-The host-side script captures the three container outputs in temporary files and replaces the committed locks only
+The host-side script captures the four container outputs in temporary files and replaces the committed locks only
 after every generator succeeds. The locked-down generators need only read-only declaration mounts; they never write
 through bind mounts and therefore do not depend on host UID, root capabilities, or workspace permissions.
 
 Review the direct and transitive version changes before commit. Lock regeneration is intentionally networked;
 application, test, and release containers consume the resulting committed files without resolving a new dependency
-graph. CI runs the same three generators and rejects any lock drift with **git diff --exit-code**.
+graph. CI runs the same four generators and rejects any lock drift with **git diff --exit-code**.
 
 ## Pull Request And Main Gate
 
@@ -139,6 +163,10 @@ source, execute the engine, or replace the mandatory SBOM and scan of a future b
 
 Pushing a **v*** tag starts **.github/workflows/release-provenance.yml**. The workflow validates
 the release tag against the promotion format and gates repository findings before the build.
+It freezes each image by local ID before smoke tests. All release image scans read
+the corresponding saved archive. Both security and license reports and both SBOMs
+must match the respective configuration digests before registry login. The final
+checksums cover the archives, IDs, report summaries, SBOMs and registry receipts.
 It rejects dependency-lock drift, reruns the quality gate, checks runtime and preview images
 and exports their archives and CycloneDX SBOMs. After authenticating to GHCR, the publisher
 tags each tested local image ID with the commit alias and pushes it. It pulls by the returned
@@ -175,20 +203,29 @@ target environment, and a reviewed change reference.
 
 Repository administrators must create protected GitHub Environments named **staging** and **production**:
 
-1. Configure required reviewers and prevent self-review where the repository plan supports it.
-2. Restrict deployment branches to **main** and disable administrator bypass where supported.
+1. Configure required reviewers and prevent self-review.
+2. Select custom deployment branches with exactly one branch rule for **main**.
+   Disable administrator bypass and have an administrator verify it independently.
 3. Add the environment variable **PROMOTION_POLICY_CONFIGURED=true** only after those controls are active.
 4. Keep registry credentials environment-scoped; the current GHCR path uses the short-lived workflow GITHUB_TOKEN.
 
-The workflow fails closed unless it runs from **main** and the environment variable confirms that the external
-protection was configured. After the environment approval, it:
+The first job runs only on **main**. It reads the existing environment before any job
+references it. Missing resources, unreadable settings or insufficient protection block
+the job. The second job requires the environment approval and the configuration variable,
+then compares a fresh fingerprint of the environment, reviewers and branch rule with the
+first result. A policy change requires a new run. Omitted bypass settings cannot be
+verified through this check. See [GitHub environments](https://docs.github.com/en/rest/deployments/environments)
+and [branch policies](https://docs.github.com/en/rest/deployments/branch-policies).
 
-1. proves that the release tag currently resolves to the requested digest;
-2. verifies release provenance and the CycloneDX attestation against the exact release signer workflow and tag;
-3. requires a signed staging-promotion attestation before any production promotion;
-4. creates a metadata-only promotion admission and signs it through GitHub OIDC;
-5. pushes an environment-and-release tag plus the mutable environment discovery alias;
-6. retains the admission record, promoted references, optional staging-verification result, and checksums.
+After approval the workflow performs these checks and publication steps.
+
+1. Check that the release tag resolves to the requested digest.
+2. Verify provenance and CycloneDX against the release signer workflow and tag.
+3. Before production, require a signed staging admission with matching repository, version,
+   source branch, digest and release-specific staging tag. Check that tag live.
+4. Create a metadata-only admission and sign it through GitHub OIDC.
+5. Push both promotion tags and check both registry receipts for the requested digest.
+6. Retain the admission, promoted references, staging verification and checksums.
 
 Consumers and deployment manifests must still pull **ghcr.io/kirchherr/collabio@sha256:digest**. Staging, production,
 and environment-release tags are operator conveniences and cannot replace digest verification.

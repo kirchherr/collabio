@@ -8,29 +8,49 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The technical candidate is **`6072d0c6`** on `kirchherr/kb-write-unit-of-work`.
-Read the [decoder comparison](operations/GO_LIVE_REVIEW_2026-12-15.md#decoder-alternativen)
-and [dev001 verification](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-eps-and-inotify).
-All 4,164 tests, lint, formatting, type checks and three image smokes passed on dev001.
-All 20 Office image cases passed in desktop and mobile Chromium. The private evidence
-archive is `tmp/decoder-20261215-961542cc/verification.tar.gz` on dev001.
-All five [PR checks for 6072d0c6](https://github.com/kirchherr/collabio/actions/runs/49523892680)
-passed, including the decoder license check.
-The isolated checkout is under `tmp/decoder-20261215-961542cc/final/src`. Do not
-reset or pull over the separately synchronized shared checkout.
+The technical candidate is **`a303008c`** on `kirchherr/kb-write-unit-of-work`.
+Start with the [license review](operations/IMAGE_LICENSE_REVIEW_2026-12-15.md),
+[prioritized decisions](operations/GO_LIVE_REVIEW_2026-12-15.md) and
+[dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-image-licenses-and-release-controls).
+The isolated checkout is under `tmp/licenses-20261215-e5655de2/verified/src`. No
+application code or image was rolled out to shared services. Do not reset or pull
+over the separately synchronized checkout at `add05b4`.
 
-**Do not release.** The candidate uses PSCat 0.8.0 for single-page EPS. Both previous
-CRITICAL decoder license findings are absent on dev001. The SBOM covers 41 Rust packages.
-Keep the license gate. Review the 46 HIGH and 23 UNKNOWN license findings, font notices,
-representative customer artwork and distribution scope with the responsible owners.
-The tagged workflow covers runtime and preview only. The production model endpoint,
-protected environments and independent site approvals remain pending. No new image
-was deployed to existing services, published or used to activate a tenant.
+All 4,175 tests, Ruff, formatting, Mypy and three image smoke tests passed on dev001.
+All five [PR jobs for a303008c](https://github.com/kirchherr/collabio/actions/runs/49531548288)
+passed, including all three installed-package and CycloneDX comparisons.
+All 20 desktop and mobile Office image cases passed. All four locks reproduced byte for byte.
+The synthetic workload passed 300 measured requests. RAG p99 was 774.60 ms, above
+the previous 646.96 ms. Repeat at the target site. The 41-file private archive
+is `tmp/licenses-20261215-e5655de2/verification.tar.gz` on dev001.
+The decoder now uses one Python stack, CairoSVG 2.9.1, Pillow 13.0.0 and PSCat 0.8.0.
+Use all four dependency locks. The three package scans show zero CRITICAL license
+matches and no HIGH or CRITICAL vulnerabilities. The decoder has 106 components
+and 36 package findings, down from 192 and 69. Across all images the
+[register](operations/IMAGE_LICENSE_REGISTER_2026-12-15.tsv) binds 217 HIGH and
+76 UNKNOWN findings to package versions and installed declarations.
+The additional [file scan](operations/IMAGE_LICENSE_FILES_2026-12-15.tsv) identified
+7 HIGH and 38 UNKNOWN file matches and no CRITICAL match. File and package results overlap.
+
+**Do not release.** No tag, promotion, product signoff or tenant activation occurred.
+Open decisions are owned by the following teams.
+
+- Product, engineering and licensing must review delivery scope, the preview media
+  codecs, source and notice materials, embedded fonts, encoding tables and representative
+  artwork. Tagged publication covers runtime and preview only. Retain the decoder gate.
+- Repository administration must create protected staging and production environments.
+  The public GitHub API returned zero environments. Confirm independent review,
+  self-review prevention, the main-only branch rule and administrative bypass settings.
+  The [promotion workflow](operations/SUPPLY_CHAIN.md#staging-and-production-promotion)
+  checks live protection before and after approval. Rehearse both denial and approval.
+- Site owners must provide the real endpoint and approved data, site recovery and
+  failover evidence, penetration retest, audit and process signoffs. Keep the current
+  [acceptance criteria](operations/PRODUCTION_V1.md#acceptance-criteria) in force.
 
 - The three running K3s servers share UID 0's inotify instance budget. The dev001 probe
   reproduced `EMFILE` at 128 instances while UID 65532 held three watches. The new
   launcher checks capacity before creation or a stopped node start. The shared launcher
-  predates this command. Use the isolated instructions in the verification log.
+  predates this command. Use the [isolated probe](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-eps-and-inotify).
   Host administration must [review capacity](operations/SELF_HOSTED_PROVIDER_DEVELOPMENT.md#inotify-capacity-before-starting-nodes)
   before retrying the isolated udev control socket and bounded rules reload. No host
   setting changed. Do not restart or recreate the original cluster for this rehearsal.
