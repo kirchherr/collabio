@@ -6,7 +6,7 @@ COPY frontend/office/build.mjs ./
 COPY app/suite/ui/office/ ./src/
 RUN npm run build
 
-FROM python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89 AS base
+FROM python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89 AS python-base
 
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
@@ -31,6 +31,7 @@ RUN apk add --no-cache \
 
 WORKDIR /workspace
 
+FROM python-base AS base
 COPY requirements.lock .
 RUN python -m pip install --require-hashes --requirement requirements.lock
 
@@ -38,6 +39,7 @@ FROM base AS dev
 
 COPY requirements-dev.lock .
 COPY requirements-preview.lock .
+COPY requirements-decoder.lock .
 RUN python -m pip install --require-hashes --requirement requirements-dev.lock
 
 COPY --from=office-frontend /office-build/dist /opt/collabio-office
@@ -102,13 +104,12 @@ RUN set -eu; while IFS=@ read -r crate version; do \
         test -n "$(ls -A "$dest")"; \
     done < /notices/pscat-runtime.txt
 
-FROM base AS office-image-decoder
+FROM python-base AS office-image-decoder
 
-COPY requirements-preview.lock .
-ARG PY3_CAIROSVG_VERSION=2.9.0-r0
-RUN apk add --no-cache \
-        "py3-cairosvg=${PY3_CAIROSVG_VERSION}" \
-    && python -m pip install --require-hashes --requirement requirements-preview.lock \
+COPY requirements-decoder.lock .
+ARG CAIRO_VERSION=1.18.4-r1
+RUN apk add --no-cache "cairo=${CAIRO_VERSION}" \
+    && python -m pip install --require-hashes --requirement requirements-decoder.lock \
     && addgroup -S -g 10001 images \
     && adduser -S -D -H -u 10001 -G images images \
     && mkdir -p /run/office-images \

@@ -26,7 +26,7 @@ jobs:
       - name: Verify dependency locks are current
         run: |
           sh docker/regenerate-dependency-locks.sh
-          git diff --exit-code -- requirements.lock requirements-dev.lock requirements-preview.lock
+          git diff --exit-code -- requirements.lock requirements-dev.lock requirements-preview.lock requirements-decoder.lock
 
       - name: Validate Docker Compose config
         run: docker compose config --quiet
@@ -80,11 +80,7 @@ jobs:
         id: evidence
         if: ${{ !cancelled() && env.IMAGE_ID != '' }}
         run: |
-          mkdir -p artifacts
-          printf '%s\n' "$IMAGE_ID" > "artifacts/$TARGET.image-id"
-          config="$(tar -xOf "$RUNNER_TEMP/candidate.tar" manifest.json | jq -er 'select(length == 1) | .[0].Config')"
-          [[ "$config" =~ ^(blobs/sha256/[0-9a-f]{64}|[0-9a-f]{64}\.json)$ ]]
-          tar -xOf "$RUNNER_TEMP/candidate.tar" "$config" | sha256sum | awk '{print "sha256:" $1}' > "artifacts/$TARGET.config-id"
+          bash tools/image_evidence.sh "$TARGET" "$IMAGE_ID" "$RUNNER_TEMP/candidate.tar"
 
       - name: Scan repository dependencies, secrets, and configuration
         if: ${{ !cancelled() && matrix.target == 'runtime' && steps.evidence.outcome == 'success' }}

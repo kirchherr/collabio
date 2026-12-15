@@ -6,6 +6,7 @@ import shutil
 import struct
 import subprocess
 import sys
+from importlib.util import find_spec
 from pathlib import Path
 
 from PIL import Image
@@ -28,6 +29,8 @@ if os.getuid() != 10001:
     raise RuntimeError("Unexpected decoder identity")
 if shutil.which("gs") or not shutil.which("pscat"):
     raise RuntimeError("Unexpected EPS backend")
+if Path("/usr/bin/python3").exists() or any(find_spec(name) for name in ("fastapi", "psycopg", "boto3")):
+    raise RuntimeError("Unexpected application or second Python stack in the decoder")
 notices = Path("/usr/share/licenses/pscat")
 for entry in (notices / "pscat-runtime.txt").read_text().splitlines():
     if not entry.startswith("pscat@") and not any((notices / "crates" / entry.replace("@", "-")).iterdir()):

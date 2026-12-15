@@ -15,6 +15,61 @@ FIELDS = {
 }
 
 
+def package_key(ecosystem: str, name: str) -> tuple[str, str]:
+    if ecosystem == "pypi":
+        name = re.sub(r"[-_.]+", "-", name).lower()
+    return ecosystem, name
+
+
+def license_summary(findings: list[dict], components: list[dict], installed: list[dict], config_id: str) -> dict:
+    """Keep the original scanner labels alongside installed declarations, never infer a grant."""
+    inventory = {package_key(p["ecosystem"], p["name"]): p for p in installed}
+    if not inventory or len(inventory) != len(installed):
+        raise ValueError("Empty or ambiguous package inventory")
+    packages: dict[tuple[str, str], dict] = {}
+    for component in components:
+        purl = component.get("purl", "")
+        if not purl.startswith(("pkg:apk/", "pkg:pypi/")):
+            continue
+        key = package_key(purl.split("/", 1)[0][4:], component["name"])
+        if key in packages:
+            raise ValueError("Ambiguous SBOM package")
+        packages[key] = component
+    if packages.keys() != inventory.keys() or any(
+        inventory[key]["version"] != item["version"] for key, item in packages.items()
+    ):
+        raise ValueError("Installed packages differ from SBOM")
+
+    covered = set()
+    for finding in findings:
+        ecosystem = {"OS Packages": "apk", "Python": "pypi"}.get(finding["target"])
+        if not ecosystem or finding["kind"] != "Licenses":
+            raise ValueError("Unrecognized license finding")
+        key = package_key(ecosystem, finding["PkgName"])
+        if key not in packages:
+            raise ValueError("License finding missing from SBOM")
+        package = inventory[key]
+        component = packages[key]
+        labels = [entry["license"] for entry in component.get("licenses", []) if "license" in entry]
+        # Trivy hyphenates whitespace in non-SPDX CycloneDX license names.
+        if finding["Name"].replace(" ", "-") not in {label.get("id") or label.get("name") for label in labels}:
+            raise ValueError("License label missing from SBOM")
+        declaration = package["declaration"]
+        if not declaration.strip():
+            raise ValueError("Missing installed license declaration")
+        finding.update(
+            purl=component["purl"],
+            version=package["version"],
+            source=package["source"],
+            revision=package.get("revision", ""),
+            declaration=declaration,
+        )
+        covered.add(ecosystem)
+    if covered != {"apk", "pypi"}:
+        raise ValueError("Incomplete license scanner coverage")
+    return {"config_id": config_id, "status": "review_required", "findings": findings}
+
+
 def export_evidence(source: Path, output: Path, target: str) -> None:
     if target not in TARGETS:
         raise ValueError("Invalid image target")
@@ -24,6 +79,9 @@ def export_evidence(source: Path, output: Path, target: str) -> None:
     missing = []
     files = []
     config_id = ""
+    sbom = output / f"collabio-{target}.cdx.json"
+    document = json.loads(sbom.read_bytes()) if sbom.is_file() else {}
+    components = document.get("components", [])
     for suffix in ("image-id", "config-id"):
         image = output / f"{target}.{suffix}"
         if image.is_file() and re.fullmatch(r"sha256:[a-f0-9]{64}", image.read_text().strip()):
@@ -47,20 +105,25 @@ def export_evidence(source: Path, output: Path, target: str) -> None:
                 for item in result.get(kind, []):
                     metadata = {k: item[k] for k in ("Severity", *fields) if k in item}
                     findings.append({"kind": kind, "target": result["Target"], **metadata})
+        summary = {"findings": findings}
+        if name == f"{target}-licenses.json":
+            inventory = source / f"{target}-inventory.json"
+            if not inventory.is_file():
+                missing.append(inventory.name)
+                continue
+            summary = license_summary(findings, components, json.loads(inventory.read_bytes()), config_id)
         path = output / name
-        path.write_text(json.dumps({"findings": findings}, sort_keys=True) + "\n", encoding="utf-8")
+        path.write_text(json.dumps(summary, sort_keys=True) + "\n", encoding="utf-8")
         files.append(path)
 
-    sbom = output / f"collabio-{target}.cdx.json"
-    document = json.loads(sbom.read_bytes()) if sbom.is_file() else {}
     properties = document.get("metadata", {}).get("component", {}).get("properties", [])
     ids = [p.get("value") for p in properties if p.get("name") == "aquasecurity:trivy:ImageID"]
-    components = document.get("components", [])
     if target == "office-image-decoder":
         inventory = Path(__file__).with_name("pscat-runtime.txt").read_text().splitlines()
         expected = {f"pkg:cargo/{entry}" for entry in inventory}
         actual = {c["purl"] for c in components if c.get("purl", "").startswith("pkg:cargo/")}
-        legacy = any(c.get("name") in {"ghostscript", "jbig2dec"} for c in components)
+        excluded = {"ghostscript", "jbig2dec", "py3-pillow", "python3", "libimagequant", "psycopg", "fastapi", "boto3"}
+        legacy = any(c.get("name") in excluded for c in components)
         if not expected or actual != expected or legacy:
             missing.append("decoder inventory")
     if document.get("bomFormat") == "CycloneDX" and components and ids == [config_id]:

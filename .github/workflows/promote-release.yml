@@ -31,7 +31,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  protection:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      fingerprint: ${{ steps.check.outputs.fingerprint }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Verify protection before requesting promotion
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_ENVIRONMENT: ${{ inputs.target_environment }}
+        run: |
+          fingerprint=$(python3 tools/promotion_environment.py "$TARGET_ENVIRONMENT")
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+
   promote:
+    needs: protection
     name: promote-${{ inputs.target_environment }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -39,6 +62,7 @@ jobs:
       name: ${{ inputs.target_environment }}
     permissions:
       contents: read
+      actions: read
       packages: write
       id-token: write
       attestations: write
@@ -51,12 +75,19 @@ jobs:
       CHANGE_REFERENCE: ${{ inputs.change_reference }}
 
     steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - name: Enforce protected promotion environment
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EXPECTED: ${{ needs.protection.outputs.fingerprint }}
           PROMOTION_POLICY_CONFIGURED: ${{ vars.PROMOTION_POLICY_CONFIGURED }}
         run: |
           [[ "${GITHUB_REF}" == "refs/heads/main" ]]
           [[ "${PROMOTION_POLICY_CONFIGURED}" == "true" ]]
+          actual=$(python3 tools/promotion_environment.py "$TARGET_ENVIRONMENT")
+          [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ && "$actual" == "$EXPECTED" ]]
 
       - name: Validate promotion request
         run: |
@@ -77,10 +108,8 @@ jobs:
 
       - name: Require release tag to resolve to requested digest
         run: |
-          docker pull "${IMAGE_NAME}:${RELEASE_TAG}"
-          RELEASE_REFERENCE="$(docker image inspect "${IMAGE_NAME}:${RELEASE_TAG}" --format '{{index .RepoDigests 0}}')"
-          RELEASE_DIGEST="${RELEASE_REFERENCE##*@}"
-          [[ "${RELEASE_DIGEST}" == "${IMAGE_DIGEST}" ]]
+          resolved=$(docker pull "${IMAGE_NAME}:${RELEASE_TAG}" | awk '/^Digest: sha256:/ {print $2}')
+          [[ "$resolved" == "${IMAGE_DIGEST}" ]]
           docker pull "${IMAGE_NAME}@${IMAGE_DIGEST}"
 
       - name: Verify release provenance
@@ -120,16 +149,25 @@ jobs:
             --deny-self-hosted-runners \
             --format json > artifacts/staging-admission-verification.json
           jq --exit-status \
+            --arg image "${IMAGE_NAME}" \
             --arg digest "${IMAGE_DIGEST}" \
             --arg release_tag "${RELEASE_TAG}" \
             'any(.[].verificationResult.statement.predicate;
               .target_environment == "staging"
+              and .schema_version == "collabio_image_promotion_admission.v1"
+              and .image_name == $image
+              and .source_ref == "refs/heads/main"
+              and .immutable_tag == ("staging-" + $release_tag)
               and .image_digest == $digest
               and .release_tag == $release_tag
               and .decision == "admitted")' \
             artifacts/staging-admission-verification.json
+          staged=$(docker pull "${IMAGE_NAME}:staging-${RELEASE_TAG}" | awk '/^Digest: sha256:/ {print $2}')
+          [[ "$staged" == "${IMAGE_DIGEST}" ]]
 
       - name: Build metadata-only promotion admission
+        env:
+          PROTECTION: ${{ needs.protection.outputs.fingerprint }}
         run: |
           jq --null-input \
             --arg schema_version "collabio_image_promotion_admission.v1" \
@@ -143,6 +181,7 @@ jobs:
             --arg requested_by "${GITHUB_ACTOR}" \
             --arg source_ref "${GITHUB_REF}" \
             --arg workflow_run_id "${GITHUB_RUN_ID}" \
+            --arg protection "$PROTECTION" \
             --arg admitted_at "$(date --utc +%Y-%m-%dT%H:%M:%SZ)" \
             '{
               schema_version: $schema_version,
@@ -157,6 +196,7 @@ jobs:
               requested_by: $requested_by,
               source_ref: $source_ref,
               workflow_run_id: $workflow_run_id,
+              environment_protection_sha256: $protection,
               admitted_at: $admitted_at,
               approval_evidence_system: "github_environment_deployment_record",
               content_included: false,
@@ -176,8 +216,11 @@ jobs:
         run: |
           docker tag "${IMAGE_NAME}@${IMAGE_DIGEST}" "${IMAGE_NAME}:${IMMUTABLE_PROMOTION_TAG}"
           docker tag "${IMAGE_NAME}@${IMAGE_DIGEST}" "${IMAGE_NAME}:${CHANNEL_TAG}"
-          docker push "${IMAGE_NAME}:${IMMUTABLE_PROMOTION_TAG}"
-          docker push "${IMAGE_NAME}:${CHANNEL_TAG}"
+          for tag in "${IMMUTABLE_PROMOTION_TAG}" "${CHANNEL_TAG}"; do
+            receipt=$(docker push "${IMAGE_NAME}:$tag")
+            digest=$(awk '/ digest: sha256:/ {print $3}' <<< "$receipt")
+            [[ "$digest" == "${IMAGE_DIGEST}" ]]
+          done
           printf '%s@%s\n%s:%s\n%s:%s\n' \
             "${IMAGE_NAME}" "${IMAGE_DIGEST}" \
             "${IMAGE_NAME}" "${IMMUTABLE_PROMOTION_TAG}" \

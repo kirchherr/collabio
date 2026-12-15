@@ -48,7 +48,7 @@ jobs:
           scan-ref: .
           scanners: vuln,secret,misconfig
           format: json
-          output: ${{ runner.temp }}/release-security.json
+          output: ${{ runner.temp }}/repository-security.json
           severity: HIGH,CRITICAL
           ignore-unfixed: false
           trivyignores: .trivyignore.yaml
@@ -57,7 +57,7 @@ jobs:
       - name: Verify dependency locks are current
         run: |
           sh docker/regenerate-dependency-locks.sh
-          git diff --exit-code -- requirements.lock requirements-dev.lock requirements-preview.lock
+          git diff --exit-code -- requirements.lock requirements-dev.lock requirements-preview.lock requirements-decoder.lock
 
       - name: Validate release quality
         run: docker compose run --rm quality
@@ -76,14 +76,23 @@ jobs:
             --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
             --label "org.opencontainers.image.version=${GITHUB_REF_NAME}" .
 
+      - name: Freeze release archives and capture installed licenses
+        run: |
+          mkdir -p artifacts
+          runtime=$(docker image inspect --format '{{.Id}}' "$RUNTIME_IMAGE")
+          preview=$(docker image inspect --format '{{.Id}}' "$PREVIEW_IMAGE")
+          docker save --output "$RELEASE_ARCHIVE" "$runtime"
+          docker save --output "$PREVIEW_RELEASE_ARCHIVE" "$preview"
+          bash tools/image_evidence.sh runtime "$runtime" "$RELEASE_ARCHIVE"
+          bash tools/image_evidence.sh preview-renderer "$preview" "$PREVIEW_RELEASE_ARCHIVE"
+          echo "RUNTIME_ID=$runtime" >> "$GITHUB_ENV"
+          echo "PREVIEW_ID=$preview" >> "$GITHUB_ENV"
+
       - name: Smoke-test non-root runtime
-        run: docker run --network none --rm -i "${RUNTIME_IMAGE}" python -W error - < tools/runtime_image_smoke.py
+        run: docker run --network none --rm -i "${RUNTIME_ID}" python -W error - < tools/runtime_image_smoke.py
 
       - name: Smoke-test isolated preview renderer
-        run: docker run --rm "${PREVIEW_IMAGE}" --engine-self-test
-
-      - name: Create evidence directory
-        run: mkdir -p artifacts
+        run: docker run --network none --rm "${PREVIEW_ID}" --engine-self-test
 
       - name: Gate runtime vulnerabilities and secrets
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
@@ -92,10 +101,11 @@ jobs:
         with:
           version: v0.73.0
           scan-type: image
-          image-ref: ${{ env.RUNTIME_IMAGE }}
+          input: ${{ env.RELEASE_ARCHIVE }}
           skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
           scanners: vuln,secret,misconfig
-          format: table
+          format: json
+          output: ${{ runner.temp }}/runtime-security.json
           severity: HIGH,CRITICAL
           ignore-unfixed: false
           exit-code: 1
@@ -107,20 +117,35 @@ jobs:
         with:
           version: v0.73.0
           scan-type: image
-          image-ref: ${{ env.PREVIEW_IMAGE }}
+          input: ${{ env.PREVIEW_RELEASE_ARCHIVE }}
           skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
           scanners: vuln,secret,misconfig
-          format: table
+          format: json
+          output: ${{ runner.temp }}/preview-renderer-security.json
           severity: HIGH,CRITICAL
           ignore-unfixed: false
           exit-code: 1
+
+      - name: Capture runtime licenses
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          version: v0.73.0
+          scan-type: image
+          input: ${{ env.RELEASE_ARCHIVE }}
+          skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
+          scanners: license
+          format: json
+          output: ${{ runner.temp }}/runtime-licenses.json
+          severity: UNKNOWN,HIGH,CRITICAL
+          exit-code: 0
+          skip-setup-trivy: true
 
       - name: Gate forbidden runtime licenses
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           version: v0.73.0
           scan-type: image
-          image-ref: ${{ env.RUNTIME_IMAGE }}
+          input: ${{ env.RELEASE_ARCHIVE }}
           skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
           scanners: license
           format: table
@@ -128,12 +153,26 @@ jobs:
           exit-code: 1
           skip-setup-trivy: true
 
+      - name: Capture preview renderer licenses
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          version: v0.73.0
+          scan-type: image
+          input: ${{ env.PREVIEW_RELEASE_ARCHIVE }}
+          skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
+          scanners: license
+          format: json
+          output: ${{ runner.temp }}/preview-renderer-licenses.json
+          severity: UNKNOWN,HIGH,CRITICAL
+          exit-code: 0
+          skip-setup-trivy: true
+
       - name: Gate forbidden preview renderer licenses
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
         with:
           version: v0.73.0
           scan-type: image
-          image-ref: ${{ env.PREVIEW_IMAGE }}
+          input: ${{ env.PREVIEW_RELEASE_ARCHIVE }}
           skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
           scanners: license
           format: table
@@ -146,7 +185,7 @@ jobs:
         with:
           version: v0.73.0
           scan-type: image
-          image-ref: ${{ env.RUNTIME_IMAGE }}
+          input: ${{ env.RELEASE_ARCHIVE }}
           skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
           format: cyclonedx
           output: artifacts/collabio-runtime.cdx.json
@@ -158,18 +197,19 @@ jobs:
         with:
           version: v0.73.0
           scan-type: image
-          image-ref: ${{ env.PREVIEW_IMAGE }}
+          input: ${{ env.PREVIEW_RELEASE_ARCHIVE }}
           skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
           format: cyclonedx
           output: artifacts/collabio-preview-renderer.cdx.json
           exit-code: 0
           skip-setup-trivy: true
 
-      - name: Export runtime image
-        run: docker save --output "${RELEASE_ARCHIVE}" "${RUNTIME_IMAGE}"
-
-      - name: Export preview renderer image
-        run: docker save --output "${PREVIEW_RELEASE_ARCHIVE}" "${PREVIEW_IMAGE}"
+      - name: Verify release reports against each frozen archive
+        run: |
+          for target in runtime preview-renderer; do
+            python3 tools/scan_evidence.py "$RUNNER_TEMP" artifacts "$target"
+            (cd artifacts && sha256sum -c SHA256SUMS)
+          done
 
       - name: Log in to GitHub Container Registry
         env:
@@ -178,15 +218,15 @@ jobs:
 
       - name: Publish tested runtime image
         id: publish
-        run: python3 tools/publish_release_image.py "${RUNTIME_IMAGE}" "${IMAGE_NAME}" artifacts/image-digest.txt
+        run: python3 tools/publish_release_image.py "${RUNTIME_ID}" "${IMAGE_NAME}" artifacts/image-digest.txt
 
       - name: Publish tested preview renderer image
         id: preview-publish
-        run: python3 tools/publish_release_image.py "${PREVIEW_IMAGE}" "${PREVIEW_IMAGE_NAME}" artifacts/preview-image-digest.txt
+        run: python3 tools/publish_release_image.py "${PREVIEW_ID}" "${PREVIEW_IMAGE_NAME}" artifacts/preview-image-digest.txt
 
       - name: Create release checksums
         working-directory: artifacts
-        run: sha256sum collabio-runtime-*.tar collabio-preview-renderer-*.tar *.cdx.json *image-digest.txt > SHA256SUMS
+        run: sha256sum collabio-runtime-*.tar collabio-preview-renderer-*.tar *.json *.image-id *.config-id *image-digest.txt > SHA256SUMS
 
       - name: Attest OCI release provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4

@@ -148,7 +148,7 @@ def rasterize_vector(kind: bytes, content: bytes, directory: Path) -> bytes:
         width, height = svg_raster_size(content)
         source = directory / "source.svg"
         command = [
-            "/usr/bin/cairosvg",
+            "/usr/local/bin/cairosvg",
             str(source),
             "--output",
             str(output),

@@ -50,7 +50,7 @@ def test_release_build_context_excludes_operator_data_and_evidence() -> None:
 
 def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     dockerfile = DOCKERFILE_PATH.read_text(encoding="utf-8")
-    base_stages = [line for line in dockerfile.splitlines() if line.endswith(" AS base")]
+    base_stages = [line for line in dockerfile.splitlines() if line.endswith(" AS python-base")]
     office_frontend_stages = [line for line in dockerfile.splitlines() if line.endswith(" AS office-frontend")]
     compose = COMPOSE_PATH.read_text(encoding="utf-8")
     dependabot = DEPENDABOT_PATH.read_text(encoding="utf-8")
@@ -59,7 +59,7 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     preview_requirements = PREVIEW_REQUIREMENTS_PATH.read_text(encoding="utf-8").splitlines()
 
     assert len(base_stages) == 1
-    assert re.fullmatch(r"FROM python:3\.12-alpine@sha256:[a-f0-9]{64} AS base", base_stages[0])
+    assert re.fullmatch(r"FROM python:3\.12-alpine@sha256:[a-f0-9]{64} AS python-base", base_stages[0])
     assert len(office_frontend_stages) == 1
     assert re.fullmatch(
         r"FROM mcr\.microsoft\.com/playwright:v1\.63\.0-noble@sha256:[a-f0-9]{64} AS office-frontend",
@@ -69,7 +69,7 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     assert office_tooling is not None
     assert f"    image: {office_frontend_stages[0].split()[1]}\n" in office_tooling.group(1)
     assert "ARG LIBUUID_VERSION=2.42.3-r1" in dockerfile
-    base = dockerfile.split(" AS base\n", 1)[1].split("\nFROM ", 1)[0]
+    base = dockerfile.split(" AS python-base\n", 1)[1].split("\nFROM ", 1)[0]
     assert "RUN apk add --no-cache" in base
     assert '"libuuid=${LIBUUID_VERSION}"' in base
     assert 'package-ecosystem: "docker"' in dependabot
@@ -85,7 +85,7 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     assert "Pillow==13.0.0" in preview_requirements
 
     assert dockerfile.count("pip install --require-hashes --requirement") == 4
-    image_stage = dockerfile.split("FROM base AS office-image-decoder", 1)[1].split("\nFROM ", 1)[0]
+    image_stage = dockerfile.split("FROM python-base AS office-image-decoder", 1)[1].split("\nFROM ", 1)[0]
     eps_stage = dockerfile.split(" AS eps-renderer\n", 1)[1].split("\nFROM ", 1)[0]
     assert re.search(r"FROM rust:[^ ]+@sha256:[a-f0-9]{64} AS eps-renderer", dockerfile)
     assert len(re.findall(r"ADD --checksum=sha256:[a-f0-9]{64} https://static.crates.io/", eps_stage)) == 2
@@ -93,9 +93,10 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     assert "ghostscript" not in image_stage.lower() and "jbig2dec" not in image_stage.lower()
     assert "COPY --from=eps-renderer" in image_stage and "/usr/local/bin/pscat" in image_stage
     assert "/usr/share/licenses/pscat/" in image_stage
-    assert "ARG PY3_CAIROSVG_VERSION=2.9.0-r0" in image_stage
-    assert '"py3-cairosvg=${PY3_CAIROSVG_VERSION}"' in image_stage
-    assert "pip install --require-hashes --requirement requirements-preview.lock" in image_stage
+    assert "ARG CAIRO_VERSION=1.18.4-r1" in image_stage
+    assert '"cairo=${CAIRO_VERSION}"' in image_stage
+    assert "py3-cairosvg" not in image_stage
+    assert "pip install --require-hashes --requirement requirements-decoder.lock" in image_stage
     assert "USER 10001:10001" in image_stage
     assert "COPY --chmod=0444 app/suite/platform/office_image_codec.py" in image_stage
     assert "RUN chmod 0555 app app/suite app/suite/platform" in image_stage
@@ -112,7 +113,8 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     assert compose.count('entrypoint: ["/usr/local/bin/uv"]') == 3
     assert re.search(r'UV_EXCLUDE_NEWER: "\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"', compose)
     assert compose.count("environment: *python-lock-environment") == 2
-    assert compose.count('"sh docker/regenerate-dependency-locks.sh"') == 3
+    assert compose.count('"sh docker/regenerate-dependency-locks.sh"') == 4
+    assert "dependency-lock-decoder:\n    <<: *preview-lock" in compose
     assert "cat /tmp/requirements" not in compose
     assert "./requirements.lock:/workspace/requirements.lock" not in compose
     assert "./requirements-dev.lock:/workspace/requirements-dev.lock" not in compose
@@ -141,6 +143,11 @@ def test_runtime_and_development_dependency_graphs_are_transitively_hash_locked(
     assert_hash_locked(DEV_LOCK_PATH, minimum_packages=45)
     assert_hash_locked(PREVIEW_LOCK_PATH, minimum_packages=1)
 
+    decoder = REPO_ROOT / "requirements-decoder.lock"
+    assert_hash_locked(decoder, minimum_packages=9)
+    assert "cairosvg==2.9.1" in decoder.read_text()
+    assert "pillow==13.0.0" in decoder.read_text()
+
     runtime_lock = RUNTIME_LOCK_PATH.read_text(encoding="utf-8")
     dev_lock = DEV_LOCK_PATH.read_text(encoding="utf-8")
     preview_lock = PREVIEW_LOCK_PATH.read_text(encoding="utf-8")
@@ -157,15 +164,16 @@ def test_runtime_and_development_dependency_graphs_are_transitively_hash_locked(
 def test_dependency_lock_regeneration_is_atomic_and_host_portable() -> None:
     script = LOCK_SCRIPT_PATH.read_text(encoding="utf-8")
 
-    assert script.count("docker compose -p") == 3
-    assert script.count("--profile tooling run -T --rm dependency-lock-") == 3
-    assert script.count("mktemp") == 3
-    assert script.count("test -s") == 3
-    assert script.count("mv -f --") == 3
+    assert script.count("docker compose -p") == 4
+    assert script.count("--profile tooling run -T --rm dependency-lock-") == 4
+    assert script.count("mktemp") == 4
+    assert script.count("test -s") == 4
+    assert script.count("mv -f --") == 4
     assert "compose_project=${COMPOSE_PROJECT_NAME:-collabio}" in script
     assert '> "$runtime_tmp"' in script
     assert '> "$dev_tmp"' in script
     assert '> "$preview_tmp"' in script
+    assert '> "$decoder_tmp"' in script
 
 
 def test_ci_supply_chain_gate_scans_runtime_and_publishes_sbom() -> None:
@@ -174,7 +182,8 @@ def test_ci_supply_chain_gate_scans_runtime_and_publishes_sbom() -> None:
     assert "supply-chain:" in workflow
     assert "Verify dependency locks are current" in workflow
     assert "sh docker/regenerate-dependency-locks.sh" in workflow
-    assert "git diff --exit-code -- requirements.lock requirements-dev.lock requirements-preview.lock" in workflow
+    lockfiles = "requirements.lock requirements-dev.lock requirements-preview.lock requirements-decoder.lock"
+    assert f"git diff --exit-code -- {lockfiles}" in workflow
     assert "needs: quality" in workflow
     assert 'docker build --provenance=false --target "${TARGET}"' in workflow
     assert "target: [runtime, preview-renderer, office-image-decoder]" in workflow
@@ -204,6 +213,11 @@ def test_ci_supply_chain_gate_scans_runtime_and_publishes_sbom() -> None:
     assert "continue-on-error" not in workflow
     assert workflow.count("output: ${{ runner.temp }}") == 3
     assert "tools/scan_evidence.py" in workflow
+    assert 'bash tools/image_evidence.sh "$TARGET" "$IMAGE_ID" "$RUNNER_TEMP/candidate.tar"' in workflow
+    helper = (REPO_ROOT / "tools/image_evidence.sh").read_text()
+    assert 'tar -xOf "$archive" "$config" | sha256sum' in helper
+    assert "docker run --network none --read-only --cap-drop ALL" in helper
+    assert '--entrypoint python "$image" -I -B -' in helper
 
 
 def test_default_branch_ruleset_requires_pr_and_both_github_actions_checks() -> None:
@@ -268,8 +282,17 @@ def test_release_tags_require_quality_scans_sboms_and_attestations_for_both_imag
     assert "retention-days: 90" in workflow
     assert "TRIVY_VEX:" not in workflow
     assert workflow.count("TRIVY_SHOW_SUPPRESSED:") == 3
-    assert workflow.count("skip-files:") == 6
-    assert workflow.count("version: v0.73.0") == 7
+    assert workflow.count("skip-files:") == 8
+    assert workflow.count("version: v0.73.0") == 9
+    assert workflow.count("severity: UNKNOWN,HIGH,CRITICAL") == 2
+    assert workflow.count("severity: CRITICAL") == 2
+    assert "image-ref:" not in workflow
+    assert workflow.count("input: ${{ env.RELEASE_ARCHIVE }}") == 4
+    assert workflow.count("input: ${{ env.PREVIEW_RELEASE_ARCHIVE }}") == 4
+    assert workflow.index("tools/scan_evidence.py") < workflow.index("docker login")
+    assert 'publish_release_image.py "${RUNTIME_ID}"' in workflow
+    assert 'publish_release_image.py "${PREVIEW_ID}"' in workflow
+    assert "*.json *.image-id *.config-id" in workflow
 
 
 def test_release_subject_requires_matching_push_receipts_and_tested_image() -> None:
@@ -295,19 +318,100 @@ def test_release_subject_requires_matching_push_receipts_and_tested_image() -> N
 def write_scan_fixture(source: Path, output: Path, target: str) -> None:
     config = "sha256:" + "f" * 64
     (output / f"{target}.config-id").write_text(config)
-    for kind in ("security", "licenses"):
-        (source / f"{target}-{kind}.json").write_text(json.dumps({"Metadata": {"ImageID": config}, "Results": []}))
+    report: dict = {"Metadata": {"ImageID": config}, "Results": []}
+    (source / f"{target}-security.json").write_text(json.dumps(report))
     properties = [{"name": "aquasecurity:trivy:ImageID", "value": config}]
-    components: list[dict[str, str]] = [{}]
+    components: list[dict] = []
+    inventory = []
+    for kind, group, name, label, level in (
+        ("apk", "OS Packages", "example", "GPL-2.0-only", "HIGH"),
+        ("pypi", "Python", "test_pkg", "Python Software Foundation License", "UNKNOWN"),
+    ):
+        entry = {"PkgName": name, "Name": label, "Severity": level, "Text": "private"}
+        report["Results"].append({"Target": group, "Licenses": [entry]})
+        components.append(
+            {
+                "name": name,
+                "version": "1.0",
+                "purl": f"pkg:{kind}/{name}@1.0",
+                "licenses": [{"license": {"name": label.replace(" ", "-")}}],
+            }
+        )
+        inventory.append(
+            {
+                "ecosystem": kind,
+                "name": name.replace("_", "-"),
+                "version": "1.0",
+                "source": "upstream",
+                "declaration": label,
+            }
+        )
+    (source / f"{target}-licenses.json").write_text(json.dumps(report))
+    (source / f"{target}-inventory.json").write_text(json.dumps(inventory))
     if target == "office-image-decoder":
-        inventory = (REPO_ROOT / "tools/pscat-runtime.txt").read_text().splitlines()
-        assert "pscat@0.8.0" in inventory and "tiny-skia@0.12.0" in inventory
-        components = [{"purl": f"pkg:cargo/{entry}"} for entry in inventory]
+        crates = (REPO_ROOT / "tools/pscat-runtime.txt").read_text().splitlines()
+        assert "pscat@0.8.0" in crates and "tiny-skia@0.12.0" in crates
+        components.extend({"purl": f"pkg:cargo/{entry}"} for entry in crates)
     sbom = {"bomFormat": "CycloneDX", "components": components, "metadata": {"component": {"properties": properties}}}
     (output / f"collabio-{target}.cdx.json").write_text(json.dumps(sbom))
 
 
-@pytest.mark.parametrize("change", ["missing", "extra", "ghostscript", "jbig2dec"])
+def test_license_evidence_preserves_installed_expression_and_source(tmp_path: Path) -> None:
+    parse = runpy.run_path(str(REPO_ROOT / "tools/image_license_inventory.py"))["apk_packages"]
+    apk = parse("P:example\nV:1.0\nL:GPL-2.0-only OR MIT\no:upstream\nc:abc\nF:ignored\n")
+    target = "preview-renderer"
+    output = tmp_path / "out"
+    output.mkdir()
+    write_scan_fixture(tmp_path, output, target)
+    path = tmp_path / f"{target}-inventory.json"
+    path.write_text(json.dumps(apk + json.loads(path.read_bytes())[1:]))
+    (output / f"{target}.image-id").write_text("sha256:" + "1" * 64)
+    export = runpy.run_path(str(REPO_ROOT / "tools/scan_evidence.py"))["export_evidence"]
+    export(tmp_path, output, target)
+    payload = (output / f"{target}-licenses.json").read_text()
+    assert "private" not in payload and "ignored" not in payload
+    result = json.loads(payload)
+    assert result["status"] == "review_required" and result["config_id"] == "sha256:" + "f" * 64
+    os_item, wheel = result["findings"]
+    assert os_item["Name"] == "GPL-2.0-only" and os_item["declaration"] == "GPL-2.0-only OR MIT"
+    assert os_item["source"] == "upstream" and os_item["revision"] == "abc"
+    assert wheel["Severity"] == "UNKNOWN" and wheel["purl"] == "pkg:pypi/test_pkg@1.0"
+    assert wheel["Name"] == "Python Software Foundation License"
+
+
+@pytest.mark.parametrize("change", ["missing", "duplicate", "version", "label", "partial", "declaration", "unknown"])
+def test_license_evidence_rejects_unbound_findings(tmp_path: Path, change: str) -> None:
+    target = "preview-renderer"
+    output = tmp_path / "out"
+    output.mkdir()
+    write_scan_fixture(tmp_path, output, target)
+    (output / f"{target}.image-id").write_text("sha256:" + "1" * 64)
+    path = tmp_path / f"{target}-inventory.json"
+    inventory = json.loads(path.read_bytes())
+    report = tmp_path / f"{target}-licenses.json"
+    data = json.loads(report.read_bytes())
+    if change == "missing":
+        inventory.pop()
+    elif change == "duplicate":
+        inventory.append(inventory[0])
+    elif change == "version":
+        inventory[0]["version"] = "2"
+    elif change == "partial":
+        data["Results"].pop()
+    elif change == "label":
+        data["Results"][0]["Licenses"][0]["Name"] = "unmatched"
+    elif change == "declaration":
+        inventory[0]["declaration"] = ""
+    else:
+        data["Results"][0]["Licenses"][0]["PkgName"] = "unmatched"
+    path.write_text(json.dumps(inventory))
+    report.write_text(json.dumps(data))
+    export = runpy.run_path(str(REPO_ROOT / "tools/scan_evidence.py"))["export_evidence"]
+    with pytest.raises(ValueError):
+        export(tmp_path, output, target)
+
+
+@pytest.mark.parametrize("change", ["missing", "extra", "ghostscript", "jbig2dec", "libimagequant", "py3-pillow"])
 def test_decoder_requires_exact_rust_inventory(tmp_path: Path, change: str) -> None:
     target = "office-image-decoder"
     export = runpy.run_path(str(REPO_ROOT / "tools/scan_evidence.py"))["export_evidence"]
@@ -361,10 +465,70 @@ def test_image_evidence_requires_own_reports_and_digest(tmp_path: Path, target: 
         export(tmp_path, output, target)
 
 
+def test_promotion_rechecks_live_protection_and_rejects_weakened_policies() -> None:
+    check = runpy.run_path(str(REPO_ROOT / "tools/promotion_environment.py"))["check"]
+    rule = {
+        "id": 9,
+        "type": "required_reviewers",
+        "prevent_self_review": True,
+        "reviewers": [{"type": "Team", "reviewer": {"id": 42}}],
+    }
+    environment = {
+        "id": 1,
+        "name": "production",
+        "protection_rules": [rule],
+        "deployment_branch_policy": {"protected_branches": False, "custom_branch_policies": True},
+    }
+    main = {"id": 7, "name": "main", "type": "branch"}
+    policies = {"total_count": 1, "branch_policies": [main]}
+
+    def run(env: dict, branches: dict) -> str:
+        with patch("subprocess.check_output", side_effect=[json.dumps(env), json.dumps(branches)]) as calls:
+            result = str(check("production"))
+            assert calls.call_args_list[0].args[0] == ["gh", "api", "repos/{owner}/{repo}/environments/production"]
+            return result
+
+    value = run(environment, policies)
+    assert re.fullmatch("[a-f0-9]{64}", value)
+    assert value != run({**environment, "id": 2}, policies)
+    assert value != run({**environment, "protection_rules": [{**rule, "id": 10}]}, policies)
+    changes: tuple[dict[str, object], ...] = (
+        {"name": "staging"},
+        {"can_admins_bypass": True},
+        {"deployment_branch_policy": None},
+        {"protection_rules": []},
+        {"protection_rules": [{**rule, "reviewers": []}]},
+        {"protection_rules": [{**rule, "prevent_self_review": False}]},
+    )
+    for changed in changes:
+        with pytest.raises(ValueError):
+            run({**environment, **changed}, policies)
+    for extra in (
+        {"total_count": 2},
+        {"branch_policies": [{**main, "type": "tag"}]},
+        {"branch_policies": [{**main, "name": "*"}]},
+    ):
+        with pytest.raises(ValueError):
+            run(environment, {**policies, **extra})
+    with patch("subprocess.check_output", side_effect=TimeoutError), pytest.raises(TimeoutError):
+        check("production")
+    with pytest.raises(ValueError):
+        check("other")
+
+
 def test_promotion_is_digest_bound_attested_and_environment_protected() -> None:
     workflow = PROMOTION_PATH.read_text(encoding="utf-8")
 
     assert "workflow_dispatch:" in workflow
+    assert "needs: protection" in workflow
+    assert workflow.count("python3 tools/promotion_environment.py") == 2
+    assert workflow.index("tools/promotion_environment.py") < workflow.index("environment:\n      name:")
+    assert workflow.index('"$actual" == "$EXPECTED"') < workflow.index("docker login")
+    assert "environment_protection_sha256" in workflow
+    assert "RepoDigests" not in workflow
+    assert ".image_name == $image" in workflow
+    assert '[[ "$staged" == "${IMAGE_DIGEST}" ]]' in workflow
+    assert '[[ "$digest" == "${IMAGE_DIGEST}" ]]' in workflow
     assert "environment:\n      name: ${{ inputs.target_environment }}" in workflow
     assert '[[ "${GITHUB_REF}" == "refs/heads/main" ]]' in workflow
     assert '[[ "${PROMOTION_POLICY_CONFIGURED}" == "true" ]]' in workflow
