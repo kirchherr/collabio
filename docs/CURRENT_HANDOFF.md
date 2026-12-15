@@ -8,36 +8,48 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The technical candidate is **`a303008c`** on `kirchherr/kb-write-unit-of-work`.
+The technical candidate is **`cc84c359`** on `kirchherr/kb-write-unit-of-work`.
 Start with the [license review](operations/IMAGE_LICENSE_REVIEW_2026-12-15.md),
 [prioritized decisions](operations/GO_LIVE_REVIEW_2026-12-15.md) and
-[dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-image-licenses-and-release-controls).
-The isolated checkout is under `tmp/licenses-20261215-e5655de2/verified/src`. No
+[dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-headless-office-and-font-review).
+The isolated checkout is under `tmp/media-20261215-996cb853/final/src`. No
 application code or image was rolled out to shared services. Do not reset or pull
 over the separately synchronized checkout at `add05b4`.
 
-All 4,175 tests, Ruff, formatting, Mypy and three image smoke tests passed on dev001.
-All five [PR jobs for a303008c](https://github.com/kirchherr/collabio/actions/runs/49531548288)
-passed, including all three installed-package and CycloneDX comparisons.
-All 20 desktop and mobile Office image cases passed. All four locks reproduced byte for byte.
-The synthetic workload passed 300 measured requests. RAG p99 was 774.60 ms, above
-the previous 646.96 ms. Repeat at the target site. The 41-file private archive
-is `tmp/licenses-20261215-e5655de2/verification.tar.gz` on dev001.
-The decoder now uses one Python stack, CairoSVG 2.9.1, Pillow 13.0.0 and PSCat 0.8.0.
-Use all four dependency locks. The three package scans show zero CRITICAL license
-matches and no HIGH or CRITICAL vulnerabilities. The decoder has 106 components
-and 36 package findings, down from 192 and 69. Across all images the
-[register](operations/IMAGE_LICENSE_REGISTER_2026-12-15.tsv) binds 217 HIGH and
-76 UNKNOWN findings to package versions and installed declarations.
-The additional [file scan](operations/IMAGE_LICENSE_FILES_2026-12-15.tsv) identified
-7 HIGH and 38 UNKNOWN file matches and no CRITICAL match. File and package results overlap.
+The preview now has 213 CycloneDX components, down from 361. The
+[headless package](operations/SUPPLY_CHAIN.md#headless-libreoffice-package)
+removes four optional LibreOffice plugins and the GTK, Qt and GStreamer dependency
+chains. The preview no longer includes FDK-AAC, FAAC, FAAD2, libdvdcss, ModPlug or
+AOM. The three DOCX, one XLSX and one PPTX probes retained their raster hashes.
+This covers static documents only. The Arial Narrow sample reflowed from four
+to six text lines without Liberation Sans Narrow. Keep the explicit version
+until an approved replacement passes the same comparison. Review the embedded
+PSCat fonts and artwork separately. Four synthetic EPS font probes passed.
+
+On dev001 all 4,182 tests, Ruff, formatting, Mypy, the three image smoke tests
+and the additional Office rendering comparison passed. The previous documentation
+check failed because `requirements.lock` was missing from the runbook. All four
+lockfile names are restored. All five [PR checks for cc84c359](https://github.com/kirchherr/collabio/actions/runs/49541893317)
+passed. The verified 54-file archive is `tmp/media-20261215-996cb853/verification.tar.gz`.
+
+The three images have zero CRITICAL package license matches and no HIGH or
+CRITICAL vulnerabilities. The [package register](operations/IMAGE_LICENSE_REGISTER_2026-12-15.tsv)
+binds 129 HIGH and 54 UNKNOWN matches to installed declarations and versions,
+down from 217 and 76. The [file inventory](operations/IMAGE_LICENSE_FILES_2026-12-15.tsv)
+contains 6 HIGH and 38 UNKNOWN matches, none CRITICAL. File and package results overlap.
+
+The [previous evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-image-licenses-and-release-controls)
+covers 20 desktop and mobile Office image cases, four lock reproductions and 300
+synthetic workload requests on `a303008c`. RAG p99 was 774.60 ms. Repeat at the
+target site. The decoder still uses CairoSVG 2.9.1, Pillow 13.0.0 and PSCat 0.8.0.
 
 **Do not release.** No tag, promotion, product signoff or tenant activation occurred.
 Open decisions are owned by the following teams.
 
-- Product, engineering and licensing must review delivery scope, the preview media
-  codecs, source and notice materials, embedded fonts, encoding tables and representative
-  artwork. Tagged publication covers runtime and preview only. Retain the decoder gate.
+- Product, engineering and licensing must review delivery scope, corresponding
+  LibreOffice sources and local changes, Narrow font terms, embedded assets,
+  encoding tables and representative artwork. See the [font inventory](operations/IMAGE_FONT_INVENTORY_2026-12-15.tsv).
+  Tagged publication covers runtime and preview only. Retain the decoder gate.
 - Repository administration must create protected staging and production environments.
   The public GitHub API returned zero environments. Confirm independent review,
   self-review prevention, the main-only branch rule and administrative bypass settings.

@@ -7,21 +7,25 @@ Abnahme am Zielstandort. Die [zwölf v1-Kriterien](PRODUCTION_V1.md#acceptance-c
 bleiben der Maßstab für die Produktionsentscheidung. P0 blockiert die Freigabe, P1 gehört
 vor die Nutzung mit echten Daten, P2 kann nach der ersten Abnahme folgen.
 
-## Aktueller Befund zu `a303008c`
+## Aktueller Befund zu `cc84c359`
 
 **Keine Produktionsfreigabe.** Der [Lizenzkatalog](IMAGE_LICENSE_REVIEW_2026-12-15.md)
-ordnet die 293 verbliebenen Paketmeldungen den geprüften Images zu. Der Decoder
+ordnet die 183 verbliebenen Paketmeldungen den geprüften Images zu. Der Decoder
 enthält nur noch eine Python-Installation, 106 Komponenten und 36 Lizenzbefunde.
-Die drei Paket-Scans zeigen keine kritischen Lizenzbefunde. Die Bewertung der
-Medienbibliotheken in der Vorschau, die Quellenbereitstellung und die Rechte an
-eingebetteten Inhalten bleiben offen. Die Tests haben keine Verteilung freigegeben.
+Die statische Vorschau umfasst 213 statt 361 Komponenten. Die optionalen
+Medienmodule und ihre Abhängigkeiten über GTK, Qt und GStreamer entfallen.
+Alle fünf Vergleichsdokumente ergaben identische Rasterbilder. Ohne Liberation
+Sans Narrow änderte sich der Umbruch. Die Schrift bleibt separat versioniert.
+Die drei Paket-Scans zeigen keine kritischen Lizenzbefunde. Die Freigabe des
+geänderten LibreOffice-Pakets, passende Quellen und die Rechte an Schriften und
+eingebetteten Inhalten bleiben offen.
 
 Der getaggte Workflow prüft die gespeicherten Archive und ordnet Meldungen und
 Stücklisten vor dem Registry-Zugriff den getesteten Images zu. Die manuelle Promotion
 prüft die Umgebung vor und nach der Freigabe. Die öffentliche GitHub-API bestätigt
 weiterhin null Umgebungen. Der Hauptbranch verlangt beide Prüfungen. Die tatsächlichen
 Bypass-Rechte müssen durch die Administration nachgewiesen werden.
-[Prüfprotokoll](DEV001_OPERATIONS_LOG.md#2026-12-15-image-licenses-and-release-controls)
+[Prüfprotokoll](DEV001_OPERATIONS_LOG.md#2026-12-15-headless-office-and-font-review)
 
 ## Vorheriger Befund zu `6072d0c6`
 

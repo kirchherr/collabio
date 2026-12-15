@@ -35,7 +35,6 @@ preview-renderer	usr/local/lib/python3.12/site-packages/typing_extensions-4.16.0
 preview-renderer	usr/local/lib/python3.12/site-packages/typing_extensions-4.16.0.dist-info/licenses/LICENSE	BeOpen	UNKNOWN	unknown	1
 preview-renderer	usr/local/lib/python3.12/site-packages/typing_extensions-4.16.0.dist-info/licenses/LICENSE	CNRI-Python-GPL-Compatible	UNKNOWN	unknown	1
 preview-renderer	usr/share/gnupg/help.txt	GPL-3.0	HIGH	restricted	0.9595959595959596
-preview-renderer	usr/share/qt6/wayland/protocols/appmenu/LGPL-2.1-or-later.txt	LGPL-2.1	HIGH	restricted	1
 runtime	usr/local/lib/python3.12/LICENSE.txt	BSD-0-Clause	UNKNOWN	unknown	1
 runtime	usr/local/lib/python3.12/LICENSE.txt	BeOpen	UNKNOWN	unknown	1
 runtime	usr/local/lib/python3.12/LICENSE.txt	CNRI-Python-GPL-Compatible	UNKNOWN	unknown	1

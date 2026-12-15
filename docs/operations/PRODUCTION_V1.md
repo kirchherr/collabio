@@ -6,10 +6,13 @@ to the candidate commit, OCI digest, deployment configuration and assessment dat
 
 ## Image licensing and release controls on 2026-12-15
 
-The current candidate is `a303008c`. Read the [license review](IMAGE_LICENSE_REVIEW_2026-12-15.md)
-and [development evidence](DEV001_OPERATIONS_LOG.md#2026-12-15-image-licenses-and-release-controls).
-The decoder uses one hash-locked Python stack with CairoSVG 2.9.1. The three
-images have 217 HIGH and 76 UNKNOWN package license findings, including 22 HIGH
+The current candidate is `cc84c359`. Read the [license review](IMAGE_LICENSE_REVIEW_2026-12-15.md)
+and [development evidence](DEV001_OPERATIONS_LOG.md#2026-12-15-headless-office-and-font-review).
+The static preview now uses the [headless LibreOffice package](SUPPLY_CHAIN.md#headless-libreoffice-package).
+Its CycloneDX inventory fell from 361 to 213 components. The media dependency chains
+are absent. Keep Liberation Sans Narrow pending owner review. Removing it changed
+line wrapping in the DOCX comparison. The decoder uses one hash-locked Python stack
+with CairoSVG 2.9.1. The three images have 129 HIGH and 54 UNKNOWN package license findings, including 22 HIGH
 and 14 UNKNOWN in the decoder. No CRITICAL package license finding or HIGH or
 CRITICAL vulnerability remains in these scans. Owner review of distribution,
 source and notice materials remains open.

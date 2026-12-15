@@ -2674,3 +2674,94 @@ running. Both APIs returned `ok` on 8000 and 42880. All 16 evidence hashes verif
 The 41 files archived privately under `tmp/licenses-20261215-e5655de2/verification.tar.gz`
 matched their originals. Archive SHA-256
 `5356efb47f6a469526494f6a1940a0adc5d57927fad2676492c1adf91176cce6`.
+
+## 2026-12-15 Headless Office and font review
+
+Tested `cc84c359` (tree `d288be68fed96f33e9934ec09f2d848266c49b62`)
+under `tmp/media-20261215-996cb853/final`. The transferred source archive
+matched SHA-256 `14347eda8724ff0fb735a549566af4d42495f4c1a028e54a483da6d01ddad342`.
+The shared checkout remained at `add05b4`. No pull, reset, host configuration
+change, endpoint, publication of images, tenant activation or service rollout.
+Compose used project `collabio`, isolated image tags, the existing port plan,
+project/container/socket preflight and `build.lock` before `docker.lock`.
+
+### Package and renderer comparison
+
+Alpine signature verification succeeded. APK installed the new package on its
+own name, with the original package name as a versioned capability. The temporary
+signing key stayed on tmpfs. The public key and local APK were absent from the
+final preview filesystem. The installed declaration, source revision and SBOM
+source fields point to LibreOffice 25.8.7.3-r0. All four excluded plugins and
+the corresponding registry references were absent. The media core remains.
+The preview shrank from 324 to 176 APKs with 36 Python distributions unchanged.
+Saved preview archive bytes fell from 496,398,336 to 307,273,728.
+
+The original probe needed an explicit flat-XML Impress input filter. The first
+quality run caught a non-raw regular expression in a negative test. Both fixes
+are in the reported tree. The earlier documentation failure on `996cb853` is
+covered by restoring all four lockfile names in the supply-chain runbook.
+
+Three RTF sources, CSV and flat presentation XML were converted to OOXML
+and then PDF. All five one-page outputs passed qpdf, text checks and raster
+inspection. The 72 dpi PPM digests below matched the previous preview.
+
+| Document | SHA-256 |
+| --- | --- |
+| Arial DOCX | `6c797243cc6fe15ee1981e20e3fec5da480a747c5863a37022cfd7a0b00998ab` |
+| Arial Narrow DOCX | `dc3e3c93cfea1fe3f6ee31ef94a2182f03a3d5b71493450347cca33be6daa0bd` |
+| Cambria DOCX | `ca0555a765c6e3a3d526d53ce3f6158825639fd026f3c606fcd008056a73c91f` |
+| XLSX | `0deb294fc189f3c0fa00a4373d2255783e40c1dcdeb0ccedecd2e7c06dae676d` |
+| PPTX | `f8a8fbee77d20a2d84f6533158820a04331e07fb04aba6da47383bbc312962b1` |
+
+The previous and new engine smoke reported the same font baseline
+`sha256:f60a73c8885e9482679fba8b8842fbf731609dc7d18201e89ef77f2a1dc43576`
+and a 179,326-byte output. PDF hashes differed. Pixel equality refers only
+to the five synthetic comparisons. The candidate without Narrow substituted
+DejaVu Serif and changed wrapping from four to six nonempty text lines.
+The final smoke checks actual text lines and the embedded PDF face.
+The isolated decoder passed the four new EPS glyph-mask checks as well as
+PNG, SVG and EPS alpha, crop, page count, file restrictions and step limits.
+
+### Scan results and limitations
+
+| Image | Saved image configuration SHA-256 | Components | HIGH / UNKNOWN license findings |
+| --- | --- | ---: | ---: |
+| Runtime | `63a99bd7d95f0d2f4bacb320730e8f02ed85b856c74ad5541b283b6979ff61af` | 74 | 21 / 9 |
+| Preview | `137162614fcf245fe9494d4dcff6911070b0af2b01b5683ede82a2504f08a609` | 213 | 86 / 31 |
+| Decoder | `32dfc05df55a927bb919c67eebb0a715908b437959ec8ba8ef427c41950993de` | 106 | 22 / 14 |
+
+Each image reported six MEDIUM and one LOW vulnerability, zero HIGH or
+CRITICAL vulnerabilities and zero CRITICAL license findings. The source
+scan found two MEDIUM and ten LOW configuration issues. The known MEDIUM
+roadmap identifier match remains in source, runtime and preview. Offline
+Trivy used its embedded configuration checks because the policy cache
+was absent. Repeat with fresh databases for release. No threshold changed.
+
+The final tree passed Ruff checks and formatting on 1,009 files, Mypy on 701
+files and all 4,182 tests in 320.36 seconds. The PostgreSQL and MinIO test
+containers were removed only after checking their Compose ownership. Both
+original APIs returned `ok` after cleanup. An auxiliary font logger ran before
+the smoke file existed. The file and all renderer comparisons were checked
+separately after completion.
+
+A repeated conversion of the self-test source in both frozen previews produced
+identical bytes after excluding only `CreationDate` and `ModDate` in memory.
+The normalized comparison SHA-256 was
+`dc5ea853553bb45ee1e160affc01690aa6fe30052279a749e52ccfe58ad4522f`.
+Original output hashes remain the evidence for each run. The separate Writer
+fidelity image passed the package policy and a text to DOCX to PDF round trip.
+No Word interoperability certification or multimedia playback claim follows.
+
+All 183 package tuples from the extended scans matched the standard scans.
+The additional 44 loose-file matches were six HIGH and 38 UNKNOWN. Direct
+byte comparisons found all 36 font payloads in the decoder binary. Their
+hashes and the 38 preview fonts are in the [font inventory](IMAGE_FONT_INVENTORY_2026-12-15.tsv).
+The [licensing review](IMAGE_LICENSE_REVIEW_2026-12-15.md) covers the four
+font configurations, internal version discrepancy and outstanding approvals.
+
+All 16 evidence hashes and three saved archive hashes verified. The private
+54-file archive `tmp/media-20261215-996cb853/verification.tar.gz` matched
+its originals. Its SHA-256 is
+`7021d30836c36d6f7ecbabf200dd5c1ca11d4f472651653932c1f0805688989e`.
+Nine original Collabio services remained running and both API health checks
+returned `ok`.
