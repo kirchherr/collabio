@@ -136,19 +136,14 @@ class LocalLLMGateway:
         )
         provider = self.providers[model.provider]
         prompt = prompt_template.template.format(input_text=request.input_text, sources=sources_text)
-        if authorize_context is not None:
-            if not isinstance(provider, OllamaProvider) or not re.fullmatch(r"sha256:[0-9a-f]{64}", model.checksum):
-                raise PolicyViolation("Persistent RAG requires a checksum-bound local model")
-            payload = provider.verified_post(
-                "/api/generate",
-                model_id=model.model_id,
-                checksum=model.checksum,
-                fields={"prompt": prompt, "stream": False},
-                authorize=authorize_context,
+        if authorize_context is not None and not isinstance(provider, OllamaProvider):
+            raise PolicyViolation("Persistent RAG requires a checksum-bound local model")
+        if isinstance(provider, OllamaProvider):
+            if not re.fullmatch(r"sha256:[0-9a-f]{64}", model.checksum):
+                raise PolicyViolation("Ollama requires a checksum-bound model")
+            answer = provider.complete(
+                model_id=model.model_id, prompt=prompt, checksum=model.checksum, authorize=authorize_context
             )
-            answer = payload.get("response")
-            if not isinstance(answer, str) or not answer.strip() or payload.get("done") is not True:
-                raise ValueError("Incomplete local model response")
         else:
             answer = provider.complete(model_id=model.model_id, prompt=prompt)
         audit_event = self.audit_logger.record(
@@ -164,6 +159,7 @@ class LocalLLMGateway:
                 "risk_level": request.risk_level,
                 "rendered_prompt_hash": stable_hash(prompt),
                 "context_hash": stable_hash(sources_text),
+                "model_checksum": model.checksum,
             },
         )
         return InferenceResponse(

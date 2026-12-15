@@ -313,6 +313,13 @@ def test_persistent_rag_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
             installed_digest = digest
             answer_digest = "2" * 64
             query(503)
+            direct = client.post(
+                "/v1/ai/inference",
+                headers=headers,
+                json={"input_text": "private text", "model_id": "local-answer"},
+            )
+            assert direct.status_code == 502
+            assert direct.json() == {"detail": "Model service unavailable"}
             assert len(prompts) == 1
             answer_digest = digest
             with psycopg.connect(owner) as db:

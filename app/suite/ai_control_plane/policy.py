@@ -41,7 +41,7 @@ class PolicyEngine:
             raise PolicyViolation("Model is blocked for this purpose")
         if request.purpose not in model.approved_for:
             raise PolicyViolation("Model is not approved for this purpose")
-        if not request.data_classes <= tenant_policy.allowed_data_classes:
+        if not request.data_classes or not request.data_classes <= tenant_policy.allowed_data_classes:
             raise PolicyViolation("Tenant policy blocks one or more data classes")
         if not request.data_classes <= model.allowed_data_classes:
             raise PolicyViolation("Model blocks one or more data classes")

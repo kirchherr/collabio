@@ -15,6 +15,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from suite.ai_control_plane.audit import InMemoryAuditLogger
 from suite.ai_control_plane.policy import PolicyViolation
+from suite.llm_gateway.errors import ModelServiceError
 from suite.platform.context import TenantRequestContext
 from suite.platform.modules import InMemoryModuleRegistry, ModuleGateSurface, ModuleLifecycleError
 from suite.platform.office_access_logging import protect_office_discovery_access_logs
@@ -266,6 +267,7 @@ class OfficeRoute(APIRoute):
             ):
                 return JSONResponse({"detail": "Office storage unavailable"}, status_code=503)
             except (
+                ModelServiceError,
                 OfficeAISummaryUnavailable,
                 OfficeAIRewriteUnavailable,
                 OfficeAITranslationUnavailable,

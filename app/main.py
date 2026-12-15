@@ -6,16 +6,10 @@ from typing import Annotated, cast
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, status
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from httpx import HTTPError
 from psycopg import Error as PsycopgError
 
 from suite.ai_control_plane.audit import build_default_audit_logger, canonical_json, stable_hash
-from suite.ai_control_plane.models import (
-    InferenceRequest,
-    InferenceResponse,
-    TenantPolicy,
-    UserContext,
-)
+from suite.ai_control_plane.models import TenantPolicy, UserContext
 from suite.ai_control_plane.policy import PolicyEngine, PolicyViolation
 from suite.ai_control_plane.registries import (
     InMemoryModelRegistry,
@@ -157,6 +151,7 @@ from suite.platform.erp_suppliers import (
     ErpSuppliersResponse,
     InMemoryErpSupplierRepository,
 )
+from suite.platform.inference_api import inference_router
 from suite.platform.knowledge_base import (
     KB_ARTICLES_FEATURE_ID,
     KB_ARTICLES_WRITE_FEATURE_ID,
@@ -1176,7 +1171,6 @@ from suite.rag.embedding_model_admin import (
     EmbeddingModelVersionView,
     JsonFileEmbeddingModelVersionRegistry,
 )
-from suite.rag.models import RagQuery, RagResponse
 from suite.rag.persistent import PgRagPipeline, build_rag_pipeline
 from suite.rag.repositories import InMemoryAclAuthorizer
 from suite.rag.source_indexing import InMemoryEmbeddingModelVersionRegistry
@@ -22289,37 +22283,7 @@ def build_app() -> FastAPI:
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
-    @app.post("/v1/ai/inference", response_model=InferenceResponse)
-    def infer(
-        inference_request: InferenceRequest,
-        context: Annotated[TenantRequestContext, Depends(get_tenant_request_context)],
-    ) -> InferenceResponse:
-        try:
-            return llm_gateway.infer(
-                request=inference_request,
-                user_context=context.user_context,
-                tenant_policy=context.tenant_policy,
-            )
-        except PolicyViolation as exc:
-            raise HTTPException(status_code=403, detail=str(exc)) from exc
-
-    @app.post("/v1/rag/query", response_model=RagResponse)
-    def rag_query(
-        query: RagQuery,
-        context: Annotated[TenantRequestContext, Depends(get_tenant_request_context)],
-    ) -> RagResponse:
-        if rag_pipeline is None:
-            raise HTTPException(status_code=503, detail="RAG retrieval is disabled")
-        try:
-            return rag_pipeline.answer(
-                query=query,
-                user_context=context.user_context,
-                tenant_policy=context.tenant_policy,
-            )
-        except PolicyViolation as exc:
-            raise HTTPException(status_code=403, detail=str(exc)) from exc
-        except (PsycopgError, SourceObjectStorageError, LookupError, ValueError, HTTPError) as exc:
-            raise HTTPException(status_code=503, detail="RAG retrieval is unavailable") from exc
+    app.include_router(inference_router(llm_gateway, rag_pipeline, get_tenant_request_context))
 
     @app.post("/v1/search/keyword", response_model=KeywordSearchResponse)
     def keyword_search(

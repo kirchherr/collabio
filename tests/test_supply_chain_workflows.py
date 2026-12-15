@@ -1,6 +1,10 @@
 import json
 import re
+import runpy
 from pathlib import Path
+from unittest.mock import patch
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_DIR = REPO_ROOT / ".github" / "workflows"
@@ -95,6 +99,8 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     assert compose.count("ghcr.io/astral-sh/uv:0.12.2-python3.12-alpine@sha256:") == 3
     assert compose.count('profiles: ["tooling"]') == 4
     assert compose.count('entrypoint: ["/usr/local/bin/uv"]') == 3
+    assert re.search(r'UV_EXCLUDE_NEWER: "\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"', compose)
+    assert compose.count("environment: *python-lock-environment") == 2
     assert compose.count('"sh docker/regenerate-dependency-locks.sh"') == 3
     assert "cat /tmp/requirements" not in compose
     assert "./requirements.lock:/workspace/requirements.lock" not in compose
@@ -175,6 +181,10 @@ def test_ci_supply_chain_gate_scans_runtime_and_publishes_sbom() -> None:
     assert workflow.count("TRIVY_SHOW_SUPPRESSED:") == 2
     assert workflow.count("skip-files:") == 4
     assert workflow.count("version: v0.73.0") == 5
+    assert workflow.count("!cancelled() && steps.evidence.outcome == 'success'") == 5
+    assert "continue-on-error" not in workflow
+    assert workflow.count("output: ${{ runner.temp }}") == 3
+    assert "tools/scan_evidence.py" in workflow
 
 
 def test_default_branch_ruleset_requires_pr_and_both_github_actions_checks() -> None:
@@ -212,9 +222,13 @@ def test_release_tags_require_quality_scans_sboms_and_attestations_for_both_imag
     assert "Verify dependency locks are current" in workflow
     assert "docker compose run --rm quality" in workflow
     assert "docker build --provenance=false --target runtime" in workflow
-    assert "docker push" in workflow
+    assert workflow.count("python3 tools/publish_release_image.py") == 2
     assert "artifacts/image-digest.txt" in workflow
-    assert 'IMAGE_DIGEST="${IMAGE_REFERENCE##*@}"' in workflow
+    assert "RepoDigests" not in workflow
+    gate = workflow.split("Gate repository dependencies", 1)[1].split("Verify dependency locks", 1)[0]
+    assert "scan-type: fs" in gate and "exit-code: 1" in gate
+    assert "severity: HIGH,CRITICAL" in gate and "trivyignores: .trivyignore.yaml" in gate
+    assert "continue-on-error" not in workflow
     assert "Smoke-test non-root runtime" in workflow
     assert "python -W error - < tools/runtime_image_smoke.py" in workflow
     assert "docker save --output" in workflow
@@ -234,9 +248,46 @@ def test_release_tags_require_quality_scans_sboms_and_attestations_for_both_imag
     assert "sha256sum" in workflow
     assert "retention-days: 90" in workflow
     assert "TRIVY_VEX:" not in workflow
-    assert workflow.count("TRIVY_SHOW_SUPPRESSED:") == 2
+    assert workflow.count("TRIVY_SHOW_SUPPRESSED:") == 3
     assert workflow.count("skip-files:") == 6
-    assert workflow.count("version: v0.73.0") == 6
+    assert workflow.count("version: v0.73.0") == 7
+
+
+def test_release_subject_requires_matching_push_receipts_and_tested_image() -> None:
+    publish = runpy.run_path(str(REPO_ROOT / "tools/publish_release_image.py"))["publish"]
+    config = "sha256:" + "a" * 64
+    digest = "sha256:" + "b" * 64
+    receipt = f"sha-123: digest: {digest} size: 345"
+    subject = f"ghcr.io/test/image@{digest}"
+    args = ("tested:v1", "ghcr.io/test/image", "v1.0.0", "123")
+    with patch("subprocess.check_output", side_effect=[config, "", receipt, "", config, "", receipt]) as calls:
+        assert publish(*args) == subject
+        assert calls.call_args_list[3].args[0] == ["docker", "pull", subject]
+    for results in (
+        [config, "", "missing"],
+        [config, "", receipt + "\n" + receipt],
+        [config, "", receipt, "", digest],
+        [config, "", receipt, "", config, "", f"digest: {config}"],
+    ):
+        with patch("subprocess.check_output", side_effect=results), pytest.raises(ValueError):
+            publish(*args)
+
+
+def test_scan_evidence_keeps_identifiers_and_hashes_without_raw_context(tmp_path: Path) -> None:
+    export = runpy.run_path(str(REPO_ROOT / "tools/scan_evidence.py"))["export_evidence"]
+    output = tmp_path / "out"
+    output.mkdir()
+    report = {"Results": [{"Target": "source", "Secrets": [{"RuleID": "key", "Match": "private", "Code": "private"}]}]}
+    (tmp_path / "repository-security.json").write_text(json.dumps(report))
+    with pytest.raises(ValueError, match="Incomplete scan evidence"):
+        export(tmp_path, output)
+    summary = (output / "repository-security.json").read_text()
+    assert "private" not in summary and '"RuleID": "key"' in summary
+    for filename in ("runtime-security.json", "runtime-licenses.json"):
+        (tmp_path / filename).write_text('{"Results":[]}')
+    (output / "collabio-runtime.cdx.json").write_text('{"bomFormat":"CycloneDX"}')
+    export(tmp_path, output)
+    assert len((output / "SHA256SUMS").read_text().splitlines()) == 4
 
 
 def test_promotion_is_digest_bound_attested_and_environment_protected() -> None:

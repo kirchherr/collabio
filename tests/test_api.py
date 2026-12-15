@@ -38046,6 +38046,29 @@ def test_security_admin_can_register_approve_and_retire_embedding_model_version(
     assert all(event.input_hash is None and event.output_hash is None for event in matching_audit_events[-3:])
 
 
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"data_classes": []},
+        {"purpose": "rag"},
+        {"prompt_template_id": "rag_answer_v1", "source_object_ids": ["doc-1"]},
+        {"prompt_template_id": "document_policy_comparison_v1", "source_object_ids": ["doc-1"]},
+        {"prompt_template_id": "unknown"},
+    ],
+)
+def test_direct_inference_rejects_missing_classification_and_source_workflows(fields: dict[str, object]) -> None:
+    response = client.post("/v1/ai/inference", headers=DEMO_HEADERS, json={"input_text": "private", **fields})
+    assert response.status_code == 403
+    assert "private" not in response.text
+
+
+@pytest.mark.parametrize("route", ["/v1/ai/inference", "/v1/rag/query"])
+def test_model_request_errors_do_not_echo_raw_input(route: str) -> None:
+    response = client.post(route, headers=DEMO_HEADERS, json={"private": "do not echo"})
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Invalid AI request"}
+
+
 def test_inference_writes_untrusted_output() -> None:
     response = client.post(
         "/v1/ai/inference",

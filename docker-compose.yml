@@ -43,8 +43,9 @@ services:
       - no-new-privileges:true
     tmpfs:
       - /tmp:size=128m,noexec,nosuid,nodev
-    environment:
+    environment: &python-lock-environment
       UV_CACHE_DIR: /tmp/uv-cache
+      UV_EXCLUDE_NEWER: "2026-12-15T07:25:00Z"
     volumes:
       - ./requirements.txt:/workspace/requirements.txt:ro
 
@@ -71,8 +72,7 @@ services:
       - no-new-privileges:true
     tmpfs:
       - /tmp:size=128m,noexec,nosuid,nodev
-    environment:
-      UV_CACHE_DIR: /tmp/uv-cache
+    environment: *python-lock-environment
     volumes:
       - ./requirements.txt:/workspace/requirements.txt:ro
       - ./requirements-dev.txt:/workspace/requirements-dev.txt:ro
@@ -100,8 +100,7 @@ services:
       - no-new-privileges:true
     tmpfs:
       - /tmp:size=128m,noexec,nosuid,nodev
-    environment:
-      UV_CACHE_DIR: /tmp/uv-cache
+    environment: *python-lock-environment
     volumes:
       - ./requirements-preview.txt:/workspace/requirements-preview.txt:ro
 
