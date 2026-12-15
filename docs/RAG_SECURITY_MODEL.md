@@ -27,6 +27,21 @@ boundary blocks the response. A tenant with active ABAC bindings receives no sou
 A query with no authorized chunks returns empty sources and an empty answer. Model or storage
 unavailability returns HTTP 503. Policy denials return HTTP 403.
 
+The direct `/v1/ai/inference` route rejects RAG requests and templates that require source
+resolution. Use the authorized RAG or Office operation for those templates. Every inference
+requires at least one data class. Validation errors on both routes omit the request body.
+
+For Ollama generation, including direct inference and Office, register the exact installed
+tag and its SHA-256 digest. The gateway requires exactly one matching tag before transmitting
+the prompt. Its inference audit includes the configured model checksum. Limit tag mutation
+at the serving layer because inventory lookup and generation are separate requests.
+Ollama and vLLM adapters use direct HTTP connections with environment proxies disabled and
+reject redirects. Supply endpoint trust in the service's trust configuration. The gateway
+requests identity encoding and bounds each inventory, embedding or completion response at
+2 MiB before parsing. It rejects duplicate JSON fields, mismatched model names, incomplete
+generations and invalid text. A vLLM endpoint must return a single assistant choice with
+`finish_reason=stop` under the requested model name.
+
 The dev001 regression uses a signed JWT, PostgreSQL, pgvector and an isolated versioned MinIO
 bucket. A synthetic local HTTP service exercises the Ollama inventory, embedding and generation
 protocol. Site acceptance requires the approved model artifacts, site identity and storage,

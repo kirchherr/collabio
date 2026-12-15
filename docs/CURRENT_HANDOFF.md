@@ -1,6 +1,6 @@
 # Current Project Handoff
 
-Updated: 2026-12-09
+Updated: 2026-12-15
 
 ## Authoritative restart state
 
@@ -8,7 +8,31 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The current technical candidate is `e1ecc234`. It pins the tested uvloop 0.23.0 used by
+The current review candidate is `153420e4` including the gateway and workflow changes in
+`2010609e`. Read the [prioritized review catalogue](operations/GO_LIVE_REVIEW_2026-12-15.md)
+and [acceptance criteria](operations/PRODUCTION_V1.md#acceptance-criteria) before commissioning.
+The model endpoint and approved site inputs remain pending. The generic API rejects empty
+classifications, RAG requests and templates that require authorized sources. Use the dedicated
+RAG or Office path. Ollama requires an exact installed tag and registered SHA-256 digest for
+all generation requests. Both HTTP adapters require an uncompressed response of at most 2 MiB.
+
+The dependency resolver uses a shared UTC upload cutoff. Advance it explicitly for dependency
+updates. CI collects the remaining reports after a failed scan and retains metadata summaries.
+Release tags must pass the repository scan. Both published images require matching push digests
+and verification against the tested image IDs. No tag or site approval was issued.
+
+Both the corrected application and the cache-free build of `153420e4` passed all 4,142 tests
+on dev001 with PostgreSQL and MinIO. The 27-entry evidence archive is in
+`tmp/review-20261215-5291c4a3/review-evidence.tar.gz` on dev001. Both APIs returned `ok`.
+The [PR run for 153420e4](https://github.com/kirchherr/collabio/actions/runs/49490774253)
+passed quality and failed the repository scan. Runtime scanning, license checks, SBOM export
+and evidence upload succeeded. The dev001 source scan reports HIGH DS-0002. Keep the release
+blocked pending resolution of the development node finding and the separate site decisions.
+[Operations log](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-gateway-and-release-review)
+
+### Previous candidate and recovery evidence
+
+The previous technical candidate was `e1ecc234`. It pins the tested uvloop 0.23.0 used by
 `b49563f0`. The unpinned resolver had selected 0.24.0 and failed the PR lockfile check.
 Two regenerations on dev001 produced identical files, with every package version and artifact
 hash matching the tested candidate. The rebuilt images passed their smoke tests and repeated

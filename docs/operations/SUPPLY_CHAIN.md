@@ -36,6 +36,12 @@ The expected state is `missing` with runtime enablement and pilot traffic both d
 The lock generator is uv 0.12.2 in an official Python 3.12 Alpine image pinned by manifest digest. It is available
 only through the **tooling** Compose profile and is not copied into development or runtime images.
 
+All three generators share the UTC upload cutoff `UV_EXCLUDE_NEWER` in `docker-compose.yml`.
+Advance it in a dependency update, regenerate all three files and inspect versions and hashes.
+Use the same process for urgent fixes. The cutoff controls package resolution. Vulnerability
+databases still need a fresh download for the release assessment.
+[uv resolution](https://docs.astral.sh/uv/concepts/resolution/)
+
 Regenerate all locks after changing a direct declaration:
 
 ~~~bash
@@ -70,6 +76,11 @@ The `supply-chain` job in `.github/workflows/ci.yml` runs after the Docker Compo
 5. Generate `artifacts/collabio-runtime.cdx.json` in CycloneDX JSON format.
 6. Hash all generated evidence and retain it as a CI artifact for 30 days.
 
+After the evidence directory exists, later checks run even when a preceding scan fails.
+Every failed gate still fails the job. Raw JSON stays in the runner temporary directory.
+`tools/scan_evidence.py` exports locations, identifiers, severities and package metadata.
+Missing reports fail the export and the available summaries remain useful for diagnosis.
+
 The image scan is authoritative for shipped Python and operating-system dependencies because it evaluates the resolved,
 installed runtime rather than only direct declarations in `requirements.txt`.
 
@@ -97,11 +108,15 @@ source, execute the engine, or replace the mandatory SBOM and scan of a future b
 
 ## Tagged Releases
 
-Pushing a **v*** tag starts **.github/workflows/release-provenance.yml**. The workflow rejects dependency-lock drift,
-reruns the complete Docker Compose quality gate, builds and scans the runtime image, and only then authenticates to
-GHCR. The exact tested image is pushed as the release tag and **sha-commit**. The workflow records its immutable OCI
-digest, exports the same local image as an archive, creates the CycloneDX SBOM and **SHA256SUMS**, then creates two OCI
-attestations:
+Pushing a **v*** tag starts **.github/workflows/release-provenance.yml**. The workflow validates
+the release tag against the promotion format and gates repository findings before the build.
+It rejects dependency-lock drift, reruns the quality gate, checks runtime and preview images
+and exports their archives and CycloneDX SBOMs. After authenticating to GHCR, the publisher
+tags each tested local image ID with the commit alias and pushes it. It pulls by the returned
+digest and compares the resulting local image ID against the tested ID before pushing the
+release alias. Both push receipts must identify the same manifest. A missing or ambiguous
+receipt, a failed pull or a mismatch blocks attestation. Inspect any published aliases after
+a failed run before retrying. The workflow emits **SHA256SUMS** and two attestations per image.
 
 - SLSA-compatible build provenance bound to the GHCR image digest.
 - A CycloneDX SBOM attestation bound to the same GHCR image digest.

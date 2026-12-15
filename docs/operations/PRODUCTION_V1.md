@@ -227,6 +227,16 @@ identical package versions and hashes. The rebuilt images passed the packaged sm
 and repeated scans. The 23 focused inventory and policy tests passed.
 [Dev001 verification](DEV001_OPERATIONS_LOG.md#dependency-lock-verification) · [Lockfile CI run](https://github.com/kirchherr/collabio/actions/runs/48367053486)
 
+## Review on 2026-12-15
+
+Candidate `153420e4` updates the Alpine Kerberos pin for clean builds. It includes the
+`2010609e` changes that isolate the model routes, bound provider replies and apply digest
+verification to ordinary Ollama generation. The PR workflow continues evidence collection
+after findings. The release workflow checks the repository and verifies each image by digest.
+Both change the evidence required before release. On 15 December, the GitHub API still returned
+five effective rules on `main` and zero deployment environments.
+[Prioritized findings and acceptance conditions](GO_LIVE_REVIEW_2026-12-15.md)
+
 ## Acceptance criteria
 
 The 2026-12-08 read-only check of the main dev001 API and database found no configured RAG

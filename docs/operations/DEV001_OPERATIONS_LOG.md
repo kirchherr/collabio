@@ -2370,3 +2370,59 @@ The nine original services were running and both API health checks returned `ok`
 The supplementary manifest `locks/SHA256SUMS` covers the source archive, generated locks,
 build and test logs, final image configurations, SBOMs and reports. All listed files verified.
 Its SHA-256 is `4252f16eb9f200210921932881b890f87ce6c19949092f2df264c4ad5a9a368a`.
+
+## 2026-12-15 Gateway and release review
+
+The working directory is `/home/extern/collabio/tmp/review-20261215-5291c4a3` on dev001.
+All runs used Compose project `collabio`, with the build lock followed by the Docker lock.
+The baseline resolution selected new versions of idna, PyYAML, s3transfer, urllib3 and Ruff.
+Two resolutions using the cutoff `2026-12-15T07:25:00Z` matched across all three locks.
+The runtime and development locks were updated. The preview lock matched the earlier version.
+
+The first run passed 4,134 tests and exposed one direct provider import in the Office API.
+The model service error type now belongs to the gateway. The separate API run passed 38
+selected cases. The application candidate tree is `c85ca333528b81c0e4154259a345a9ad4c4483f2` at
+`2010609e`. Its Git archive matched SHA-256 `f29f98301c2027bd9652152c708ab00757e8b01a04ba869549eead81ac194921`
+on the workstation and dev001. Release push tests used synthetic Docker receipts.
+
+The [first PR build](https://github.com/kirchherr/collabio/actions/runs/49490458405)
+passed lock verification and failed to install `krb5-libs=1.22.3-r0`. The dev001 build had
+reused that layer. The Alpine 3.24 package index listed 1.22.4-r0. Candidate `153420e4`
+updates this pin only. Its tree is `9485fbc28492c0e343798a2dcfbc0190a79b92ea` and its archive
+SHA-256 is `a1ad4f1739eb4ac59447f0b31c0e6a9c4aaf9bc1f9dd46b38ea800d5ac933573`.
+
+The corrected application at `2010609e` passed Ruff, formatting on 998 files, Mypy on
+698 sources and 4,142 tests in 315.93 s. The SHA-256 of `verified/quality.log` is
+`5b6b72142ca375b4ededd286f8790e4a3189bf0370a4fd15f8c7540330f9f8d0`.
+The [PR run for 153420e4](https://github.com/kirchherr/collabio/actions/runs/49490774253)
+passed lock verification, the build and quality. The repository scan failed. Runtime scan,
+license checks, SBOM generation, metadata export and artifact upload all succeeded.
+GitHub reported artifact 16855208655 with SHA-256
+`884a628f5bcc65fb732d6ae16b47bb46b29b2c0be6122820f7d575513256d941`.
+
+The cache-free Compose build produced the local tags `collabio/review-{runtime,preview,decoder,quality}:20261215-krb`.
+All three application SBOMs confirmed `krb5-libs` 1.22.4-r0. The runtime policy, preview
+PDF and decoder transparency smokes passed. The pinned Trivy updater wrote to a private cache.
+The disconnected scanner used vulnerability and Java indexes dated 15 December. Each image
+had six MEDIUM and one LOW vulnerability, with zero HIGH or CRITICAL vulnerabilities. The
+source scan identified HIGH DS-0002. Ghostscript and jbig2dec retained CRITICAL license
+classifications. All four exported CI evidence checksums verified on dev001.
+
+| Image | Components | Image config SHA-256 |
+| --- | ---: | --- |
+| Runtime | 74 | `831bb277b88fdaea6e63d8a469bfc2cb6f53f5074d2ad444a16fa8881fb21797` |
+| Preview | 361 | `8f1d6083046229f21f56e6b7adcb9d26f530a4742b7923f1bc20bf4f3b5457d8` |
+| Decoder | 165 | `12684a1fd46784fa8cdf1cc7544f873c0efdda076ad3b34e3cf851b47d9300e3` |
+
+The final cache-free candidate passed Ruff, formatting on 998 files, Mypy on 698 sources
+and 4,142 tests in 324.47 s. The SHA-256 of `krb/quality.log` is
+`28877fb10ae9d5903aceff38795c56aa80869ddae5dd50c6146914955a4b609f`.
+Each full run started only `postgres-test` and `rag-test-minio` as temporary dependencies.
+The RAG integration used signed requests, pgvector, real MinIO and a synthetic HTTP model.
+No new host ports were published. Cleanup checked Compose ownership before removing both
+containers and retained the test volume. All nine original services remained running.
+Both APIs on ports 8000 and 42880 returned `ok`.
+
+The private `review-evidence.tar.gz` in the working directory contains 27 verified entries.
+Archive SHA-256 is `1a12b8d8862e021f680200b21968828cdbff6d473029a9a45e47004b2661e92d`.
+The SHA-256 of `review-index.json` is `d0877527c8d2e97d6bebf9161e284bb12e4459de28cb33417c2ba59610102456`.
