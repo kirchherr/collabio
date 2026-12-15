@@ -52,5 +52,5 @@ def direct_source_bindings(dsn: str, user: UserContext, ids: list[str]) -> Sourc
             {"tenant_id": user.tenant_id, "user_id": user.user_id, "roles": sorted(user.role_ids), "object_ids": ids},
         ).fetchall()
     if len(rows) != len(ids) or set(ids) != {row[0] for row in rows} or not set(ids) <= user.readable_object_ids:
-        raise PolicyViolation("Requested sources unavailable")
+        raise PolicyViolation("User cannot read one or more requested sources")
     return {oid: (version, acl, manifest, DataClass(cls)) for oid, version, acl, manifest, cls in rows}

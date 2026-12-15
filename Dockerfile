@@ -69,6 +69,7 @@ COPY --chmod=0444 docs/operations/backup_failover_policy.json ./docs/operations/
 COPY --chown=10001:10001 docs/operations/genoffice_evaluation_policy.json ./docs/operations/genoffice_evaluation_policy.json
 COPY --chown=10001:10001 docs/operations/productivity_pilot_policy.json ./docs/operations/productivity_pilot_policy.json
 COPY --chown=10001:10001 infra/self-hosted/provider-stack-policy.json ./infra/self-hosted/provider-stack-policy.json
+RUN chmod 0555 docs docs/modules docs/operations
 
 ENV PYTHONPATH=/workspace/app
 
@@ -92,6 +93,7 @@ RUN apk add --no-cache \
     && mkdir -p /run/office-images \
     && chown 10001:10001 /run/office-images
 COPY --chmod=0444 app/suite/platform/office_image_codec.py app/suite/platform/office_image_worker.py /workspace/app/suite/platform/
+RUN chmod 0555 app app/suite app/suite/platform
 ENV PYTHONPATH=/workspace/app
 USER 10001:10001
 ENTRYPOINT ["python", "-m", "suite.platform.office_image_worker"]

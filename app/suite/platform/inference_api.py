@@ -26,7 +26,7 @@ def _source_classes(
     context: TenantRequestContext, repository: SourceObjectRepository, ids: list[str]
 ) -> SourceBindings:
     user = context.user_context
-    denied = "Requested sources unavailable"
+    denied = "User cannot read one or more requested sources"
     if len(ids) > 16 or len(set(ids)) != len(ids) or not set(ids) <= user.readable_object_ids:
         raise PolicyViolation(denied)
     if ids and isinstance(repository, PgSourceObjectRepository):

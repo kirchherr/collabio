@@ -93,6 +93,8 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     assert "pip install --require-hashes --requirement requirements-preview.lock" in image_stage
     assert "USER 10001:10001" in image_stage
     assert "COPY --chmod=0444 app/suite/platform/office_image_codec.py" in image_stage
+    assert "RUN chmod 0555 app app/suite app/suite/platform" in image_stage
+    assert "RUN chmod 0555 docs docs/modules docs/operations" in dockerfile
     assert "COPY --chmod=0444 docs/kms_adapter_policy.json" in dockerfile
     assert "COPY --chmod=0444 docs/modules/module_implementation_contract.json" in dockerfile
     assert "COPY --chmod=0444 docs/operations/backup_failover_policy.json" in dockerfile
