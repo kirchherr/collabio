@@ -36,6 +36,41 @@ Three K3s server containers provide Kubernetes and embedded etcd quorum behavior
   before any restart. Never recreate the existing cluster as part of this test.
 - The application protocol probe is an ephemeral Restricted-PSS Job with an unmounted service-account token, a read-only root filesystem and exact DNS, RGW and OpenBao egress only. It cannot write objects, sign, delete or emit bucket names.
 
+## Inotify capacity before starting nodes
+
+On dev001 all three existing servers run udevd as UID 0 in the host user namespace.
+On 2026-12-15 a capability-free, networkless probe under that UID received `EMFILE`
+on the first `inotify_init1`. Opening an ordinary file still succeeded with a soft
+descriptor limit of 1,048,576. The same image under UID 65532 held three instances
+and three watches simultaneously. The per-UID instance limit was 128 and the watch
+limit 65,536. This distinguishes the two [EMFILE causes](https://man7.org/linux/man-pages/man2/inotify_init.2.html).
+The failure occurred before a watch could be added. Raising the watch limit or the
+process file limit would leave this cause in place.
+
+With the current checkout installed in the project root, run
+`tools/self-hosted/provider-dev-stack.sh inotify-check` as `extern`. The command acquires
+both locks and releases every test descriptor on exit. Creation checks three slots,
+and starting a stopped cluster checks one per stopped server. The result is a momentary
+lower bound. It reserves no resources and does not prove that udev or Kubernetes is ready.
+Do not use the older shared launcher for this check. For the isolated candidate, use
+the [recorded verification procedure](DEV001_OPERATIONS_LOG.md#2026-12-15-eps-and-inotify).
+
+1. If the result is `uid_instance_limit`, pause new node starts. Ask the host administrator
+   to check UID 0 consumers and coordinate with the other projects. A runaway consumer
+   needs investigation. Do not stop services to free slots during a rehearsal.
+2. Record the current kernel setting and the existing persistent configuration. If needed,
+   the administrator can trial a coordinated increase from 128 to 512 with
+   `sudo sysctl -w fs.inotify.max_user_instances=512`. This value is a trial for this host.
+   Never reduce an existing higher setting. Check `sysctl -n fs.inotify.max_user_instances`
+   and repeat the probe under UID 0. Require `ready` and `available_at_least=3`.
+3. Repeat the isolated storage hook on the pinned base. Require the udev control socket
+   and a successful bounded rules reload. Check the original three nodes remain Ready.
+   Keep the running cluster intact. A restart or migration needs its own change window.
+4. After measuring headroom and kernel memory use, the administrator can persist the
+   agreed setting in the host-managed sysctl configuration. For rollback, restore only
+   that setting and its previous persistence after verifying usage fits the old budget.
+   Recheck both the effective value and probe. A failed check blocks provisioning.
+
 ## Lifecycle
 
 ```sh

@@ -2491,3 +2491,93 @@ against all 26 original files. Its SHA-256 is
 passed quality, the runtime job including the repository scan and the preview job.
 The only failing decoder step was the forbidden-license check. Its SBOM, metadata and
 evidence upload still passed. The aggregate supply-chain check correctly failed.
+
+## 2026-12-15 EPS and inotify
+
+Candidate `6072d0c6` used tree `5cc092a929dad3f2843b75143ab76a24ef7e4b1a`
+and a matching local and remote archive SHA-256 of
+`681eea04328fc87d5a9b3f79d475fa3853c982d75ae65adfb973ef21b367b916`.
+The private working directory was `/home/extern/collabio/tmp/decoder-20261215-961542cc/final`.
+All manual builds and tests used dev001 and Compose project `collabio`. The build
+lock preceded the Docker lock. Inventory checks covered projects, containers and ports.
+The shared checkout had a different launcher and lacked the exporter Compose file.
+Use the isolated candidate for the probe. No pull, reset, host tuning or deployment occurred.
+
+The existing three servers run udevd as UID 0 in the host user namespace. The original
+K3s hook failed during inotify initialization. This time a disposable, read-only Python
+container with no network, host mounts or capabilities reproduced `EMFILE` for UID 0.
+The process had four open descriptors at observation and an ordinary open succeeded.
+The same probe under UID 65532 held all three instances and watches. Both runs saw
+`nofile=1048576`, `max_user_instances=128` and `max_user_watches=65536`.
+The limiting resource was the instance budget shared by the UID. These measurements
+do not identify which workloads consumed the budget. The user `extern` lacked
+passwordless sudo. [Host procedure](SELF_HOSTED_PROVIDER_DEVELOPMENT.md#inotify-capacity-before-starting-nodes)
+
+To repeat the capacity check as `extern` after reading `/home/extern/AGENTS.md`,
+use the following in a fresh Bash subshell on dev001. The expected result before
+remediation was `uid_instance_limit` and a nonzero exit. Require `ready` before
+a separate isolated hook rehearsal. The existing servers must stay in place.
+
+```bash
+(
+  set -eu
+  cd /home/extern/collabio/tmp/decoder-20261215-961542cc/final/src
+  exec 8>/home/extern/.codex-coordination/build.lock
+  flock -w 300 8
+  exec 9>/home/extern/.codex-coordination/docker.lock
+  flock -w 300 9
+  docker compose -p collabio ls
+  docker ps
+  ss -ltn
+  cfg=infra/self-hosted/development
+  docker compose -p collabio --env-file "$cfg/versions.env" -f "$cfg/storage-export.compose.yml" \
+    --profile preflight run --rm --no-deps -T inotify-check 3 < tools/self-hosted/inotify_probe.py
+)
+```
+
+The packaged decoder ran as UID 10001 without Ghostscript. PNG alpha 0/127/255, SVG
+and EPS transparency and a shifted crop passed. File reads, file writes, multiple
+pages and an unbounded loop were rejected. The non-root runtime and PDF renderer
+smokes also passed. All image metadata matched the saved configuration and all
+16 evidence hashes verified. The decoder contained 41 Cargo entries including PSCat
+0.8.0. Neither Ghostscript nor jbig2dec appeared in the candidate SBOM.
+
+| Target | Components | License HIGH / UNKNOWN | Configuration SHA-256 |
+| --- | ---: | ---: | --- |
+| runtime | 74 | 21 / 9 | `6dfe0378e3da11fbec91bf3dbcdff3d6727a202260aeec6062ecc8dcb730381c` |
+| preview-renderer | 361 | 174 / 53 | `46db02813eb60dad38732597e0434fb355f9bb350ae93339281e58f11effe324` |
+| office-image-decoder | 192 | 46 / 23 | `2bd91999e2414311d3b1ba2619fccdebedf896efd8516b50c98fdf6331f6f3e3` |
+
+Trivy found zero CRITICAL license matches. Each image had six MEDIUM and one LOW
+vulnerability. The source scan showed two MEDIUM and ten LOW configuration findings.
+The source, runtime and preview retained the known MEDIUM roadmap guardrail match.
+The decoder had no secret findings. No policy exception was added. Distribution of
+the new renderer and its fonts still requires review.
+
+Ruff passed, formatting covered 1,004 files, Mypy passed on 701 files and
+4,164 tests passed in 329.00 seconds. The SHA-256 of `quality.log` is
+`497ac1a1ce754ada377fd19a21f27344536e1aa2e95dd6990e2510707e2cc8a6`.
+The temporary PostgreSQL and MinIO services were removed after Compose ownership
+verification. Both established APIs returned `ok`.
+
+The isolated browser run used the Work E2E configuration with separate service names,
+a private internal network, synthetic PostgreSQL and MinIO data, a separate decoder
+socket and no published ports. The image suite needed neither a rich-document parser
+nor the blocked API. The original Work E2E services remained untouched.
+All 20 Playwright tests in `office-images-responsive.spec.mjs` passed on desktop
+and mobile Chromium in 175 seconds with no skipped, unexpected or flaky cases.
+The tests covered transparent canonical SVG/EPS, JPEG metadata stripping, resizing,
+replacement, save and reopen, PDF output and revocation. Additional synthetic EPS
+samples for a HiRes crop, a deferred trailer box, Helvetica text and a Bézier curve
+produced the expected dimensions and both transparent and opaque pixels. This does
+not establish font or color fidelity for arbitrary EPS files.
+
+After cleanup all nine existing Compose services and all three original K3s servers
+were still running. Both API health responses were `ok`. The UID 0 failure and
+the UID 65532 success reproduced after cleanup. The 33-file private archive
+`tmp/decoder-20261215-961542cc/verification.tar.gz` matched the source files.
+SHA-256 `49ea6ed1da523ebfd6eccc46b0595442dee631892abfd239e7b2af2a16074e6f`.
+
+[PR CI for 6072d0c6](https://github.com/kirchherr/collabio/actions/runs/49523892680)
+passed quality, the runtime, preview and decoder jobs and the aggregate supply-chain
+check. The previously blocking forbidden-license step passed without an exception.

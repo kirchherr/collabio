@@ -4,6 +4,19 @@ Assessment opened 2026-12-07 against the twelve v1 criteria in the [master roadm
 The release decision is **open**. Office development milestone 1087 is accepted. Bind release evidence
 to the candidate commit, OCI digest, deployment configuration and assessment date.
 
+## Decoder and host readiness on 2026-12-15
+
+Candidate `6072d0c6` replaces Ghostscript with PSCat for single-page EPS. The isolated
+dev001 decoder scan found no CRITICAL license matches. The prior findings below refer
+to older images. The 46 HIGH and 23 UNKNOWN license findings and the new font notices
+require review before distribution. The tagged release workflow covers runtime and
+preview only. No site or release approval follows from a successful development run.
+
+The dev001 host has exhausted UID 0 inotify instances. The new startup preflight
+detects that condition. Host capacity and an isolated udev readiness rehearsal are
+still required. The model endpoint, independent site evidence and deployment approvals
+remain pending. [Review](GO_LIVE_REVIEW_2026-12-15.md) · [Verification](DEV001_OPERATIONS_LOG.md#2026-12-15-eps-and-inotify)
+
 ## Candidate 32c6adc6 on dev001
 
 The original packaged image failed to load its continuity policy without development mounts.
@@ -306,8 +319,7 @@ must come from the accountable operators for that site.
 - Active default-branch rules and the two required GitHub Actions checks were verified on 2026-12-09.
   The environments API returned zero environments. Administrator verification of bypass actors and
   setup of protected staging and production environments remain open. [Repository governance](../REPOSITORY_GOVERNANCE.md)
-- The 2026-12-07 repository scan reported HIGH DS-0002 on the development k3d storage-node Dockerfile.
-  Its scoped exception expired on 2026-12-03. The node runs kubelet, udev and block-device setup as root.
-  Resolve the finding or have the designated security reviewer decide on the actual operating risk.
-  [Supply-chain exception procedure](SUPPLY_CHAIN.md#exceptions)
+- The separate non-root storage exporter resolved the former HIGH DS-0002 without
+  an exception. Verify [host capacity and udev readiness](SELF_HOSTED_PROVIDER_DEVELOPMENT.md#inotify-capacity-before-starting-nodes)
+  before commissioning new development nodes.
 - Obtain the target deployment reference, allowed model and data scope, independent penetration-test report reference and signed continuity evidence from the accountable owners. Verify the three signatures against the independently managed trust policy before a production decision.

@@ -8,23 +8,32 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The technical candidate is **`c5023966`** with `963ab247` on
-`kirchherr/kb-write-unit-of-work`. See the [updated review](operations/GO_LIVE_REVIEW_2026-12-15.md)
-and [verification log](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-storage-exporter-and-model-admission).
-On dev001 all 4,149 tests, lint, formatting, type checks and the runtime, preview and decoder
-smokes passed. The source scan passed without the expired DS-0002 exception. The private
-26-file archive is `tmp/p1-20261215-c580103f/verification.tar.gz` on dev001.
+The technical candidate is **`6072d0c6`** on `kirchherr/kb-write-unit-of-work`.
+Read the [decoder comparison](operations/GO_LIVE_REVIEW_2026-12-15.md#decoder-alternativen)
+and [dev001 verification](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-eps-and-inotify).
+All 4,164 tests, lint, formatting, type checks and three image smokes passed on dev001.
+All 20 Office image cases passed in desktop and mobile Chromium. The private evidence
+archive is `tmp/decoder-20261215-961542cc/verification.tar.gz` on dev001.
+All five [PR checks for 6072d0c6](https://github.com/kirchherr/collabio/actions/runs/49523892680)
+passed, including the decoder license check.
+The isolated checkout is under `tmp/decoder-20261215-961542cc/final/src`. Do not
+reset or pull over the separately synchronized shared checkout.
 
-**Do not release.** The [PR check](https://github.com/kirchherr/collabio/actions/runs/49518034485)
-now checks all three images. The required check blocks the two CRITICAL decoder license
-findings for Ghostscript and jbig2dec. Resolve distribution or replacement with product
-and license owners. No production model endpoint, protected environments or site approvals
-have been supplied. No image was published and no tenant activated.
+**Do not release.** The candidate uses PSCat 0.8.0 for single-page EPS. Both previous
+CRITICAL decoder license findings are absent on dev001. The SBOM covers 41 Rust packages.
+Keep the license gate. Review the 46 HIGH and 23 UNKNOWN license findings, font notices,
+representative customer artwork and distribution scope with the responsible owners.
+The tagged workflow covers runtime and preview only. The production model endpoint,
+protected environments and independent site approvals remain pending. No new image
+was deployed to existing services, published or used to activate a tenant.
 
-- New dev001 nodes use the pinned upstream K3s image and a verified read-only payload from
-  a non-root exporter. All three original nodes remain running. The isolated hook could
-  not initialize inotify. Coordinate host capacity and verify udev readiness before any
-  restart or provisioning. Do not recreate the existing cluster for this rehearsal.
+- The three running K3s servers share UID 0's inotify instance budget. The dev001 probe
+  reproduced `EMFILE` at 128 instances while UID 65532 held three watches. The new
+  launcher checks capacity before creation or a stopped node start. The shared launcher
+  predates this command. Use the isolated instructions in the verification log.
+  Host administration must [review capacity](operations/SELF_HOSTED_PROVIDER_DEVELOPMENT.md#inotify-capacity-before-starting-nodes)
+  before retrying the isolated udev control socket and bounded rules reload. No host
+  setting changed. Do not restart or recreate the original cluster for this rehearsal.
 - Tenant policies default to four simultaneous gateway calls per worker and a 30-second
   budget per model dispatch. Validate these limits with the approved endpoint before
   using real data. Direct object references require current rights and stored classification.

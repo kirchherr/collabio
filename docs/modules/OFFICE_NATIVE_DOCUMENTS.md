@@ -2047,7 +2047,11 @@ unavailable image. Short-lived authenticated blob URLs never enter stored native
 The credential-free `office-image-decoder` Compose service has no network, uses a non-root read-only filesystem,
 drops all capabilities and bounds memory, CPU, child processes, output and decode time. It rejects SVG active content
 and external resources before invoking pinned CairoSVG, and accepts only EPSF with a finite bounding box before
-invoking pinned Ghostscript in `SAFER` mode for one page. Only a shared Unix socket connects the API. The test profile
+invoking PSCat 0.8.0 with confined reads, disabled program writes and a transparent canvas.
+Only one rendered page is accepted. A declared high-resolution box takes precedence.
+Deferred boxes require a trailer. The decoder checks output dimensions against the bounded
+crop before accepting RGBA. See [ADR-0132](../../ARCHITECTURE_DECISIONS/ADR-0132-native-office-vector-image-import.md).
+Only a shared Unix socket connects the API. The test profile
 owns a separate socket volume. Start it with the `office-images` profile before image traffic; missing decoder access
 fails closed. No SQL migration is introduced.
 Decision: [ADR-0091](../../ARCHITECTURE_DECISIONS/ADR-0091-native-office-images.md). Development acceptance and the

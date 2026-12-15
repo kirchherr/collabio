@@ -28,6 +28,22 @@ request gets a fresh child with CPU, address-space, output-size and timeout limi
 packages. Browser selection accepts SVG and `.eps`, including extension fallback when a browser omits the EPS media
 type.
 
+## Amendment on 2026-12-15
+
+This amendment supersedes the Ghostscript and first-page decisions above. The
+[decoder review](../docs/operations/GO_LIVE_REVIEW_2026-12-15.md#decoder-alternativen)
+selects PSCat 0.8.0 for single-page EPS. The decoder rejects multiple output pages.
+It confines program reads, leaves program writes disabled and applies interpreter
+limits of 2,000,000 steps, four seconds, 128 MiB and four million pixels within the
+existing process limits. The renderer must produce the expected crop within one pixel
+per axis. EPS spans must be between 0.5 and 8,000 points. Rasterization rounds to whole
+points and caps resolution at 600 DPI. Unsupported input fails without a fallback.
+
+The API, canonical PNG format, access checks, saved assets and SVG renderer remain
+unchanged. Differences in fonts and PostScript coverage can affect new imports.
+Validate representative artwork before distribution. The image includes third-party
+notices and an auditable Rust binary. Distribution still requires owner review.
+
 ## Consequences
 
 Authors can insert and replace SVG and EPS artwork through the existing accessible image dialog, while save, history,

@@ -7,7 +7,41 @@ Abnahme am Zielstandort. Die [zwölf v1-Kriterien](PRODUCTION_V1.md#acceptance-c
 bleiben der Maßstab für die Produktionsentscheidung. P0 blockiert die Freigabe, P1 gehört
 vor die Nutzung mit echten Daten, P2 kann nach der ersten Abnahme folgen.
 
-## Folgeprüfung zu `c5023966`
+## Aktueller Befund zu `6072d0c6`
+
+**Die Produktionsfreigabe bleibt gesperrt.** Im neu gebauten Decoder auf dev001 sind
+beide kritischen Lizenzbefunde entfallen. Die Prüfung umfasst 192 Komponenten, davon
+41 Rust-Pakete. Lizenzhinweise der Stufen HIGH (46) und UNKNOWN (23) bleiben zur Prüfung.
+Der Scanner entscheidet weder über die Rechte an den Schriften noch über die Zulässigkeit
+einer konkreten Distribution. Für alle drei geprüften Images liegen die Schwachstellen
+unter HIGH. [Messwerte und Prüfumfang](DEV001_OPERATIONS_LOG.md#2026-12-15-eps-and-inotify)
+
+Beim Knotenstart fehlt UID 0 auf dev001 die Kapazität für zusätzliche Inotify-Instanzen.
+Die neue Vorprüfung bricht in diesem Fall vor dem Start ab. Die Hostadministration muss
+die Nutzung prüfen und bei Bedarf das gemeinsame Limit anpassen. Bis zur erfolgreichen
+[Wiederholungsprüfung](SELF_HOSTED_PROVIDER_DEVELOPMENT.md#inotify-capacity-before-starting-nodes)
+bleibt die Erstbereitstellung offen. Die drei bestehenden Knoten laufen weiter.
+
+## Decoder-Alternativen
+
+Die Auswahlkriterien sind der Import bestehender EPS-Dateien, die Transparenz unbemalter
+Flächen, die Isolation ausführbarer Eingaben und eine prüfbare Stückliste. Nur PSCat und
+der bisherige Ghostscript-Decoder wurden als ausführbare Varianten auf dev001 geprüft.
+
+| Variante | Bewertung | Entscheidung |
+| --- | --- | --- |
+| [Ghostscript](https://ghostscript.com/faq/) | Der bisherige Decoder bestand die Bildtests. Die ausgelieferten Alpine-Pakete Ghostscript und jbig2dec lösten zwei kritische Lizenzbefunde aus. Der Hersteller bietet auch kommerzielle Lizenzen an. | Eine abweichende Distribution erfordert eine verifizierte Lizenzgrundlage und ein neu geprüftes Image. Keine Ausnahme für die bisherigen Pakete. |
+| [Pillow EPS](https://pillow.readthedocs.io/en/stable/handbook/image-file-formats.html#eps) | Pillow kann bestimmte eingebettete Rasterdaten direkt lesen. Für allgemeine EPS-Grafiken zieht es Ghostscript heran. | Pillow bleibt für PNG und JPEG. Der Wechsel der Python-Schnittstelle allein löst das Problem nicht. |
+| [CairoSVG](https://cairosvg.org/documentation/) oder Vorabkonvertierung | CairoSVG deckt SVG ab. Eine verpflichtende Vorabkonvertierung würde Autoren den direkten EPS-Import nehmen. | SVG bleibt unverändert. Kein externer Konvertierungsdienst erhält Dokumentinhalte. |
+| [PSCat](https://github.com/PSCatLabs/pscat) 0.8.0 | Eigenständiger Rust-Interpreter mit PNG-Ausgabe. Im geprüften Quellpaket stehen MIT oder Apache-2.0 für den Code sowie zusätzliche Bedingungen für Schriften und weitere Inhalte, darunter OFL-1.1, LPPL-1.3c und CC-BY-4.0. | Technischer Kandidat im isolierten Decoder. Der Build erfasst die Abhängigkeiten im Binärprogramm und legt Lizenztexte bei. [Entscheidung und Grenzen](../../ARCHITECTURE_DECISIONS/ADR-0132-native-office-vector-image-import.md#amendment-on-2026-12-15) |
+
+Der Vergleich belegt keine vollständige PostScript-Kompatibilität. Vor der Auslieferung
+soll das Office-Team repräsentative EPS-Dateien mit verwendeten Schriften, Kurven,
+Beschnitt und Farbräumen visuell abnehmen. Lizenzverantwortliche prüfen die mitgelieferten
+Hinweise und den konkreten Vertriebsweg. Der bisherige Stand des getaggten Release-Workflows
+umfasst weiterhin nur Runtime und Vorschau.
+
+## Frühere Folgeprüfung zu `c5023966`
 
 **Die Produktionsfreigabe bleibt gesperrt.** Der [technische Stand](https://github.com/kirchherr/collabio/actions/runs/49518034485)
 trennt die Werkzeuge vom privilegierten K3s-Knoten. Alle 4.149 Tests auf dev001 bestanden.
@@ -29,7 +63,7 @@ erfolgreich weiter. Die damalige Prüfung auf dev001 wies DS-0002 aus.
 
 | Priorität | Befund und Auswirkung | Verantwortlich und prüfbarer Abschluss |
 | --- | --- | --- |
-| P0 | Die Decoder-Stückliste enthält Ghostscript und jbig2dec. Trivy bewertet beide AGPL-Lizenzen als CRITICAL. Die bisherige Veröffentlichung umfasst Runtime und Vorschau. | Produkt und Lizenzverantwortliche entscheiden über den konkreten Vertriebsweg. Vor einer Auslieferung des Decoders dessen Digest, SBOM, Lizenzprüfung und Herkunftsnachweis einbeziehen. Ein Ersatz muss transparente EPS-, SVG- und PNG-Beispiele bestehen. [Image-Befunde](PRODUCTION_V1.md#endpoint-independent-verification-on-2026-12-09) |
+| P0 | Der neue EPS-Decoder ändert die mitzuliefernden Software- und Schriftlizenzen. Die bisherige Veröffentlichung umfasst Runtime und Vorschau. | Produkt und Lizenzverantwortliche prüfen den konkreten Vertriebsweg und die Bildqualität. Vor Auslieferung den Decoder mit Digest, SBOM, Lizenzprüfung und Herkunftsnachweis in den Freigabeprozess aufnehmen. [Lieferkette](SUPPLY_CHAIN.md#office-decoder-inventory) |
 | P0 | GitHub meldete am 15. Dezember fünf aktive Regeln auf `main`, darunter beide Pflichtchecks, und null Deployment-Umgebungen. Die öffentliche Antwort belegt die Bypass-Liste nicht. | Administration benennt unabhängige Reviewer, richtet geschützte Umgebungen für Staging und Produktion ein und verifiziert Branch-Regeln, Selbstfreigabe und Bypass-Rechte. Ein abgelehnter und ein genehmigter Probelauf müssen nachvollziehbar sein. [GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) · [Repository-Regeln](../REPOSITORY_GOVERNANCE.md) |
 | P0 | Die synthetische Wiederherstellung und der leere geschützte Bestand in `tenant-demo` liefern keinen Standortnachweis. Frist und Legal Hold gelten je Objektversion. | Betrieb prüft den vollständigen autorisierten Mandantenbestand, WAL, Offsite-Restore, KMS und kontrollierten Wechsel des Primärsystems. Change, Security und Betrieb signieren dasselbe Paket unabhängig. [Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html) · [Betriebsverfahren](BACKUP_FAILOVER.md#historical-record-protection) |
 | P0 | Die echte Modellbereitstellung und der zugelassene Datenbestand fehlen. Eine Modellliste vor dem Aufruf garantiert keine unveränderliche Zuordnung während der Verarbeitung. | KI-Betrieb fixiert die Modellartefakte, beschränkt Änderungen am Dienst und liefert URL, Protokoll, TLS-Vertrauen, beide Digests, Mandant und freigegebene Versionen. Abnahme mit Indexierung, exakten Zitaten, Rechteentzug, Neustart und Lastmessung. [RAG-Profil](../RAG_SECURITY_MODEL.md#persistent-query-endpoint) |

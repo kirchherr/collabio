@@ -26,6 +26,23 @@ the runtime container image, CI actions, SBOMs, and tagged release artifacts.
 - Deployment admission and promotion use OCI digests. Mutable registry tags are discovery aliases, never trust anchors.
 - Scan output and SBOMs contain component metadata only. Secrets, credentials, source content, or tenant data must never be added.
 
+## Office decoder inventory
+
+The EPS build pins the Rust builder by digest and verifies SHA-256 for the PSCat and
+cargo-auditable source crates. Both builds use the packaged Cargo locks. The decoder
+contains the headless binary and notices under `/usr/share/licenses/pscat`. The
+[cargo-auditable](https://github.com/rust-secure-code/cargo-auditable) metadata lets
+Trivy identify embedded Rust packages independently of the Cargo build directory.
+
+For an update, verify upstream checksums and the packaged lockfiles, review code,
+font and asset terms, and compare the candidate CycloneDX Cargo package URLs to
+[`tools/pscat-runtime.txt`](../../tools/pscat-runtime.txt). Review transitive additions
+and removals before updating the inventory. Keep both versions of a crate when both
+are present. The build collects crate notices and the image smoke checks their presence.
+CI rejects a missing, extra or changed Cargo package and any recurrence of Ghostscript
+or jbig2dec. Preserve the existing license and vulnerability thresholds. Passing these
+checks does not authorize distribution or expand the tagged release scope.
+
 ## Dependency Locks
 
 The CI and tagged-release smoke tests read `tools/runtime_image_smoke.py` through stdin inside the built
