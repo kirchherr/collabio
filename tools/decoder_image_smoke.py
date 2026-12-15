@@ -63,6 +63,13 @@ eps = b"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: -20 10 180 110\n%%EndComments\n"
 art = decode(b"E", eps + b"1 0 0 setrgbcolor -20 10 100 100 rectfill showpage\n")
 if art.size != (800, 400) or art.getpixel((200, 200)) != (255, 0, 0, 255) or art.getpixel((600, 200))[3] != 0:
     raise RuntimeError("Incorrect EPS crop or alpha")
+glyphs = set()
+for font in (b"Helvetica", b"Palatino-Roman", b"Symbol", b"ZapfDingbats"):
+    sample = eps + b"/" + font + b" findfont 32 scalefont setfont 0 42 moveto (ABC) show showpage\n"
+    alpha = decode(b"E", sample).getchannel("A")
+    if alpha.getextrema() != (0, 255) or alpha.tobytes() in glyphs:
+        raise RuntimeError(f"Missing or indistinguishable EPS glyphs for {font!r}")
+    glyphs.add(alpha.tobytes())
 for program in (
     b"showpage showpage",
     b"{} loop",

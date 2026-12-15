@@ -346,6 +346,20 @@ def write_scan_fixture(source: Path, output: Path, target: str) -> None:
                 "declaration": label,
             }
         )
+    if target == "preview-renderer":
+        name = "collabio-libreoffice-headless"
+        version = "25.8.7.3-r0"
+        components.append({"name": name, "version": version, "purl": f"pkg:apk/alpine/{name}@{version}"})
+        inventory.append(
+            {
+                "ecosystem": "apk",
+                "name": name,
+                "version": version,
+                "source": "libreoffice",
+                "revision": "689d7588bdeeb05d867cdc7914c08f512f40eab4",
+                "declaration": "MPL-2.0",
+            }
+        )
     (source / f"{target}-licenses.json").write_text(json.dumps(report))
     (source / f"{target}-inventory.json").write_text(json.dumps(inventory))
     if target == "office-image-decoder":
@@ -354,6 +368,32 @@ def write_scan_fixture(source: Path, output: Path, target: str) -> None:
         components.extend({"purl": f"pkg:cargo/{entry}"} for entry in crates)
     sbom = {"bomFormat": "CycloneDX", "components": components, "metadata": {"component": {"properties": properties}}}
     (output / f"collabio-{target}.cdx.json").write_text(json.dumps(sbom))
+
+
+@pytest.mark.parametrize(
+    "change",
+    ["libreoffice-common", "gst-plugins-bad", "libdvdcss", "fdk-aac", "faac", "qt6-qtmultimedia", "revision"],
+)
+def test_preview_rejects_restored_media_and_changed_origin(tmp_path: Path, change: str) -> None:
+    target = "preview-renderer"
+    output = tmp_path / "out"
+    output.mkdir()
+    write_scan_fixture(tmp_path, output, target)
+    (output / f"{target}.image-id").write_text("sha256:" + "1" * 64)
+    path = tmp_path / f"{target}-inventory.json"
+    inventory = json.loads(path.read_bytes())
+    if change == "revision":
+        inventory[-1]["revision"] = "unverified"
+    else:
+        inventory.append({"ecosystem": "apk", "name": change, "version": "1"})
+        sbom_path = output / f"collabio-{target}.cdx.json"
+        sbom = json.loads(sbom_path.read_bytes())
+        sbom["components"].append({"name": change, "version": "1", "purl": f"pkg:apk/alpine/{change}@1"})
+        sbom_path.write_text(json.dumps(sbom))
+    path.write_text(json.dumps(inventory))
+    export = runpy.run_path(str(REPO_ROOT / "tools/scan_evidence.py"))["export_evidence"]
+    with pytest.raises(ValueError, match=r"headless LibreOffice|Unexpected preview package"):
+        export(tmp_path, output, target)
 
 
 def test_license_evidence_preserves_installed_expression_and_source(tmp_path: Path) -> None:

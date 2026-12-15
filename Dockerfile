@@ -122,6 +122,13 @@ ENV PYTHONPATH=/workspace/app
 USER 10001:10001
 ENTRYPOINT ["python", "-m", "suite.platform.office_image_worker"]
 
+FROM python-base AS headless-office-build
+WORKDIR /build
+RUN apk add --no-cache "openssl=${OPENSSL_VERSION}" && apk fetch --no-cache libreoffice-common
+COPY tools/build_headless_office.py .
+# The signing key never leaves tmpfs. Only the package and public keys are mounted during installation.
+RUN --network=none --mount=type=tmpfs,target=/signing python build_headless_office.py
+
 FROM base AS preview-renderer
 
 COPY requirements-preview.lock .
@@ -133,9 +140,10 @@ ARG POPPLER_UTILS_VERSION=25.12.0-r1
 ARG FONTCONFIG_VERSION=2.17.1-r1
 ARG DEJAVU_FONT_VERSION=2.37-r6
 ARG LIBERATION_FONT_VERSION=2.1.5-r2
+ARG NARROW_FONT_VERSION=1.07.6-r2
 
-RUN apk add --no-cache \
-        "libreoffice-common=${LIBREOFFICE_VERSION}" \
+RUN --mount=type=bind,from=headless-office-build,source=/output,target=/packages \
+    apk --keys-dir /packages/keys add --no-cache /packages/headless.apk \
         "libreoffice-writer=${LIBREOFFICE_VERSION}" \
         "libreoffice-calc=${LIBREOFFICE_VERSION}" \
         "libreoffice-impress=${LIBREOFFICE_VERSION}" \
@@ -143,7 +151,8 @@ RUN apk add --no-cache \
         "poppler-utils=${POPPLER_UTILS_VERSION}" \
         "fontconfig=${FONTCONFIG_VERSION}" \
         "font-dejavu=${DEJAVU_FONT_VERSION}" \
-        "ttf-liberation=${LIBERATION_FONT_VERSION}" \
+        "font-liberation=${LIBERATION_FONT_VERSION}" \
+        "font-liberation-sans-narrow=${NARROW_FONT_VERSION}" \
     && addgroup -S -g 10002 preview \
     && adduser -S -D -H -u 10002 -G preview preview \
     && mkdir --parents /job/control /job/input /job/cdr /job/output /job/tmp \
@@ -181,15 +190,17 @@ ARG POPPLER_UTILS_VERSION=25.12.0-r1
 ARG FONTCONFIG_VERSION=2.17.1-r1
 ARG DEJAVU_FONT_VERSION=2.37-r6
 ARG LIBERATION_FONT_VERSION=2.1.5-r2
+ARG NARROW_FONT_VERSION=1.07.6-r2
 ARG DOTNET8_RUNTIME_VERSION=8.0.34-r0
 
-RUN apk add --no-cache \
-        "libreoffice-common=${LIBREOFFICE_VERSION}" \
+RUN --mount=type=bind,from=headless-office-build,source=/output,target=/packages \
+    apk --keys-dir /packages/keys add --no-cache /packages/headless.apk \
         "libreoffice-writer=${LIBREOFFICE_VERSION}" \
         "poppler-utils=${POPPLER_UTILS_VERSION}" \
         "fontconfig=${FONTCONFIG_VERSION}" \
         "font-dejavu=${DEJAVU_FONT_VERSION}" \
-        "ttf-liberation=${LIBERATION_FONT_VERSION}" \
+        "font-liberation=${LIBERATION_FONT_VERSION}" \
+        "font-liberation-sans-narrow=${NARROW_FONT_VERSION}" \
         "dotnet8-runtime=${DOTNET8_RUNTIME_VERSION}" \
     && addgroup -S -g 10004 fidelity \
     && adduser -S -D -H -u 10004 -G fidelity fidelity \

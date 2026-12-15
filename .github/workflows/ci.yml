@@ -69,7 +69,9 @@ jobs:
           options=(--network none --cap-drop ALL --security-opt no-new-privileges --rm)
           case "${TARGET}" in
             runtime) docker run "${options[@]}" -i "${IMAGE_ID}" python -W error - < tools/runtime_image_smoke.py ;;
-            preview-renderer) docker run "${options[@]}" "${IMAGE_ID}" --engine-self-test ;;
+            preview-renderer)
+              docker run "${options[@]}" "${IMAGE_ID}" --engine-self-test
+              docker run "${options[@]}" --entrypoint python -i "${IMAGE_ID}" -I - < tools/preview_office_smoke.py ;;
             office-image-decoder)
               docker run "${options[@]}" --read-only --tmpfs /tmp:size=32m,noexec,nosuid,nodev \
                 --memory 384m --pids-limit 16 --entrypoint python -i "${IMAGE_ID}" - < tools/decoder_image_smoke.py ;;

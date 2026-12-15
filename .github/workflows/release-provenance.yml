@@ -92,7 +92,9 @@ jobs:
         run: docker run --network none --rm -i "${RUNTIME_ID}" python -W error - < tools/runtime_image_smoke.py
 
       - name: Smoke-test isolated preview renderer
-        run: docker run --network none --rm "${PREVIEW_ID}" --engine-self-test
+        run: |
+          docker run --network none --rm "${PREVIEW_ID}" --engine-self-test
+          docker run --network none --rm --entrypoint python -i "${PREVIEW_ID}" -I - < tools/preview_office_smoke.py
 
       - name: Gate runtime vulnerabilities and secrets
         uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0

@@ -5,8 +5,9 @@ the runtime container image, CI actions, SBOMs, and tagged release artifacts.
 
 ## Non-negotiable Rules
 
-- Runtime, development, preview and decoder each have a requirements input and a
-  corresponding hash lock. The decoder includes the preview Pillow constraint.
+- Runtime, development, preview and decoder use `requirements.lock`, `requirements-dev.lock`,
+  `requirements-preview.lock` and `requirements-decoder.lock` respectively.
+  The decoder includes the preview Pillow constraint.
 - Docker builds install only lockfiles with **pip --require-hashes**. A declaration change without a regenerated lock
   fails CI before the development image is built.
 - Every third-party GitHub Action uses an immutable commit SHA. The readable version comment is informational only.
@@ -45,6 +46,35 @@ Review additions, removals, changed expressions and changed package revisions ag
 the last approved **distribution**. Obtain matching notices and source materials for
 the selected delivery model. Check code, data, fonts, patent terms and exceptions
 separately. The reports carry `review_required`. They cannot record an approval.
+
+## Headless LibreOffice package
+
+For the document preview and the LibreOffice fidelity runner, start from the
+signed Alpine `libreoffice-common` package. The offline build step in
+[`build_headless_office.py`](../../tools/build_headless_office.py) verifies the
+signature, package version, origin, packaging revision and license. It removes
+three multimedia plug-ins and LibreOfficeKit's GTK bridge, along with their
+service entries and exported library names. It compares ELF dependencies of
+removed and retained files and requires exactly the reviewed eleven unused
+library dependencies. All remaining dependencies go through the APK solver.
+
+The package `collabio-libreoffice-headless` provides the matching version of
+`libreoffice-common`. Its source package remains `libreoffice`. The signing key
+is temporary and the public key directory is mounted for installation only.
+The build signature is local to this transfer. Verify release provenance and
+scan the final image separately. Archive the original APK, its corresponding
+sources, the Alpine recipe, this transformation and the resulting notices.
+The installed `/usr/share/doc/collabio-libreoffice-headless/` contains the
+upstream package metadata, original checksum and change record.
+
+For upgrades, review the registry, plugin set, ELF edges, APK origin and
+CycloneDX inventory together. Update version and revision checks in the
+builder and evidence exporter. Run `tools/preview_office_smoke.py` offline
+against the frozen image and repeat the representative layout comparison.
+The smoke covers static DOCX, XLSX and PPTX, including the Arial Narrow
+substitution. It provides no playback support or multimedia fidelity claim.
+Keep the separate Narrow font review open until the release owner has
+verified the actual distribution terms.
 
 ## Office decoder inventory
 

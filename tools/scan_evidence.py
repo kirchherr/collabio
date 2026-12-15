@@ -70,6 +70,23 @@ def license_summary(findings: list[dict], components: list[dict], installed: lis
     return {"config_id": config_id, "status": "review_required", "findings": findings}
 
 
+def verify_preview_packages(installed: list[dict]) -> None:
+    packages = {p["name"]: p for p in installed if p["ecosystem"] == "apk"}
+    headless = packages.get("collabio-libreoffice-headless", {})
+    if (
+        headless.get("source") != "libreoffice"
+        or headless.get("revision") != "689d7588bdeeb05d867cdc7914c08f512f40eab4"
+        or headless.get("version") != "25.8.7.3-r0"
+        or headless.get("declaration") != "MPL-2.0"
+    ):
+        raise ValueError("Missing or unexpected headless LibreOffice provenance")
+    excluded = {"libreoffice-common", "ttf-liberation", "fdk-aac", "faac", "faad2-libs", "aom-libs", "libmodplug"}
+    prefixes = ("libdvd", "gst-", "gstreamer", "gtk+", "gtk4", "qt6-", "libxkbcommon")
+    for name in packages:
+        if name in excluded or name.startswith(prefixes):
+            raise ValueError(f"Unexpected preview package: {name}")
+
+
 def export_evidence(source: Path, output: Path, target: str) -> None:
     if target not in TARGETS:
         raise ValueError("Invalid image target")
@@ -111,7 +128,10 @@ def export_evidence(source: Path, output: Path, target: str) -> None:
             if not inventory.is_file():
                 missing.append(inventory.name)
                 continue
-            summary = license_summary(findings, components, json.loads(inventory.read_bytes()), config_id)
+            installed = json.loads(inventory.read_bytes())
+            summary = license_summary(findings, components, installed, config_id)
+            if target == "preview-renderer":
+                verify_preview_packages(installed)
         path = output / name
         path.write_text(json.dumps(summary, sort_keys=True) + "\n", encoding="utf-8")
         files.append(path)
