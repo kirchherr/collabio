@@ -177,3 +177,28 @@ user query
 - Raw source text, redacted text, context bodies, prompt bodies, outputs, snippets, embeddings, and generated answers are not included.
 - The boundary must keep `provider_call_executed=false`, `answer_generation_executed=false`, `ai_used=false`, `rag_context_created=false`, and all side-effect flags false.
 - Actual prompt construction, provider execution, and answer return remain separate work and must continue to cite source object IDs and versions.
+
+## Model admission and direct object references (2026-12-15)
+
+Each worker shares a tenant counter across gateway instances, providers, generation and
+both embedding paths. Tenant policy sets `max_parallel_model_calls` (default 4, range 1–64)
+and `model_timeout_seconds` (default 30, positive up to 300). The shorter provider timeout
+also applies. Exhausted capacity fails immediately with HTTP 429 and a one-second retry hint.
+A finally block releases the slot on success, provider errors or revoked access.
+The counter is process-local. Count replicas and workers when sizing the deployment.
+Measure with the approved endpoint before finalizing capacity. Separate embedding and
+generation calls have separate budgets.
+
+One monotonic deadline covers the Ollama inventory and generation or embedding HTTP calls.
+The [asyncio timeout](https://docs.python.org/3/library/asyncio-task.html#timeouts) cancels
+slow HTTP reads even while data continues to arrive. A synchronous ACL check consumes the
+remaining budget. Its own database execution and remote model computation are outside HTTP
+cancellation. Expired budgets prevent a subsequent prompt dispatch.
+
+Direct inference accepts at most 16 distinct source IDs. Their latest working or saved versions
+must be readable and free of legal hold. PostgreSQL uses the same latest-version ACL and
+membership query as persistent retrieval. Only metadata is projected. The gateway authorizes
+the union of the declared and stored classifications, records the effective classes and
+rechecks version, ACL version, manifest and classification before dispatch. Free text without
+a reference still depends on the caller's classification. Use the dedicated source workflow
+for retrieval, quotes and citations.

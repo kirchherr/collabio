@@ -227,6 +227,17 @@ identical package versions and hashes. The rebuilt images passed the packaged sm
 and repeated scans. The 23 focused inventory and policy tests passed.
 [Dev001 verification](DEV001_OPERATIONS_LOG.md#dependency-lock-verification) · [Lockfile CI run](https://github.com/kirchherr/collabio/actions/runs/48367053486)
 
+## Follow-up on 2026-12-15
+
+Technical candidate `c5023966` separates the development storage exporter from K3s,
+applies tenant admission limits and enforces three independent image checks. The production
+decision remains blocked. The storage exporter has no DS-0002 exception. A fresh node rehearsal
+on dev001 needs available inotify capacity. No existing cluster was restarted or migrated.
+The image workflow now includes the decoder license decision in the required check. The
+tagged publication scope remains runtime and preview. Endpoint sizing, site evidence,
+protected deployment environments and independent approvals remain outstanding.
+[Follow-up review](GO_LIVE_REVIEW_2026-12-15.md#nachweise-zu-den-drei-folgeaufträgen)
+
 ## Review on 2026-12-15
 
 Candidate `153420e4` updates the Alpine Kerberos pin for clean builds. It includes the

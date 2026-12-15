@@ -1,36 +1,50 @@
 # Go-live-Review der Suite vom 15. Dezember 2026
 
 Ausgangspunkt ist `5291c4a3` auf `kirchherr/kb-write-unit-of-work`. Die technischen Änderungen
-liegen in `2010609e` und `153420e4`. Der Review konzentriert
+liegen in `2010609e`, `153420e4`, `963ab247` und `c5023966`. Der Review konzentriert
 sich auf den Weg von einer Anfrage zum Modell, die Freigabe der gebauten Images und die
 Abnahme am Zielstandort. Die [zwölf v1-Kriterien](PRODUCTION_V1.md#acceptance-criteria)
 bleiben der Maßstab für die Produktionsentscheidung. P0 blockiert die Freigabe, P1 gehört
 vor die Nutzung mit echten Daten, P2 kann nach der ersten Abnahme folgen.
 
-## Ergebnis
+## Folgeprüfung zu `c5023966`
 
-**Die Produktionsfreigabe bleibt offen.** Auf dev001 bestanden 4.142 Tests für den
+**Die Produktionsfreigabe bleibt gesperrt.** Der [technische Stand](https://github.com/kirchherr/collabio/actions/runs/49518034485)
+trennt die Werkzeuge vom privilegierten K3s-Knoten. Alle 4.149 Tests auf dev001 bestanden.
+Der Quellscan enthält keine hohen oder kritischen Befunde. Beim Decoder blockieren zwei
+kritische Lizenzbefunde den Pflichtcheck. Die beiden P1-Umbauten sind im
+Code umgesetzt. Für den Produktivbetrieb fehlen weiterhin die Lastmessung am echten
+Dienst und die Entscheidung zu den Decoder-Lizenzen.
+
+## Ergebnis des ersten Durchlaufs zu `153420e4`
+
+Auf dev001 bestanden 4.142 Tests für den
 Anwendungscode. Im [GitHub-Lauf zum Paketupdate](https://github.com/kirchherr/collabio/actions/runs/49490774253)
 war `quality` grün. Im Job `supply-chain` scheiterte der Repository-Scan. Der Runtime-Scan,
 die Lizenzprüfung, die CycloneDX-Erzeugung sowie Export und Upload der Nachweise liefen
-erfolgreich weiter. Die getrennte Prüfung auf dev001 weist DS-0002 aus.
+erfolgreich weiter. Die damalige Prüfung auf dev001 wies DS-0002 aus.
 [Prüfprotokoll](DEV001_OPERATIONS_LOG.md#2026-12-15-gateway-and-release-review)
 
 ## Offene Entscheidungen und Umbauten
 
 | Priorität | Befund und Auswirkung | Verantwortlich und prüfbarer Abschluss |
 | --- | --- | --- |
-| P0 | Der k3d-Entwicklungsknoten benötigt für kubelet, udev und Blockgeräte Root-Rechte. Die DS-0002-Ausnahme endete am 3. Dezember. Der Repository-Scan blockiert damit auch die Veröffentlichung. | Plattform und Security prüfen eine getrennte Bereitstellung des privilegierten Knotens. Alternativ braucht eine eng begrenzte Ausnahme eine dokumentierte Risikoprüfung, kompensierende Kontrollen, Verantwortliche und Ablaufdatum. Abnahme durch erneuten vollständigen Scan. [Knoten](../../infra/self-hosted/development/k3s-storage-node.Dockerfile) · [Verfahren](SUPPLY_CHAIN.md#exceptions) |
 | P0 | Die Decoder-Stückliste enthält Ghostscript und jbig2dec. Trivy bewertet beide AGPL-Lizenzen als CRITICAL. Die bisherige Veröffentlichung umfasst Runtime und Vorschau. | Produkt und Lizenzverantwortliche entscheiden über den konkreten Vertriebsweg. Vor einer Auslieferung des Decoders dessen Digest, SBOM, Lizenzprüfung und Herkunftsnachweis einbeziehen. Ein Ersatz muss transparente EPS-, SVG- und PNG-Beispiele bestehen. [Image-Befunde](PRODUCTION_V1.md#endpoint-independent-verification-on-2026-12-09) |
 | P0 | GitHub meldete am 15. Dezember fünf aktive Regeln auf `main`, darunter beide Pflichtchecks, und null Deployment-Umgebungen. Die öffentliche Antwort belegt die Bypass-Liste nicht. | Administration benennt unabhängige Reviewer, richtet geschützte Umgebungen für Staging und Produktion ein und verifiziert Branch-Regeln, Selbstfreigabe und Bypass-Rechte. Ein abgelehnter und ein genehmigter Probelauf müssen nachvollziehbar sein. [GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) · [Repository-Regeln](../REPOSITORY_GOVERNANCE.md) |
 | P0 | Die synthetische Wiederherstellung und der leere geschützte Bestand in `tenant-demo` liefern keinen Standortnachweis. Frist und Legal Hold gelten je Objektversion. | Betrieb prüft den vollständigen autorisierten Mandantenbestand, WAL, Offsite-Restore, KMS und kontrollierten Wechsel des Primärsystems. Change, Security und Betrieb signieren dasselbe Paket unabhängig. [Object Lock](https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html) · [Betriebsverfahren](BACKUP_FAILOVER.md#historical-record-protection) |
 | P0 | Die echte Modellbereitstellung und der zugelassene Datenbestand fehlen. Eine Modellliste vor dem Aufruf garantiert keine unveränderliche Zuordnung während der Verarbeitung. | KI-Betrieb fixiert die Modellartefakte, beschränkt Änderungen am Dienst und liefert URL, Protokoll, TLS-Vertrauen, beide Digests, Mandant und freigegebene Versionen. Abnahme mit Indexierung, exakten Zitaten, Rechteentzug, Neustart und Lastmessung. [RAG-Profil](../RAG_SECURITY_MODEL.md#persistent-query-endpoint) |
 | P0 | Externer Pentest, Nachtest und Freigabe der standortspezifischen Verfahren stehen aus. | Security und Prozesseigner binden Bericht, Befundentscheidungen, Nachtest, GoBD-Prozessprobe und signiertes Auditpaket an dieselbe Version. [Abnahme](PRODUCTION_V1.md#acceptance-criteria) · [NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final) |
-| P1 | Der direkte Inferenzaufruf akzeptiert die vom Client angegebene Datenklasse. Der HTTP-Timeout begrenzt einzelne Wartezeiten. Langsame Teilantworten können länger Ressourcen binden. | API-Team leitet bei Objektbezug die effektive Klassifikation serverseitig ab und begrenzt Gesamtdauer und parallele Aufrufe je Mandant anhand der Standortmessung. Regression mit herabgestufter Klasse und langsamem Antwortstrom. [HTTPX](https://www.python-httpx.org/advanced/timeouts/) |
-| P1 | PR-Prüfung und Release bauen unterschiedliche Image-Sätze. Ein Fehler im Vorschau-Renderer kann erst beim Tag sichtbar werden. | Release-Team ergänzt den PR-Lauf um Vorschau und den für den Vertrieb zugelassenen Decoder, mit eigener Funktionsprüfung und SBOM je Digest. [CI](../../.github/workflows/ci.yml) |
 | P2 | Im Ausgangsstand registriert `app/main.py` 276 Routen direkt. `product_cockpit.py` umfasst über 2 MB. Änderungen an einzelnen Funktionen erfordern die Prüfung sehr großer Dateien. | Weitere Router entlang von Fachgrenzen auslagern, zuerst Knowledge Base. Im Cockpit lesende Darstellung und Freigabeentscheidungen getrennt testen. Pro Schritt OpenAPI-Pfade, Berechtigungsfehler und Audit-Ereignisse vergleichen. [FastAPI](https://fastapi.tiangolo.com/tutorial/bigger-applications/) |
 
-## Umgesetzte Änderungen
+## Nachweise zu den drei Folgeaufträgen
+
+| Priorität | Umsetzung | Verbleibende Abnahme |
+| --- | --- | --- |
+| P0 | Der [Storage-Exporter](../../infra/self-hosted/development/storage-export.compose.yml) läuft ohne Root und ohne Netz. Zwei frische Builds ergaben dasselbe SHA-256-Archiv. Das unveränderte K3s-Image prüft die eingebundenen Werkzeuge vor der Nutzung. Die abgelaufene Ausnahme wurde entfernt. | Der Probelauf auf dev001 scheiterte beim Initialisieren von Inotify. Betrieb prüft vor der nächsten Knotenbereitstellung die Hostkapazität und weist die Antwort von udev sowie drei bereite Knoten nach. Die bestehende Installation bleibt unverändert. |
+| P1 | [Direkte Inferenz](../../app/suite/platform/inference_api.py) berücksichtigt die gespeicherten Klassen. Direkte Anfragen und RAG teilen sich die PostgreSQL-Rechteprüfung. Modellaufrufe und Embeddings haben ein Zeitbudget und ein [Parallelitätslimit je Mandant und Prozess](../../app/suite/llm_gateway/limits.py). | Vor Betrieb mit Echtdaten die Standardwerte von vier Aufrufen und 30 Sekunden am freigegebenen Endpoint vermessen. Mehrere Worker vervielfachen die Kapazität. |
+| P1 | Die [CI](../../.github/workflows/ci.yml) prüft drei Images einzeln. Jeder Lauf bindet Sicherheitsbericht, Lizenzbericht und SBOM an die Konfiguration des getesteten Archivs. Der Pflichtcheck verlangt den Erfolg aller drei Läufe. | Die Freigabe des Decoders bleibt eine eigenständige P0-Entscheidung. Die CI veröffentlicht keine Images. |
+
+## Umgesetzte Änderungen des ersten Durchlaufs
 
 | Befund im Ausgangsstand | Änderung und Nachweis |
 | --- | --- |

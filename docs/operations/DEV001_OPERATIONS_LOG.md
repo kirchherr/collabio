@@ -2426,3 +2426,68 @@ Both APIs on ports 8000 and 42880 returned `ok`.
 The private `review-evidence.tar.gz` in the working directory contains 27 verified entries.
 Archive SHA-256 is `1a12b8d8862e021f680200b21968828cdbff6d473029a9a45e47004b2661e92d`.
 The SHA-256 of `review-index.json` is `d0877527c8d2e97d6bebf9161e284bb12e4459de28cb33417c2ba59610102456`.
+
+## 2026-12-15 Storage exporter and model admission
+
+Verification used `/home/extern/collabio/tmp/p1-20261215-c580103f` on dev001, Compose
+project `collabio`. The shared checkout remained at `add05b4`. Inventory checks preceded
+lifecycle work. The build lock preceded the Docker lock. An overlapping verification
+request timed out waiting for the first build and was retried after lock release.
+No published port was added. No host limits, active K3s servers or permanent Compose
+services were changed.
+
+The uncached Alpine build required util-linux 2.41.6-r1. Normalizing directory and
+symbolic link timestamps produced byte-identical archives on two uncached builds.
+The non-root Compose exporter and the startup hook verified the approved SHA-256
+`f43dc42cc393f6ed8408e57b6d05f5cdbb84283b664be945396d8a2fbcad3f76`.
+The original three server configurations passed reference, image ID, stack and
+fingerprint checks. A deliberate fingerprint mismatch was rejected.
+The isolated K3s container with no host devices loaded lvm, cryptsetup and udevadm.
+The hook could not complete udev initialization. The diagnostic was
+`inotify_init failed: No file descriptors available` with a nofile limit of 1048576
+and host max_user_instances of 128. Treat node commissioning as unverified. Arrange
+available inotify capacity before attempting a new node or restarting the cluster.
+The hook now requires a bounded reload using the control command supported by eudev.
+
+The targeted suite passed 44 tests, including a real HTTP slow response and group revocation
+during the inventory request. PostgreSQL, pgvector and MinIO were real. The model was synthetic.
+The initial full run passed 4,148 tests and exposed a changed denial message. The signed
+request with forged headers was refused with HTTP 403. The original message was restored.
+The 0077 extraction mask exposed unreadable root-owned resources during image smoke tests.
+Directories now have mode 0555 and the affected files have mode 0444.
+
+Final code `c5023966`, tree `3397f4d534aa05b44eaec445b86b69f6889597e2`, used archive
+`fixed.tar.gz` with matching local and remote SHA-256
+`289cfb30cb35758258ee1b0f34f68ca6db54d77e4f9f2b07ab8054e411017278`.
+The non-root runtime, isolated PDF conversion, exact RGBA PNG and EPS/SVG transparency
+checks passed under the same extraction mask. Each archive passed identity checks
+between its configuration bytes, both Trivy reports and the CycloneDX component.
+All 16 manifest checksums verified.
+
+| Target | Components | Configuration SHA-256 |
+| --- | ---: | --- |
+| runtime | 74 | `cd9f428deac5c12308fe36143de4f1ff61e90719b189e037bf0dc08ce0d3aece` |
+| preview-renderer | 361 | `a0501190d0524ae98ed06d3b39aaf6e69d98252f4535f493182867a8039a64f3` |
+| office-image-decoder | 165 | `549aeea4cae80661615f6908c7dde8e80af280a9386ee33057d0f2f4af153f1a` |
+
+Trivy found no HIGH or CRITICAL source findings. The exporter retained only DS-0026
+(LOW, no health check for the one-shot process). DS-0002 was absent without suppression.
+Each image had six MEDIUM and one LOW vulnerability. The MEDIUM secret rule on
+`roadmap_dashboard.py:339` matched the guardrail identifier for live API health checks.
+The decoder retained two CRITICAL AGPL-3.0-or-later license findings for Ghostscript
+and jbig2dec. No exception, deployment, license approval or publication was issued.
+
+The final run passed Ruff and formatting on 1,003 files, Mypy on 701 files and
+4,149 tests in 329.18 seconds. The SHA-256 of `fixed/quality.log` is
+`4947513eb5d95fde0fd6f4959064cea95d93d7c73579531428fe9c07d08867a0`.
+Compose ownership was verified before removing the temporary `postgres-test` and
+`rag-test-minio` containers. All nine original Compose services remained running.
+Both APIs returned `ok` on 8000 and 42880. A second isolated K3s rehearsal after
+cleanup reproduced the inotify error. The private `verification.tar.gz` was compared
+against all 26 original files. Its SHA-256 is
+`5c77e8cb2207f86852df2c1d20ce21bbf4fed3774a6a4af0c3f6507eab435723`.
+
+[GitHub CI for c5023966](https://github.com/kirchherr/collabio/actions/runs/49518034485)
+passed quality, the runtime job including the repository scan and the preview job.
+The only failing decoder step was the forbidden-license check. Its SBOM, metadata and
+evidence upload still passed. The aggregate supply-chain check correctly failed.

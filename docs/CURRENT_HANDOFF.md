@@ -8,7 +8,31 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The current review candidate is `153420e4` including the gateway and workflow changes in
+The technical candidate is **`c5023966`** with `963ab247` on
+`kirchherr/kb-write-unit-of-work`. See the [updated review](operations/GO_LIVE_REVIEW_2026-12-15.md)
+and [verification log](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-storage-exporter-and-model-admission).
+On dev001 all 4,149 tests, lint, formatting, type checks and the runtime, preview and decoder
+smokes passed. The source scan passed without the expired DS-0002 exception. The private
+26-file archive is `tmp/p1-20261215-c580103f/verification.tar.gz` on dev001.
+
+**Do not release.** The [PR check](https://github.com/kirchherr/collabio/actions/runs/49518034485)
+now checks all three images. The required check blocks the two CRITICAL decoder license
+findings for Ghostscript and jbig2dec. Resolve distribution or replacement with product
+and license owners. No production model endpoint, protected environments or site approvals
+have been supplied. No image was published and no tenant activated.
+
+- New dev001 nodes use the pinned upstream K3s image and a verified read-only payload from
+  a non-root exporter. All three original nodes remain running. The isolated hook could
+  not initialize inotify. Coordinate host capacity and verify udev readiness before any
+  restart or provisioning. Do not recreate the existing cluster for this rehearsal.
+- Tenant policies default to four simultaneous gateway calls per worker and a 30-second
+  budget per model dispatch. Validate these limits with the approved endpoint before
+  using real data. Direct object references require current rights and stored classification.
+  Persistent retrieval and direct requests use the same PostgreSQL source ACL query.
+
+### Previous gateway and release review
+
+The previous review candidate is `153420e4` including the gateway and workflow changes in
 `2010609e`. Read the [prioritized review catalogue](operations/GO_LIVE_REVIEW_2026-12-15.md)
 and [acceptance criteria](operations/PRODUCTION_V1.md#acceptance-criteria) before commissioning.
 The model endpoint and approved site inputs remain pending. The generic API rejects empty
@@ -26,8 +50,7 @@ on dev001 with PostgreSQL and MinIO. The 27-entry evidence archive is in
 `tmp/review-20261215-5291c4a3/review-evidence.tar.gz` on dev001. Both APIs returned `ok`.
 The [PR run for 153420e4](https://github.com/kirchherr/collabio/actions/runs/49490774253)
 passed quality and failed the repository scan. Runtime scanning, license checks, SBOM export
-and evidence upload succeeded. The dev001 source scan reports HIGH DS-0002. Keep the release
-blocked pending resolution of the development node finding and the separate site decisions.
+and evidence upload succeeded. The dev001 source scan reports HIGH DS-0002. The later storage exporter change resolved DS-0002. Site approvals remain outstanding.
 [Operations log](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-gateway-and-release-review)
 
 ### Previous candidate and recovery evidence

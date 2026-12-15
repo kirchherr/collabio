@@ -18,9 +18,22 @@ Three K3s server containers provide Kubernetes and embedded etcd quorum behavior
 - Runtime credentials, TLS private keys and OpenBao custody material are mode `0600` below the ignored runtime directory.
 - The lifecycle script acquires `build.lock` before `docker.lock`, prints the shared Docker inventory before starts, and has no delete or destroy command.
 - The Ceph toolbox has a read-only root filesystem, RuntimeDefault seccomp, explicit non-root pod/container identities and only bounded `emptyDir` write paths.
-- The k3d storage-node image runs root-only node services and block-device setup. Its
-  Dockerfile-specific Trivy exception expired on 2026-12-03. The current source scan
-  reports HIGH DS-0002. Security review of this development configuration is pending.
+- New servers run the digest-pinned upstream K3s image. The Alpine exporter runs as 65532:65532
+  with no network, capabilities or writable root. Its only output is a storage archive.
+  The launcher checks the pinned SHA-256 before staging it under a fingerprint of K3s, the
+  archive digest and the hook. [k3d mounts](https://k3d.io/stable/usage/configfile/) expose
+  both files read-only. The startup hook checks the digest again before extraction.
+  K3s, udev and block-device administration remain privileged development operations.
+  The DS-0002 exception has been removed. Keep the runtime directory private.
+- Only the three existing dev001 containers may retain the legacy layout. Before start,
+  all three must match the pinned image reference, image ID, stack and fingerprint.
+  No legacy image is built or selected for a new cluster. A mismatch requires investigation.
+  For new nodes, verify the upstream image ID and the two read-only mounts as well.
+- During an update, build the exporter twice without cache on dev001, compare archive
+  hashes and inspect the changed contents before updating the approved pin. Rehearse
+  the hook on the pinned base before provisioning. Verify the udev control socket and
+  a successful bounded rules reload. Exhausted inotify capacity requires host coordination
+  before any restart. Never recreate the existing cluster as part of this test.
 - The application protocol probe is an ephemeral Restricted-PSS Job with an unmounted service-account token, a read-only root filesystem and exact DNS, RGW and OpenBao egress only. It cannot write objects, sign, delete or emit bucket names.
 
 ## Lifecycle

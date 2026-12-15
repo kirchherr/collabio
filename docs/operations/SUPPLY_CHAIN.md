@@ -67,14 +67,26 @@ Because the user-owned repository currently has only one human administrator, th
 reviews; this avoids a self-lockout without permitting direct pushes. Raise the review count only when a second
 independent maintainer can approve changes.
 
-The `supply-chain` job in `.github/workflows/ci.yml` runs after the Docker Compose quality gate:
+The `image-checks` matrix in `.github/workflows/ci.yml` runs after Compose quality.
+It checks `runtime`, `preview-renderer` and `office-image-decoder` independently with
+fail-fast disabled. The required `supply-chain` job accepts only successful quality and
+matrix results. A failed or skipped image job cannot satisfy that gate.
 
-1. Build the `runtime` Docker target.
-2. Scan the repository with Trivy for vulnerable dependencies, secrets, and misconfiguration.
-3. Scan the built runtime image for high and critical vulnerabilities, secrets, and misconfiguration.
-4. Produce license evidence and reject licenses classified as forbidden.
-5. Generate `artifacts/collabio-runtime.cdx.json` in CycloneDX JSON format.
-6. Hash all generated evidence and retain it as a CI artifact for 30 days.
+1. Save each local image by immutable Docker image ID. Run its smoke test by the same ID
+   with networking disabled. Preview runs the engine self-test. The decoder compares exact
+   PNG pixels and transparent EPS and SVG corners under the decoder resource limits.
+   Packaged root-owned policy files and decoder modules have mode 0444. Their directories
+   have mode 0555 so non-root users can traverse them even with a restrictive build context.
+2. Run the repository scan in the runtime job. Scan each frozen archive for vulnerabilities,
+   secrets, configuration problems and forbidden licenses. All three enforce the same policy.
+3. Generate one CycloneDX SBOM per archive. Export the image ID, summaries, SBOM and
+   SHA-256 manifest per target and revision for 30 days. Hash the single configuration object
+   in the Docker archive. Both Trivy reports and the CycloneDX ImageID must match that digest.
+   Docker's local ID may refer to a manifest index. Release promotion requires its own verified
+   registry digest and attestations.
+
+A decoder license failure blocks the required check. The release workflow still publishes only
+runtime and preview. No change to a license decision or distribution scope is implied.
 
 After the evidence directory exists, later checks run even when a preceding scan fails.
 Every failed gate still fails the job. Raw JSON stays in the runner temporary directory.
