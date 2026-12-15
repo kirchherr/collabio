@@ -63,7 +63,7 @@ acquire_locks() {
   [[ "${COLLABIO_PROVIDER_LOCKED:-0}" == "1" ]] && return 0
 
   case "$command_name" in
-    bootstrap|reconcile|smoke|backup|protocol-probe|start)
+    bootstrap|reconcile|smoke|backup|protocol-probe|start|inotify-check)
       exec flock -w 1800 "$BUILD_LOCK" flock -w 1800 "$DOCKER_LOCK" \
         env COLLABIO_PROVIDER_LOCKED=1 "$0" "$command_name" "$@"
       ;;
@@ -148,6 +148,26 @@ inspect_shared_docker_state() {
   ss -ltn
 }
 
+check_inotify_capacity() {
+  local required="$1"
+  docker compose -p collabio --env-file "$CONFIG_DIR/versions.env" -f "$CONFIG_DIR/storage-export.compose.yml" \
+    --profile preflight run --rm --no-deps -T inotify-check "$required" \
+    < "$ROOT_DIR/tools/self-hosted/inotify_probe.py" \
+    || die "inotify preflight failed; check the UID 0 instance budget before starting nodes"
+}
+
+check_stopped_nodes() {
+  local node stopped=0
+  for node in k3d-collabio-provider-server-{0,1,2}; do
+    if [[ "$(docker inspect "$node" --format '{{.State.Running}}')" != true ]]; then
+      stopped=$((stopped + 1))
+    fi
+  done
+  if (( stopped > 0 )); then
+    check_inotify_capacity "$stopped"
+  fi
+}
+
 prepare_storage_bundle() {
   # Only a pre-existing, fully pinned three-server cluster may retain the legacy layout.
   if cluster_exists && [[ "$(docker inspect k3d-collabio-provider-server-0 --format '{{.Image}}')" == "$LEGACY_STORAGE_ID" ]]; then
@@ -219,6 +239,7 @@ create_cluster() {
 
   log "creating digest-pinned three-server k3d cluster"
   [[ -n "${COLLABIO_STORAGE_BUNDLE:-}" ]] || die "missing verified storage bundle"
+  check_inotify_capacity 3
   "$K3D" cluster create --config "$CONFIG_DIR/k3d.yaml"
   verify_cluster_node_image "$K3S_IMAGE" "$(docker image inspect "$K3S_IMAGE" --format '{{.Id}}')" "$STORAGE_NODE_RUNTIME_FINGERPRINT"
   write_kubeconfig
@@ -880,6 +901,7 @@ reconcile() {
   inspect_shared_docker_state
   prepare_storage_bundle
   cluster_exists || die "cluster $CLUSTER_NAME does not exist; run bootstrap"
+  check_stopped_nodes
   "$K3D" cluster start "$CLUSTER_NAME"
   write_kubeconfig
   wait_for_nodes
@@ -896,6 +918,7 @@ start_stack() {
   inspect_shared_docker_state
   prepare_storage_bundle
   cluster_exists || die "cluster $CLUSTER_NAME does not exist; run bootstrap"
+  check_stopped_nodes
   "$K3D" cluster start "$CLUSTER_NAME"
   write_kubeconfig
   log "cluster started; run reconcile to reattach Ceph loop devices and unseal OpenBao"
@@ -1021,6 +1044,7 @@ usage() {
 Usage: tools/self-hosted/provider-dev-stack.sh COMMAND [CONFIRMATION]
 
 Commands:
+  inotify-check  Probe three temporary inotify slots without changing the cluster
   bootstrap   Create or converge the complete dev001 provider stack
   reconcile   Recover the existing stack after a host or cluster restart
   status      Show Kubernetes, OpenBao and Ceph status without changing state
@@ -1039,6 +1063,11 @@ main() {
   shift || true
   require_dev_host
   case "$command_name" in
+    inotify-check)
+      acquire_locks "$command_name" "$@"
+      inspect_shared_docker_state
+      check_inotify_capacity 3
+      ;;
     bootstrap|reconcile)
       acquire_locks "$command_name" "$@"
       "$command_name" "$@"

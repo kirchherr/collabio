@@ -55,7 +55,15 @@ def export_evidence(source: Path, output: Path, target: str) -> None:
     document = json.loads(sbom.read_bytes()) if sbom.is_file() else {}
     properties = document.get("metadata", {}).get("component", {}).get("properties", [])
     ids = [p.get("value") for p in properties if p.get("name") == "aquasecurity:trivy:ImageID"]
-    if document.get("bomFormat") == "CycloneDX" and document.get("components") and ids == [config_id]:
+    components = document.get("components", [])
+    if target == "office-image-decoder":
+        inventory = Path(__file__).with_name("pscat-runtime.txt").read_text().splitlines()
+        expected = {f"pkg:cargo/{entry}" for entry in inventory}
+        actual = {c["purl"] for c in components if c.get("purl", "").startswith("pkg:cargo/")}
+        legacy = any(c.get("name") in {"ghostscript", "jbig2dec"} for c in components)
+        if not expected or actual != expected or legacy:
+            missing.append("decoder inventory")
+    if document.get("bomFormat") == "CycloneDX" and components and ids == [config_id]:
         files.append(sbom)
     else:
         missing.append(sbom.name)

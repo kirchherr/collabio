@@ -86,8 +86,13 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
 
     assert dockerfile.count("pip install --require-hashes --requirement") == 4
     image_stage = dockerfile.split("FROM base AS office-image-decoder", 1)[1].split("\nFROM ", 1)[0]
-    assert "ARG GHOSTSCRIPT_VERSION=10.08.0-r0" in image_stage
-    assert '"ghostscript=${GHOSTSCRIPT_VERSION}"' in image_stage
+    eps_stage = dockerfile.split(" AS eps-renderer\n", 1)[1].split("\nFROM ", 1)[0]
+    assert re.search(r"FROM rust:[^ ]+@sha256:[a-f0-9]{64} AS eps-renderer", dockerfile)
+    assert len(re.findall(r"ADD --checksum=sha256:[a-f0-9]{64} https://static.crates.io/", eps_stage)) == 2
+    assert "cargo auditable build --release --locked --no-default-features --bin pscat" in eps_stage
+    assert "ghostscript" not in image_stage.lower() and "jbig2dec" not in image_stage.lower()
+    assert "COPY --from=eps-renderer" in image_stage and "/usr/local/bin/pscat" in image_stage
+    assert "/usr/share/licenses/pscat/" in image_stage
     assert "ARG PY3_CAIROSVG_VERSION=2.9.0-r0" in image_stage
     assert '"py3-cairosvg=${PY3_CAIROSVG_VERSION}"' in image_stage
     assert "pip install --require-hashes --requirement requirements-preview.lock" in image_stage
@@ -293,8 +298,34 @@ def write_scan_fixture(source: Path, output: Path, target: str) -> None:
     for kind in ("security", "licenses"):
         (source / f"{target}-{kind}.json").write_text(json.dumps({"Metadata": {"ImageID": config}, "Results": []}))
     properties = [{"name": "aquasecurity:trivy:ImageID", "value": config}]
-    sbom = {"bomFormat": "CycloneDX", "components": [{}], "metadata": {"component": {"properties": properties}}}
+    components: list[dict[str, str]] = [{}]
+    if target == "office-image-decoder":
+        inventory = (REPO_ROOT / "tools/pscat-runtime.txt").read_text().splitlines()
+        assert "pscat@0.8.0" in inventory and "tiny-skia@0.12.0" in inventory
+        components = [{"purl": f"pkg:cargo/{entry}"} for entry in inventory]
+    sbom = {"bomFormat": "CycloneDX", "components": components, "metadata": {"component": {"properties": properties}}}
     (output / f"collabio-{target}.cdx.json").write_text(json.dumps(sbom))
+
+
+@pytest.mark.parametrize("change", ["missing", "extra", "ghostscript", "jbig2dec"])
+def test_decoder_requires_exact_rust_inventory(tmp_path: Path, change: str) -> None:
+    target = "office-image-decoder"
+    export = runpy.run_path(str(REPO_ROOT / "tools/scan_evidence.py"))["export_evidence"]
+    output = tmp_path / "out"
+    output.mkdir()
+    write_scan_fixture(tmp_path, output, target)
+    (output / f"{target}.image-id").write_text("sha256:" + "1" * 64)
+    path = output / f"collabio-{target}.cdx.json"
+    sbom = json.loads(path.read_bytes())
+    if change == "missing":
+        sbom["components"].pop()
+    elif change == "extra":
+        sbom["components"].append({"purl": "pkg:cargo/extra@1.2.3"})
+    else:
+        sbom["components"].append({"name": change})
+    path.write_text(json.dumps(sbom))
+    with pytest.raises(ValueError, match="decoder inventory"):
+        export(tmp_path, output, target)
 
 
 def test_scan_evidence_keeps_identifiers_and_hashes_without_raw_context(tmp_path: Path) -> None:

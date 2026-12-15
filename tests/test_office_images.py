@@ -497,3 +497,26 @@ def test_image_duplicate_command_is_exact_and_accepts_positioned_or_wrapped_imag
         OfficeImageDuplicateCommand(image={**image, "assetId": "foreign"})
     with pytest.raises(ValueError):
         OfficeImageDuplicateCommand.model_validate({"image": image, "unexpected": True})
+
+
+def test_eps_page_selection_matches_renderer_crop_and_dpi_cap() -> None:
+    header = b"%!PS-Adobe-3.0 EPSF-3.0\n"
+    high_res = b"%%HiResBoundingBox: -10 10 90.1 60.2\n%%BoundingBox: -10 10 91 61\n"
+    assert eps_raster_profile(header + high_res) == (800, 400, 576.0)
+    trailer = b"%%BoundingBox: (atend)\n%%EndComments\nshowpage\n%%Trailer\n%%BoundingBox: 0 0 12 6\n"
+    assert eps_raster_profile(header + trailer) == (100, 50, 600.0)
+
+
+@pytest.mark.parametrize(
+    "comments",
+    [
+        b"%%BoundingBox: 0 0 8001 1\n",
+        b"%%BoundingBox: 0 0 10 10\n%%BoundingBox: 0 0 20 20\n",
+        b"%%EndComments\nshowpage\n%%BoundingBox: 0 0 10 10\n",
+        b"%%BoundingBox: (atend)\n%%EndComments\nshowpage\n",
+        b"%%BoundingBox: 0 0 100 50\n%%HiResBoundingBox: 0 0 0.1 100\n",
+    ],
+)
+def test_eps_rejects_ambiguous_or_unrepresentable_pages(comments: bytes) -> None:
+    with pytest.raises(ValueError):
+        eps_raster_profile(b"%!PS-Adobe-3.0 EPSF-3.0\n" + comments)

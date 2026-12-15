@@ -2,9 +2,11 @@
 
 import io
 import os
+import shutil
 import struct
 import subprocess
 import sys
+from pathlib import Path
 
 from PIL import Image
 
@@ -24,6 +26,15 @@ def decode(marker: bytes, content: bytes) -> Image.Image:
 
 if os.getuid() != 10001:
     raise RuntimeError("Unexpected decoder identity")
+if shutil.which("gs") or not shutil.which("pscat"):
+    raise RuntimeError("Unexpected EPS backend")
+notices = Path("/usr/share/licenses/pscat")
+for entry in (notices / "pscat-runtime.txt").read_text().splitlines():
+    if not entry.startswith("pscat@") and not any((notices / "crates" / entry.replace("@", "-")).iterdir()):
+        raise RuntimeError("Missing crate notices")
+for notice in ("LICENSE-MIT", "LICENSE-APACHE", "THIRD_PARTY_NOTICES.md", "fonts/LICENSE", "fonts/emoji/LICENSE.md"):
+    if not (notices / notice).stat().st_size:
+        raise RuntimeError("Missing renderer notices")
 pixels = Image.new("RGBA", (3, 1))
 pixels.putdata([(1, 2, 3, 0), (4, 5, 6, 127), (7, 8, 9, 255)])
 buf = io.BytesIO()
@@ -45,4 +56,19 @@ for kind, sample in (
     image = decode(kind, sample)
     if image.getpixel((0, 0))[3] != 0 or image.getpixel((image.width // 2, image.height // 2)) != (255, 0, 0, 255):
         raise RuntimeError("Vector transparency changed")
-print("PNG exact RGBA, EPS and SVG transparency passed")
+eps = b"%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: -20 10 180 110\n%%EndComments\n"
+art = decode(b"E", eps + b"1 0 0 setrgbcolor -20 10 100 100 rectfill showpage\n")
+if art.size != (800, 400) or art.getpixel((200, 200)) != (255, 0, 0, 255) or art.getpixel((600, 200))[3] != 0:
+    raise RuntimeError("Incorrect EPS crop or alpha")
+for program in (
+    b"showpage showpage",
+    b"{} loop",
+    b"(/etc/os-release) (r) file closefile showpage",
+    b"(/tmp/disallowed) (w) file closefile showpage",
+):
+    try:
+        decode(b"E", eps + program + b"\n")
+    except subprocess.CalledProcessError:
+        continue
+    raise RuntimeError("Invalid or unbounded EPS accepted")
+print("PNG, SVG and EPS transparency, crop, page, file access and step limits passed")

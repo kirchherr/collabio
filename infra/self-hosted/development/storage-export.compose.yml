@@ -18,3 +18,18 @@ services:
     security_opt: ["no-new-privileges:true"]
     pids_limit: 8
     mem_limit: 64m
+
+  inotify-check:
+    profiles: ["preflight"]
+    image: python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+    # Match the dev001 k3d server UID. No host paths, engine socket or devices.
+    user: "0:0"
+    entrypoint: ["python", "-I", "-"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 8
+    mem_limit: 64m
+    ulimits:
+      nofile: {soft: 1048576, hard: 1048576}

@@ -1,10 +1,14 @@
 from __future__ import annotations
 
+import ctypes
+import errno
 import json
+import runpy
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from pathlib import Path
 from typing import Literal
+from unittest.mock import Mock, patch
 
 import pytest
 from pydantic import ValidationError
@@ -544,3 +548,37 @@ def test_development_provider_protocol_probe_is_read_only_ephemeral_and_explicit
     assert "delete_attempted == false" in lifecycle
     assert 'start_stack "$@"' in lifecycle
     assert 'stop_stack "$@"' in lifecycle
+
+
+def test_inotify_preflight_checks_only_servers_needing_start() -> None:
+    script = (REPO_ROOT / "tools/self-hosted/provider-dev-stack.sh").read_text()
+    assert 'check_inotify_capacity 3\n  "$K3D" cluster create' in script
+    assert script.count('check_stopped_nodes\n  "$K3D" cluster start') == 2
+    assert "if (( stopped > 0 )); then" in script
+    assert "sysctl -w" not in script
+    probe = (
+        (REPO_ROOT / "infra/self-hosted/development/storage-export.compose.yml").read_text().split("inotify-check:")[1]
+    )
+    assert 'user: "0:0"' in probe and "network_mode: none" in probe and "cap_drop: [ALL]" in probe
+    assert "volumes:" not in probe and "privileged:" not in probe
+
+
+@pytest.mark.parametrize("failure", ["ready", "uid_instance_limit", "inotify_add_watch", "process_fd_limit"])
+def test_probe_distinguishes_instance_watch_and_process_budgets(failure: str) -> None:
+    check = runpy.run_path(str(REPO_ROOT / "tools/self-hosted/inotify_probe.py"))["check_capacity"]
+    libc = Mock()
+    libc.inotify_init1.side_effect = [43, 44, 45] if failure == "ready" else [43, -1]
+    libc.inotify_add_watch.return_value = -1 if failure == "inotify_add_watch" else 1
+    with (
+        patch.object(ctypes, "CDLL", return_value=libc),
+        patch.object(
+            ctypes, "get_errno", return_value=errno.ENOSPC if failure == "inotify_add_watch" else errno.EMFILE
+        ),
+        patch("os.open", return_value=49, side_effect=OSError if failure == "process_fd_limit" else None),
+        patch("os.close") as close,
+    ):
+        result = check(3)
+    assert result["status"] == failure
+    assert result["available_at_least"] == (3 if failure == "ready" else 0 if failure == "inotify_add_watch" else 1)
+    assert close.call_args_list[-1].args == (43,)
+    assert close.call_count == {"ready": 3, "uid_instance_limit": 2}.get(failure, 1)

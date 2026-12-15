@@ -97,17 +97,48 @@ def svg_raster_size(content: bytes) -> tuple[int, int]:
 
 
 def eps_raster_profile(content: bytes) -> tuple[int, int, float]:
-    first_line = content.splitlines()[0] if content else b""
+    first_line = content.partition(b"\n")[0]
     if not first_line.startswith(b"%!PS-Adobe-") or b" EPSF-" not in first_line:
         raise ValueError("Only EPS input is accepted")
-    matches = list(EPS_BOUNDING_BOX.finditer(content))
-    if not matches:
+    # Resolve declared boxes before rendering. Do not let the interpreter fall back to Letter.
+    boxes: dict[bytes, tuple[float, ...]] = {}
+    deferred: set[bytes] = set()
+    in_header = True
+    in_trailer = False
+    for line in io.BytesIO(content):
+        if line.strip() == b"%%Trailer":
+            in_trailer = True
+        if not line.startswith(b"%") or line.strip() == b"%%EndComments":
+            in_header = False
+        key = line.partition(b":")[0]
+        if key not in (b"%%BoundingBox", b"%%HiResBoundingBox"):
+            continue
+        if not in_header and not (in_trailer and key in deferred):
+            continue
+        if key in boxes or (in_header and key in deferred):
+            raise ValueError("Ambiguous EPS bounding box")
+        if in_header and line.partition(b":")[2].strip() == b"(atend)":
+            deferred.add(key)
+            continue
+        match = EPS_BOUNDING_BOX.fullmatch(line)
+        if not match:
+            raise ValueError("Malformed EPS bounding box")
+        boxes[key] = tuple(float(value) for value in match.groups())
+    if not boxes or deferred - boxes.keys():
         raise ValueError("EPS bounding box is required")
-    values = tuple(float(value) for value in matches[-1].groups())
-    width, height = values[2] - values[0], values[3] - values[1]
+    values = boxes.get(b"%%HiResBoundingBox") or boxes[b"%%BoundingBox"]
+    spans = values[2] - values[0], values[3] - values[1]
+    if not all(0.5 <= span <= 8000 for span in spans):
+        raise ValueError("Unsupported EPS page size")
+    # PSCat rounds the EPS crop to whole points before applying the device scale.
+    width, height = (math.floor(span + 0.5) for span in spans)
     output_width, output_height = _bounded_raster_size(width * 2, height * 2, minimum_long_edge=800)
     dpi = min(600.0, output_width * 72.0 / width, output_height * 72.0 / height)
-    return output_width, output_height, dpi
+    # Small artwork reaches the DPI ceiling before filling the target envelope.
+    actual_width = max(1, round(width * dpi / 72))
+    actual_height = max(1, round(height * dpi / 72))
+    image_dimensions(actual_width, actual_height)
+    return actual_width, actual_height, dpi
 
 
 def rasterize_vector(kind: bytes, content: bytes, directory: Path) -> bytes:
@@ -130,18 +161,22 @@ def rasterize_vector(kind: bytes, content: bytes, directory: Path) -> bytes:
         width, height, dpi = eps_raster_profile(content)
         source = directory / "source.eps"
         command = [
-            "/usr/bin/gs",
-            "-q",
-            "-dSAFER",
-            "-dBATCH",
-            "-dNOPAUSE",
-            "-dEPSCrop",
-            "-dFirstPage=1",
-            "-dLastPage=1",
-            "-sDEVICE=pngalpha",
-            "-dBackgroundColor=16#00000000",
-            f"-r{dpi:.6f}",
-            f"-sOutputFile={output}",
+            "/usr/local/bin/pscat",
+            "--confine-reads",
+            "--transparent",
+            "--no-meta",
+            "--max-steps",
+            "2000000",
+            "--max-time",
+            "4",
+            "--max-memory",
+            "128",
+            "--max-pixels",
+            str(MAX_IMAGE_PIXELS),
+            "--dpi",
+            f"{dpi:.6f}",
+            "--png",
+            str(output),
             str(source),
         ]
     source.write_bytes(content)
@@ -156,7 +191,13 @@ def rasterize_vector(kind: bytes, content: bytes, directory: Path) -> bytes:
     )
     if not output.is_file() or not 1 <= output.stat().st_size <= MAX_IMAGE_PIXELS * 4 + 65536:
         raise ValueError("Invalid vector rendition")
-    return output.read_bytes()
+    png = output.read_bytes()
+    if kind == b"E":
+        # The renderer may choose a fallback page or the program may resize the canvas.
+        actual = struct.unpack(">II", png[16:24])
+        if any(abs(size - bound) > 1 for size, bound in zip(actual, (width, height), strict=True)):
+            raise ValueError("Unexpected EPS page size")
+    return png
 
 
 def decode() -> None:

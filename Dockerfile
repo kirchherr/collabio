@@ -79,19 +79,42 @@ USER 10001:10001
 
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
 
+FROM rust:1.94.0-alpine3.23@sha256:ff0adc35894eb79586ce752a1b5a9eadc88b938c56d8f2b4b537b6258ff3fa10 AS eps-renderer
+WORKDIR /build
+ENV CARGO_BUILD_JOBS=2
+ADD --checksum=sha256:fb53604bb3adb21bf08e2ba8277a9b6aa33e3d67345adf53f9889a71b3978cf2 https://static.crates.io/crates/cargo-auditable/cargo-auditable-0.7.8.crate /build/audit.crate
+RUN tar xzf audit.crate && cargo install --locked --path cargo-auditable-0.7.8
+ADD --checksum=sha256:5e6c263d40822daecf2d514506756bf88a538b28b93a010feb9ff8144fb86cfc https://static.crates.io/crates/pscat/pscat-0.8.0.crate /build/pscat.crate
+RUN tar xzf pscat.crate
+WORKDIR /build/pscat-0.8.0
+RUN cargo auditable build --release --locked --no-default-features --bin pscat
+RUN mkdir /notices && cp LICENSE-* THIRD_PARTY_NOTICES.md /notices/ \
+    && find fonts -type f \( -name '*LICENSE*' -o -name 'PROVENANCE.md' \) -exec cp --parents {} /notices/ \;
+# Bind the redistributed notices to the Rust inventory checked against CycloneDX in CI.
+COPY tools/pscat-runtime.txt /notices/
+RUN set -eu; while IFS=@ read -r crate version; do \
+        test "$crate" != pscat || continue; \
+        dest="/notices/crates/$crate-$version"; mkdir -p "$dest"; \
+        for src in "$CARGO_HOME"/registry/src/*/"$crate-$version"; do \
+            find "$src" -maxdepth 1 -type f \( -iname '*licen*' -o -iname 'copying*' -o -iname 'notice*' \) \
+                -exec cp {} "$dest/" \; ; \
+        done; \
+        test -n "$(ls -A "$dest")"; \
+    done < /notices/pscat-runtime.txt
+
 FROM base AS office-image-decoder
 
 COPY requirements-preview.lock .
-ARG GHOSTSCRIPT_VERSION=10.08.0-r0
 ARG PY3_CAIROSVG_VERSION=2.9.0-r0
 RUN apk add --no-cache \
-        "ghostscript=${GHOSTSCRIPT_VERSION}" \
         "py3-cairosvg=${PY3_CAIROSVG_VERSION}" \
     && python -m pip install --require-hashes --requirement requirements-preview.lock \
     && addgroup -S -g 10001 images \
     && adduser -S -D -H -u 10001 -G images images \
     && mkdir -p /run/office-images \
     && chown 10001:10001 /run/office-images
+COPY --from=eps-renderer /build/pscat-0.8.0/target/release/pscat /usr/local/bin/pscat
+COPY --from=eps-renderer /notices/ /usr/share/licenses/pscat/
 COPY --chmod=0444 app/suite/platform/office_image_codec.py app/suite/platform/office_image_worker.py /workspace/app/suite/platform/
 RUN chmod 0555 app app/suite app/suite/platform
 ENV PYTHONPATH=/workspace/app
