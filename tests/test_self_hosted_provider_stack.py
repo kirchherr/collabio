@@ -320,15 +320,20 @@ def test_dev001_provider_cluster_is_pinned_isolated_and_non_destructive() -> Non
     assert "CRYPTSETUP_VERSION=2.8.1-r0" in versions
     assert "EUDEV_VERSION=3.2.14-r6" in versions
     assert "FROM ${ALPINE_BASE_IMAGE} AS storage_runtime" in storage_node
-    assert "FROM ${K3S_BASE_IMAGE}" in storage_node
+    assert "K3S_IMAGE=$K3S_BASE_IMAGE" in versions
     assert '"lvm2=${LVM2_VERSION}"' in storage_node
     assert '"cryptsetup=${CRYPTSETUP_VERSION}"' in storage_node
     assert '"eudev=${EUDEV_VERSION}"' in storage_node
     assert "COPY --from=storage_runtime / /" not in storage_node
-    assert "COPY --from=storage_runtime /lib/ /lib/" in storage_node
-    assert "COPY --from=storage_runtime /usr/lib/ /usr/lib/" in storage_node
-    assert "COPY --from=storage_runtime /usr/bin/ /usr/bin/" not in storage_node
-    assert "/bin/k3d-entrypoint-storage.sh" in storage_node
+    assert "USER 65532:65532" in storage_node
+    assert "COPY --from=storage_runtime /storage.tar /storage.tar" in storage_node
+    assert "FROM ${K3S_BASE_IMAGE}" not in storage_node
+    assert "STORAGE_PAYLOAD_SHA256=" in versions
+    assert "UTIL_LINUX_VERSION=2.41.6-r1" in versions
+    assert ":/opt/collabio-storage.tar:ro" in k3d
+    assert ":/bin/k3d-entrypoint-storage.sh:ro" in k3d
+    assert storage_entrypoint.index("sha256sum -c -") < storage_entrypoint.index("tar -xf")
+    assert 'test "$(printf collabio | xargs printf %s)" = collabio' in storage_entrypoint
     assert "/sbin/udevd --daemon --resolve-names=never" in storage_entrypoint
     assert "--subsystem-match=block" not in storage_entrypoint
     assert 'exec /bin/k3s "$@"' not in storage_entrypoint
@@ -378,13 +383,7 @@ def test_dev001_provider_cluster_is_pinned_isolated_and_non_destructive() -> Non
     assert "sizeLimit: 64Mi" in toolbox
     assert "allowPrivilegeEscalation: false" in toolbox
     assert "secretName: rook-ceph-mon" in toolbox
-    assert trivy_ignore.count("- id:") == 1
-    assert "- id: AVD-DS-0002" in trivy_ignore
-    assert '"infra/self-hosted/development/k3s-storage-node.Dockerfile"' in trivy_ignore
-    assert "expired_at: 2026-12-03" in trivy_ignore
-    assert "nested development host" in trivy_ignore
-    assert "vulnerabilities:" not in trivy_ignore
-    assert "secrets:" not in trivy_ignore
+    assert trivy_ignore.strip() == "misconfigurations: []"
     assert "replicas: 3" in openbao
     assert "tls_disable = 0" in openbao
     assert "storageClass: openbao-independent-rwo" in openbao
@@ -401,8 +400,8 @@ def test_dev001_provider_cluster_is_pinned_isolated_and_non_destructive() -> Non
     assert "docker compose ls" in lifecycle
     assert 'candidate=$(losetup --find | awk "{print \\$1}")' in lifecycle
     assert "--output NAME,BACK-INO,BACK-FILE" in lifecycle
-    assert "build_storage_node_image" in lifecycle
-    assert "image_runtime_fingerprint" in lifecycle
+    assert "prepare_storage_bundle" in lifecycle
+    assert "LEGACY_STORAGE_ID" in lifecycle and ".Image == $id" in lifecycle
     assert "STORAGE_NODE_RUNTIME_FINGERPRINT" in lifecycle
     assert "export COLLABIO_STORAGE_NODE_RUNTIME_FINGERPRINT" in lifecycle
     assert "collabio.io/storage-node-runtime-fingerprint" in lifecycle
@@ -410,8 +409,20 @@ def test_dev001_provider_cluster_is_pinned_isolated_and_non_destructive() -> Non
     assert "verify_storage_node_runtime" in lifecycle
     assert lifecycle.count("initialize_storage_udev_database") == 3
     assert "udevadm trigger --subsystem-match=block --action=add" in lifecycle
-    assert "docker run --rm --network none --entrypoint /bin/sh" in lifecycle
-    assert 'test "$(printf collabio | xargs printf %s)" = collabio' in lifecycle
+    exporter = (development / "storage-export.compose.yml").read_text()
+    assert "docker compose -p collabio" in lifecycle
+    assert "run --rm --pull never --no-deps -T storage-export" in lifecycle
+    assert "udevadm control --timeout=5 --reload" in storage_entrypoint
+    for guard in (
+        'user: "65532:65532"',
+        "network_mode: none",
+        "read_only: true",
+        "cap_drop: [ALL]",
+        "no-new-privileges",
+    ):
+        assert guard in exporter
+    assert lifecycle.count("sha256sum -c -") >= 2
+    assert lifecycle.count(".RW == false") == 2
     assert "bootstrap|reconcile|smoke|backup|protocol-probe|start" in lifecycle
     assert ".provider-runtime" in dockerignore
     assert ".env" in dockerignore

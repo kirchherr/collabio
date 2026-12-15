@@ -24,23 +24,16 @@ from suite.rag.repositories import (
 )
 from suite.rag.source_indexing import FixedSizeTextChunker, PlainTextExtractor
 from suite.storage.s3_compatible_content_store import S3CompatibleSourceObjectContentStore
+from suite.storage.source_access import READABLE_LATEST
 from suite.storage.source_object_storage import PgSourceObjectRepository
 from suite.storage.source_objects import SourceObjectRepository, SourceObjectResolver
 
-_READABLE_SOURCE = """
-WITH latest AS (
-    SELECT DISTINCT ON (object_id) * FROM collabio.source_object_metadata
-    WHERE tenant_id = %(tenant_id)s AND object_id = ANY(%(object_ids)s::text[])
-    ORDER BY object_id, persisted_at_utc DESC, version_id DESC
-)
-SELECT DISTINCT ON (s.object_id) s.* FROM latest AS s
+_READABLE_SOURCE = (
+    "SELECT s.* FROM ("
+    + READABLE_LATEST
+    + """) AS s
 JOIN collabio.embedding_models AS em ON em.embedding_model_id=%(embedding_model_id)s
   AND em.embedding_model_version=%(embedding_model_version)s
-JOIN collabio.tenant_principals AS p ON p.tenant_id=s.tenant_id AND p.user_id=%(user_id)s
-JOIN collabio.tenant_principal_memberships AS tm ON tm.tenant_id=p.tenant_id
-  AND tm.issuer=p.issuer AND tm.subject=p.subject
-JOIN collabio.object_acl_entries AS a ON a.tenant_id=s.tenant_id AND a.object_id=s.object_id
-  AND a.object_type=s.object_type AND a.acl_version=s.acl_version
 WHERE s.object_type='document'
   AND s.parent_object_id IS NULL AND s.thread_id IS NULL
   AND s.lifecycle_state IN ('saved_version','business_record')
@@ -48,27 +41,8 @@ WHERE s.object_type='document'
   AND s.content_byte_length BETWEEN 1 AND 1048576
   AND em.approved_at_utc <= now() AND em.retired_at_utc IS NULL
   AND s.classification=ANY(em.approved_for_data_classes)
-  AND p.status='active' AND tm.status='active' AND a.status='active'
-  AND a.permission IN ('read','write','admin') AND (a.expires_at_utc IS NULL OR a.expires_at_utc>now())
-  AND NOT EXISTS (SELECT 1 FROM collabio.object_acl_entries newer WHERE newer.tenant_id=s.tenant_id
-    AND newer.object_id=s.object_id AND newer.object_type=s.object_type
-    AND newer.acl_version>s.acl_version)
-  AND NOT EXISTS (SELECT 1 FROM collabio.abac_policy_bindings b
-    WHERE b.tenant_id=s.tenant_id AND b.status='active')
-  AND (
-    (a.acl_subject_type='user' AND a.acl_subject_id=p.user_id)
-    OR (a.acl_subject_type='role' AND a.acl_subject_id=ANY(%(roles)s::text[]) AND EXISTS (
-      SELECT 1 FROM collabio.tenant_principal_role_assignments r
-      JOIN collabio.tenant_roles tr USING (tenant_id,role_id)
-      WHERE r.tenant_id=p.tenant_id AND r.issuer=p.issuer AND r.subject=p.subject
-        AND r.role_id=a.acl_subject_id AND r.status='active' AND tr.status='active'))
-    OR (a.acl_subject_type='group' AND EXISTS (
-      SELECT 1 FROM collabio.tenant_principal_group_memberships g
-      JOIN collabio.tenant_groups tg USING (tenant_id,group_id)
-      WHERE g.tenant_id=p.tenant_id AND g.issuer=p.issuer AND g.subject=p.subject
-        AND g.group_id=a.acl_subject_id AND g.status='active' AND tg.status='active'))
-  )
 """
+)
 
 
 class PgAuthorizedChunks:

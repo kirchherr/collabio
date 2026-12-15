@@ -2,10 +2,11 @@
 
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
-REPORTS = ("repository-security.json", "runtime-security.json", "runtime-licenses.json")
+TARGETS = {"runtime", "preview-renderer", "office-image-decoder"}
 FIELDS = {
     "Vulnerabilities": ("VulnerabilityID", "PkgName", "InstalledVersion", "FixedVersion"),
     "Misconfigurations": ("ID", "AVDID"),
@@ -14,16 +15,33 @@ FIELDS = {
 }
 
 
-def export_evidence(source: Path, output: Path) -> None:
+def export_evidence(source: Path, output: Path, target: str) -> None:
+    if target not in TARGETS:
+        raise ValueError("Invalid image target")
+    reports = [f"{target}-security.json", f"{target}-licenses.json"]
+    if target == "runtime":
+        reports.insert(0, "repository-security.json")
     missing = []
     files = []
-    for name in REPORTS:
+    config_id = ""
+    for suffix in ("image-id", "config-id"):
+        image = output / f"{target}.{suffix}"
+        if image.is_file() and re.fullmatch(r"sha256:[a-f0-9]{64}", image.read_text().strip()):
+            files.append(image)
+            if suffix == "config-id":
+                config_id = image.read_text().strip()
+        else:
+            missing.append(image.name)
+    for name in reports:
         raw = source / name
         if not raw.is_file():
             missing.append(name)
             continue
         findings = []
         report = json.loads(raw.read_bytes())
+        if name != "repository-security.json" and report.get("Metadata", {}).get("ImageID") != config_id:
+            missing.append(name)
+            continue
         for result in report["Results"]:
             for kind, fields in FIELDS.items():
                 for item in result.get(kind, []):
@@ -33,8 +51,11 @@ def export_evidence(source: Path, output: Path) -> None:
         path.write_text(json.dumps({"findings": findings}, sort_keys=True) + "\n", encoding="utf-8")
         files.append(path)
 
-    sbom = output / "collabio-runtime.cdx.json"
-    if sbom.is_file() and json.loads(sbom.read_bytes()).get("bomFormat") == "CycloneDX":
+    sbom = output / f"collabio-{target}.cdx.json"
+    document = json.loads(sbom.read_bytes()) if sbom.is_file() else {}
+    properties = document.get("metadata", {}).get("component", {}).get("properties", [])
+    ids = [p.get("value") for p in properties if p.get("name") == "aquasecurity:trivy:ImageID"]
+    if document.get("bomFormat") == "CycloneDX" and document.get("components") and ids == [config_id]:
         files.append(sbom)
     else:
         missing.append(sbom.name)
@@ -46,4 +67,4 @@ def export_evidence(source: Path, output: Path) -> None:
 
 
 if __name__ == "__main__":
-    export_evidence(Path(sys.argv[1]), Path(sys.argv[2]))
+    export_evidence(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3])

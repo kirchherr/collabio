@@ -14,6 +14,7 @@ from suite.ai_control_plane.models import (
 )
 from suite.ai_control_plane.policy import PolicyEngine, PolicyViolation
 from suite.ai_control_plane.registries import InMemoryModelRegistry, InMemoryPromptRegistry
+from suite.llm_gateway.limits import model_slot
 from suite.llm_gateway.providers.base import LLMProvider
 from suite.llm_gateway.providers.ollama import OllamaProvider
 from suite.rag.source_indexing import EmbeddingModelVersion
@@ -39,9 +40,10 @@ class LocalLLMGateway:
         self, text: str, version: EmbeddingModelVersion, user: UserContext, policy: TenantPolicy
     ) -> list[float]:
         provider = self.approved_embedder(version, user, policy, DataClass.AI_PROMPT)
-        vector = provider.embed(
-            model_id=version.embedding_model_id, checksum=version.checksum, dimensions=version.dimensions, text=text
-        )
+        with model_slot(policy):
+            vector = provider.embed(
+                model_id=version.embedding_model_id, checksum=version.checksum, dimensions=version.dimensions, text=text
+            )
         self.audit_logger.record(
             user_context=user,
             event_type="rag.query_embedding",
@@ -95,13 +97,14 @@ class LocalLLMGateway:
         if source_id not in user.readable_object_ids or classification not in version.approved_for_data_classes:
             raise PolicyViolation("Source is unavailable for indexing")
         provider = self.approved_embedder(version, user, policy, classification)
-        vector = provider.embed(
-            model_id=version.embedding_model_id,
-            checksum=version.checksum,
-            dimensions=version.dimensions,
-            text=text,
-            authorize=authorize,
-        )
+        with model_slot(policy):
+            vector = provider.embed(
+                model_id=version.embedding_model_id,
+                checksum=version.checksum,
+                dimensions=version.dimensions,
+                text=text,
+                authorize=authorize,
+            )
         self.audit_logger.record(
             user_context=user,
             event_type="rag.source_embedding",
@@ -126,6 +129,7 @@ class LocalLLMGateway:
         tenant_policy: TenantPolicy,
         sources_text: str = "",
         authorize_context: Callable[[], None] | None = None,
+        revalidate_sources: Callable[[], None] | None = None,
     ) -> InferenceResponse:
         prompt_template = self.prompt_registry.get(request.prompt_template_id)
         model = self.policy_engine.authorize_inference(
@@ -138,14 +142,20 @@ class LocalLLMGateway:
         prompt = prompt_template.template.format(input_text=request.input_text, sources=sources_text)
         if authorize_context is not None and not isinstance(provider, OllamaProvider):
             raise PolicyViolation("Persistent RAG requires a checksum-bound local model")
-        if isinstance(provider, OllamaProvider):
-            if not re.fullmatch(r"sha256:[0-9a-f]{64}", model.checksum):
-                raise PolicyViolation("Ollama requires a checksum-bound model")
-            answer = provider.complete(
-                model_id=model.model_id, prompt=prompt, checksum=model.checksum, authorize=authorize_context
-            )
-        else:
-            answer = provider.complete(model_id=model.model_id, prompt=prompt)
+        with model_slot(tenant_policy):
+            if isinstance(provider, OllamaProvider):
+                if not re.fullmatch(r"sha256:[0-9a-f]{64}", model.checksum):
+                    raise PolicyViolation("Ollama requires a checksum-bound model")
+                answer = provider.complete(
+                    model_id=model.model_id,
+                    prompt=prompt,
+                    checksum=model.checksum,
+                    authorize=authorize_context or revalidate_sources,
+                )
+            else:
+                if revalidate_sources:
+                    revalidate_sources()
+                answer = provider.complete(model_id=model.model_id, prompt=prompt)
         audit_event = self.audit_logger.record(
             user_context=user_context,
             event_type="ai.inference",
@@ -160,6 +170,7 @@ class LocalLLMGateway:
                 "rendered_prompt_hash": stable_hash(prompt),
                 "context_hash": stable_hash(sources_text),
                 "model_checksum": model.checksum,
+                "data_classes": sorted(c.value for c in request.data_classes),
             },
         )
         return InferenceResponse(

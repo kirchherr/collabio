@@ -254,6 +254,14 @@ def test_persistent_rag_api(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> 
                     worker_dsn=env_or_skip("SUITE_WORKER_DATABASE_DSN"),
                 )
 
+            lookup_pending = True
+            direct = client.post(
+                "/v1/ai/inference",
+                headers=headers,
+                json={"input_text": "private text", "model_id": "local-answer", "source_object_ids": [object_id]},
+            )
+            assert direct.status_code == 403 and not lookup_pending and not prompts
+            set_group_active(True)
             revoke_during_embedding = True
             with pytest.raises(PolicyViolation):
                 index("v1")

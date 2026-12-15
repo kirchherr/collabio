@@ -33,7 +33,7 @@ export KUBECONFIG="$KUBECONFIG_PATH"
 K3D="$BIN_DIR/k3d"
 KUBECTL="$BIN_DIR/kubectl"
 HELM="$BIN_DIR/helm"
-STORAGE_NODE_IMAGE_ID=""
+unset COLLABIO_STORAGE_BUNDLE COLLABIO_STORAGE_NODE_RUNTIME_FINGERPRINT
 STORAGE_NODE_RUNTIME_FINGERPRINT=""
 
 die() {
@@ -148,67 +148,52 @@ inspect_shared_docker_state() {
   ss -ltn
 }
 
-image_runtime_fingerprint() {
-  docker image inspect "$1" \
-    | jq -S -c '.[0] | {
-        rootfs_layers: .RootFS.Layers,
-        runtime_config: {
-          cmd: .Config.Cmd,
-          entrypoint: .Config.Entrypoint,
-          env: .Config.Env,
-          labels: .Config.Labels,
-          user: .Config.User,
-          working_dir: .Config.WorkingDir
-        }
-      }' \
-    | sha256sum \
-    | awk '{print $1}'
-}
+prepare_storage_bundle() {
+  # Only a pre-existing, fully pinned three-server cluster may retain the legacy layout.
+  if cluster_exists && [[ "$(docker inspect k3d-collabio-provider-server-0 --format '{{.Image}}')" == "$LEGACY_STORAGE_ID" ]]; then
+    verify_cluster_node_image "$LEGACY_STORAGE_IMAGE" "$LEGACY_STORAGE_ID" "$LEGACY_STORAGE_FINGERPRINT"
+    return
+  fi
 
-build_storage_node_image() {
-  log "building the pinned Collabio k3s storage-node image"
-  docker build --pull=false \
-    --build-arg "K3S_BASE_IMAGE=$K3S_BASE_IMAGE" \
-    --build-arg "ALPINE_BASE_IMAGE=$ALPINE_BASE_IMAGE" \
-    --build-arg "LVM2_VERSION=$LVM2_VERSION" \
-    --build-arg "CRYPTSETUP_VERSION=$CRYPTSETUP_VERSION" \
-    --build-arg "EUDEV_VERSION=$EUDEV_VERSION" \
-    --build-arg "DEVICE_MAPPER_VERSION=$DEVICE_MAPPER_VERSION" \
-    --build-arg "UTIL_LINUX_VERSION=$UTIL_LINUX_VERSION" \
-    --file "$CONFIG_DIR/k3s-storage-node.Dockerfile" \
-    --tag "$K3S_STORAGE_IMAGE" \
-    "$ROOT_DIR"
-  STORAGE_NODE_IMAGE_ID="$(docker image inspect "$K3S_STORAGE_IMAGE" --format '{{.Id}}')"
-  [[ "$STORAGE_NODE_IMAGE_ID" =~ ^sha256:[a-f0-9]{64}$ ]] \
-    || die "invalid storage-node image ID: $STORAGE_NODE_IMAGE_ID"
-  STORAGE_NODE_RUNTIME_FINGERPRINT="$(image_runtime_fingerprint "$K3S_STORAGE_IMAGE")"
-  [[ "$STORAGE_NODE_RUNTIME_FINGERPRINT" =~ ^[a-f0-9]{64}$ ]] \
-    || die "invalid storage-node runtime fingerprint: $STORAGE_NODE_RUNTIME_FINGERPRINT"
+  local hook="$CONFIG_DIR/k3s-storage-entrypoint.sh" bundle staging exporter
+  STORAGE_NODE_RUNTIME_FINGERPRINT="$(printf '%s\n' "$K3S_BASE_IMAGE" "$STORAGE_PAYLOAD_SHA256" \
+    "$(sha256sum < "$hook")" | sha256sum | awk '{print $1}')"
+  bundle="$GENERATED_DIR/storage-$STORAGE_NODE_RUNTIME_FINGERPRINT"
+  if [[ ! -d "$bundle" ]]; then
+    staging="$(mktemp -d "$GENERATED_DIR/.storage.XXXXXXXX")"
+    local -a storage=(docker compose -p collabio --env-file "$CONFIG_DIR/versions.env" -f "$CONFIG_DIR/storage-export.compose.yml")
+    export STORAGE_EXPORT_IMAGE ALPINE_BASE_IMAGE LVM2_VERSION CRYPTSETUP_VERSION EUDEV_VERSION DEVICE_MAPPER_VERSION UTIL_LINUX_VERSION
+    "${storage[@]}" build storage-export
+    exporter="$(docker image inspect "$STORAGE_EXPORT_IMAGE" --format '{{.Id}}')"
+    [[ "$(docker image inspect "$exporter" --format '{{.Config.User}}')" == "65532:65532" ]] \
+      || die "unexpected storage exporter user"
+    "${storage[@]}" run --rm --pull never --no-deps -T storage-export </dev/null > "$staging/storage.tar"
+    printf '%s  %s\n' "$STORAGE_PAYLOAD_SHA256" "$staging/storage.tar" | sha256sum -c -
+    sed "s/@PAYLOAD_SHA256@/$STORAGE_PAYLOAD_SHA256/g" "$hook" > "$staging/entrypoint.sh"
+    chmod 0500 "$staging/entrypoint.sh"
+    mv -T "$staging" "$bundle"
+  fi
+  printf '%s  %s\n' "$STORAGE_PAYLOAD_SHA256" "$bundle/storage.tar" | sha256sum -c -
+  sed "s/@PAYLOAD_SHA256@/$STORAGE_PAYLOAD_SHA256/g" "$hook" | cmp - "$bundle/entrypoint.sh"
+  export COLLABIO_STORAGE_BUNDLE="$bundle"
   export COLLABIO_STORAGE_NODE_RUNTIME_FINGERPRINT="$STORAGE_NODE_RUNTIME_FINGERPRINT"
-  docker run --rm --network none --entrypoint /bin/sh "$K3S_STORAGE_IMAGE" -eu -c '
-    command -v lvm >/dev/null
-    command -v cryptsetup >/dev/null
-    command -v udevadm >/dev/null
-    test -x /sbin/udevd
-    test -x /bin/k3d-entrypoint-storage.sh
-    test "$(printf collabio | xargs printf %s)" = collabio
-  '
+  if cluster_exists; then
+    verify_cluster_node_image "$K3S_IMAGE" "$(docker image inspect "$K3S_IMAGE" --format '{{.Id}}')" "$STORAGE_NODE_RUNTIME_FINGERPRINT"
+  fi
 }
 
 verify_cluster_node_image() {
-  local node actual_image_id actual_image_reference actual_runtime_fingerprint
-  for node in \
-    k3d-collabio-provider-server-0 \
-    k3d-collabio-provider-server-1 \
-    k3d-collabio-provider-server-2; do
-    actual_image_id="$(docker inspect "$node" --format '{{.Image}}')"
-    actual_image_reference="$(docker inspect "$node" --format '{{.Config.Image}}')"
-    actual_runtime_fingerprint="$(docker inspect "$node" \
-      --format '{{index .Config.Labels "collabio.io/storage-node-runtime-fingerprint"}}')"
-    [[ "$actual_image_reference" == "$K3S_STORAGE_IMAGE" ]] \
-      || die "$node uses image reference $actual_image_reference instead of $K3S_STORAGE_IMAGE; reviewed recreation is required"
-    [[ "$actual_runtime_fingerprint" == "$STORAGE_NODE_RUNTIME_FINGERPRINT" ]] \
-      || die "$node runtime fingerprint $actual_runtime_fingerprint does not match reviewed image $STORAGE_NODE_IMAGE_ID fingerprint $STORAGE_NODE_RUNTIME_FINGERPRINT; reviewed recreation is required"
+  local reference="$1" image_id="$2" fingerprint="$3" node
+  for node in k3d-collabio-provider-server-{0,1,2}; do
+    docker inspect "$node" | jq -e --arg ref "$reference" --arg id "$image_id" --arg fp "$fingerprint" \
+      --arg bundle "${COLLABIO_STORAGE_BUNDLE:-}" '
+      .[0] | .Image == $id and .Config.Image == $ref and
+      .Config.Labels["com.collabio.stack"] == "self-hosted-provider-development" and
+      .Config.Labels["collabio.io/storage-node-runtime-fingerprint"] == $fp and
+      ($bundle == "" or
+        (any(.Mounts[]; .Source == ($bundle + "/storage.tar") and .Destination == "/opt/collabio-storage.tar" and .RW == false) and
+         any(.Mounts[]; .Source == ($bundle + "/entrypoint.sh") and .Destination == "/bin/k3d-entrypoint-storage.sh" and .RW == false)))' \
+      >/dev/null || die "$node differs from reviewed storage configuration; reviewed recreation is required"
   done
 }
 
@@ -223,7 +208,6 @@ write_kubeconfig() {
 
 create_cluster() {
   if cluster_exists; then
-    verify_cluster_node_image
     log "k3d cluster already exists"
     write_kubeconfig
     return 0
@@ -234,7 +218,9 @@ create_cluster() {
   fi
 
   log "creating digest-pinned three-server k3d cluster"
+  [[ -n "${COLLABIO_STORAGE_BUNDLE:-}" ]] || die "missing verified storage bundle"
   "$K3D" cluster create --config "$CONFIG_DIR/k3d.yaml"
+  verify_cluster_node_image "$K3S_IMAGE" "$(docker image inspect "$K3S_IMAGE" --format '{{.Id}}')" "$STORAGE_NODE_RUNTIME_FINGERPRINT"
   write_kubeconfig
 }
 
@@ -260,6 +246,7 @@ verify_storage_node_runtime() {
       command -v cryptsetup >/dev/null
       command -v udevadm >/dev/null
       test -S /run/udev/control
+      pidof udevd >/dev/null
     ' || die "storage runtime prerequisites are unavailable in $node"
   done
 }
@@ -869,7 +856,7 @@ bootstrap() {
   prepare_runtime_dirs
   install_tools
   inspect_shared_docker_state
-  build_storage_node_image
+  prepare_storage_bundle
   create_cluster
   wait_for_nodes
   verify_storage_node_runtime
@@ -891,12 +878,11 @@ reconcile() {
   prepare_runtime_dirs
   install_tools
   inspect_shared_docker_state
-  build_storage_node_image
+  prepare_storage_bundle
   cluster_exists || die "cluster $CLUSTER_NAME does not exist; run bootstrap"
   "$K3D" cluster start "$CLUSTER_NAME"
   write_kubeconfig
   wait_for_nodes
-  verify_cluster_node_image
   verify_storage_node_runtime
   initialize_storage_udev_database
   prepare_ceph_devices
@@ -908,9 +894,8 @@ start_stack() {
   prepare_runtime_dirs
   install_tools
   inspect_shared_docker_state
-  build_storage_node_image
+  prepare_storage_bundle
   cluster_exists || die "cluster $CLUSTER_NAME does not exist; run bootstrap"
-  verify_cluster_node_image
   "$K3D" cluster start "$CLUSTER_NAME"
   write_kubeconfig
   log "cluster started; run reconcile to reattach Ceph loop devices and unseal OpenBao"

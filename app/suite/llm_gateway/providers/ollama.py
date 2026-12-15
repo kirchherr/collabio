@@ -1,9 +1,8 @@
 import re
 from collections.abc import Callable
 
-import httpx
-
 from suite.llm_gateway.errors import ModelServiceError
+from suite.llm_gateway.limits import model_deadline
 from suite.llm_gateway.providers.transport import answer_text, request_json
 
 FLOAT32_MAX = 3.4028234663852886e38
@@ -40,16 +39,16 @@ class OllamaProvider:
         # Local Ollama tags are mutable. Check the installed digest before sending user data.
         if not re.fullmatch(r"sha256:[0-9a-f]{64}", checksum):
             raise ModelServiceError("Missing local model digest")
-        with httpx.Client(base_url=self.base_url, timeout=self.timeout_seconds, trust_env=False) as client:
-            installed = request_json(client, "/api/tags").get("models")
-            if not isinstance(installed, list):
-                raise ModelServiceError("Invalid local model inventory")
-            digests = [m.get("digest") for m in installed if isinstance(m, dict) and m.get("name") == model_id]
-            if digests not in ([checksum], [checksum.removeprefix("sha256:")]):
-                raise ModelServiceError("Approved local model is unavailable")
-            if authorize is not None:
-                authorize()
-            payload = request_json(client, path, body={**fields, "model": model_id})
+        deadline = model_deadline(self.timeout_seconds)
+        installed = request_json(self.base_url, "/api/tags", deadline).get("models")
+        if not isinstance(installed, list):
+            raise ModelServiceError("Invalid local model inventory")
+        digests = [m.get("digest") for m in installed if isinstance(m, dict) and m.get("name") == model_id]
+        if digests not in ([checksum], [checksum.removeprefix("sha256:")]):
+            raise ModelServiceError("Approved local model is unavailable")
+        if authorize is not None:
+            authorize()
+        payload = request_json(self.base_url, path, deadline, body={**fields, "model": model_id})
         if payload.get("model") != model_id:
             raise ModelServiceError("Unexpected local model response")
         return payload

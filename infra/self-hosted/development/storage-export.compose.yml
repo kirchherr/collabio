@@ -1,0 +1,20 @@
+services:
+  storage-export:
+    image: ${STORAGE_EXPORT_IMAGE:?}
+    build:
+      context: .
+      dockerfile: k3s-storage-node.Dockerfile
+      args:
+        - ALPINE_BASE_IMAGE
+        - LVM2_VERSION
+        - CRYPTSETUP_VERSION
+        - EUDEV_VERSION
+        - DEVICE_MAPPER_VERSION
+        - UTIL_LINUX_VERSION
+    user: "65532:65532"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 8
+    mem_limit: 64m

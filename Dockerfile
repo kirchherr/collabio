@@ -63,9 +63,9 @@ RUN addgroup -S -g 10001 collabio \
 COPY --from=office-frontend /office-build/dist /opt/collabio-office
 
 COPY --chown=10001:10001 app ./app
-COPY docs/kms_adapter_policy.json docs/legacy_sql_connector_policy.json docs/retention_manifest_policy.json docs/storage_adapter_policy.json ./docs/
-COPY docs/modules/module_implementation_contract.json ./docs/modules/
-COPY docs/operations/backup_failover_policy.json ./docs/operations/
+COPY --chmod=0444 docs/kms_adapter_policy.json docs/legacy_sql_connector_policy.json docs/retention_manifest_policy.json docs/storage_adapter_policy.json ./docs/
+COPY --chmod=0444 docs/modules/module_implementation_contract.json ./docs/modules/
+COPY --chmod=0444 docs/operations/backup_failover_policy.json ./docs/operations/
 COPY --chown=10001:10001 docs/operations/genoffice_evaluation_policy.json ./docs/operations/genoffice_evaluation_policy.json
 COPY --chown=10001:10001 docs/operations/productivity_pilot_policy.json ./docs/operations/productivity_pilot_policy.json
 COPY --chown=10001:10001 infra/self-hosted/provider-stack-policy.json ./infra/self-hosted/provider-stack-policy.json
@@ -91,7 +91,7 @@ RUN apk add --no-cache \
     && adduser -S -D -H -u 10001 -G images images \
     && mkdir -p /run/office-images \
     && chown 10001:10001 /run/office-images
-COPY app/suite/platform/office_image_codec.py app/suite/platform/office_image_worker.py /workspace/app/suite/platform/
+COPY --chmod=0444 app/suite/platform/office_image_codec.py app/suite/platform/office_image_worker.py /workspace/app/suite/platform/
 ENV PYTHONPATH=/workspace/app
 USER 10001:10001
 ENTRYPOINT ["python", "-m", "suite.platform.office_image_worker"]

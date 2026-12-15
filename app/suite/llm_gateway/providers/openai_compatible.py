@@ -1,6 +1,5 @@
-import httpx
-
 from suite.llm_gateway.errors import ModelServiceError
+from suite.llm_gateway.limits import model_deadline
 from suite.llm_gateway.providers.transport import answer_text, request_json
 
 
@@ -10,12 +9,13 @@ class OpenAICompatibleProvider:
         self.timeout_seconds = timeout_seconds
 
     def complete(self, *, model_id: str, prompt: str) -> str:
-        with httpx.Client(base_url=self.base_url, timeout=self.timeout_seconds, trust_env=False) as client:
-            payload = request_json(
-                client,
-                "/chat/completions",
-                body={"model": model_id, "messages": [{"role": "user", "content": prompt}], "stream": False},
-            )
+        deadline = model_deadline(self.timeout_seconds)
+        payload = request_json(
+            self.base_url,
+            "/chat/completions",
+            deadline,
+            body={"model": model_id, "messages": [{"role": "user", "content": prompt}], "stream": False},
+        )
         choices = payload.get("choices")
         if payload.get("model") != model_id or not isinstance(choices, list) or len(choices) != 1:
             raise ModelServiceError("Unexpected chat completion")

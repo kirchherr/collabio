@@ -10,6 +10,12 @@ kubeAPI:
   hostPort: "26443"
 image: ${K3S_IMAGE}
 volumes:
+  - volume: ${COLLABIO_STORAGE_BUNDLE}/storage.tar:/opt/collabio-storage.tar:ro
+    nodeFilters:
+      - server:*
+  - volume: ${COLLABIO_STORAGE_BUNDLE}/entrypoint.sh:/bin/k3d-entrypoint-storage.sh:ro
+    nodeFilters:
+      - server:*
   - volume: ${COLLABIO_PROVIDER_RUNTIME}/nodes/server-0/rook:/var/lib/rook
     nodeFilters:
       - server:0

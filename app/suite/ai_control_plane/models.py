@@ -44,6 +44,8 @@ class UserContext(BaseModel):
 class TenantPolicy(BaseModel):
     tenant_id: str
     ai_enabled: bool = False
+    max_parallel_model_calls: int = Field(default=4, ge=1, le=64, strict=True)
+    model_timeout_seconds: float = Field(default=30.0, gt=0, le=300, allow_inf_nan=False)
     rag_enabled: bool = False
     voice_enabled: bool = False
     external_ai_enabled: bool = False

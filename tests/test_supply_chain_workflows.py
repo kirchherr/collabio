@@ -92,6 +92,10 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     assert '"py3-cairosvg=${PY3_CAIROSVG_VERSION}"' in image_stage
     assert "pip install --require-hashes --requirement requirements-preview.lock" in image_stage
     assert "USER 10001:10001" in image_stage
+    assert "COPY --chmod=0444 app/suite/platform/office_image_codec.py" in image_stage
+    assert "COPY --chmod=0444 docs/kms_adapter_policy.json" in dockerfile
+    assert "COPY --chmod=0444 docs/modules/module_implementation_contract.json" in dockerfile
+    assert "COPY --chmod=0444 docs/operations/backup_failover_policy.json" in dockerfile
     assert "COPY requirements.lock ." in dockerfile
     assert "COPY requirements-dev.lock ." in dockerfile
     assert "COPY requirements-preview.lock ." in dockerfile
@@ -165,8 +169,16 @@ def test_ci_supply_chain_gate_scans_runtime_and_publishes_sbom() -> None:
     assert "sh docker/regenerate-dependency-locks.sh" in workflow
     assert "git diff --exit-code -- requirements.lock requirements-dev.lock requirements-preview.lock" in workflow
     assert "needs: quality" in workflow
-    assert "docker build --provenance=false --target runtime" in workflow
-    assert "Smoke-test non-root runtime" in workflow
+    assert 'docker build --provenance=false --target "${TARGET}"' in workflow
+    assert "target: [runtime, preview-renderer, office-image-decoder]" in workflow
+    assert "fail-fast: false" in workflow
+    assert "needs: [quality, image-checks]" in workflow
+    assert 'test "${{ needs.image-checks.result }}" = success' in workflow
+    assert 'docker save --output "${RUNNER_TEMP}/candidate.tar" "$id"' in workflow
+    assert workflow.count("input: ${{ runner.temp }}/candidate.tar") == 4
+    assert "--engine-self-test" in workflow
+    assert "tools/decoder_image_smoke.py" in workflow
+    assert "artifacts/*.image-id" in workflow
     assert "python -W error - < tools/runtime_image_smoke.py" in workflow
     assert "scanners: vuln,secret,misconfig" in workflow
     assert "scanners: license" in workflow
@@ -175,7 +187,7 @@ def test_ci_supply_chain_gate_scans_runtime_and_publishes_sbom() -> None:
     assert "ignore-unfixed: true" not in workflow
     assert workflow.count("trivyignores: .trivyignore.yaml") == 1
     assert "format: cyclonedx" in workflow
-    assert "artifacts/collabio-runtime.cdx.json" in workflow
+    assert "artifacts/collabio-${{ matrix.target }}.cdx.json" in workflow
     assert "retention-days: 30" in workflow
     assert "TRIVY_VEX:" not in workflow
     assert workflow.count("TRIVY_SHOW_SUPPRESSED:") == 2
@@ -273,6 +285,16 @@ def test_release_subject_requires_matching_push_receipts_and_tested_image() -> N
             publish(*args)
 
 
+def write_scan_fixture(source: Path, output: Path, target: str) -> None:
+    config = "sha256:" + "f" * 64
+    (output / f"{target}.config-id").write_text(config)
+    for kind in ("security", "licenses"):
+        (source / f"{target}-{kind}.json").write_text(json.dumps({"Metadata": {"ImageID": config}, "Results": []}))
+    properties = [{"name": "aquasecurity:trivy:ImageID", "value": config}]
+    sbom = {"bomFormat": "CycloneDX", "components": [{}], "metadata": {"component": {"properties": properties}}}
+    (output / f"collabio-{target}.cdx.json").write_text(json.dumps(sbom))
+
+
 def test_scan_evidence_keeps_identifiers_and_hashes_without_raw_context(tmp_path: Path) -> None:
     export = runpy.run_path(str(REPO_ROOT / "tools/scan_evidence.py"))["export_evidence"]
     output = tmp_path / "out"
@@ -280,14 +302,30 @@ def test_scan_evidence_keeps_identifiers_and_hashes_without_raw_context(tmp_path
     report = {"Results": [{"Target": "source", "Secrets": [{"RuleID": "key", "Match": "private", "Code": "private"}]}]}
     (tmp_path / "repository-security.json").write_text(json.dumps(report))
     with pytest.raises(ValueError, match="Incomplete scan evidence"):
-        export(tmp_path, output)
+        export(tmp_path, output, "runtime")
     summary = (output / "repository-security.json").read_text()
     assert "private" not in summary and '"RuleID": "key"' in summary
-    for filename in ("runtime-security.json", "runtime-licenses.json"):
-        (tmp_path / filename).write_text('{"Results":[]}')
-    (output / "collabio-runtime.cdx.json").write_text('{"bomFormat":"CycloneDX"}')
-    export(tmp_path, output)
-    assert len((output / "SHA256SUMS").read_text().splitlines()) == 4
+    write_scan_fixture(tmp_path, output, "runtime")
+    (output / "runtime.image-id").write_text("sha256:" + "1" * 64)
+    export(tmp_path, output, "runtime")
+    assert len((output / "SHA256SUMS").read_text().splitlines()) == 6
+
+
+@pytest.mark.parametrize("target", ["preview-renderer", "office-image-decoder"])
+def test_image_evidence_requires_own_reports_and_digest(tmp_path: Path, target: str) -> None:
+    export = runpy.run_path(str(REPO_ROOT / "tools/scan_evidence.py"))["export_evidence"]
+    output = tmp_path / "out"
+    output.mkdir()
+    write_scan_fixture(tmp_path, output, target)
+    (output / f"{target}.image-id").write_text("latest")
+    with pytest.raises(ValueError, match="image-id"):
+        export(tmp_path, output, target)
+    (output / f"{target}.image-id").write_text("sha256:" + "a" * 64)
+    export(tmp_path, output, target)
+    assert len((output / "SHA256SUMS").read_text().splitlines()) == 5
+    (output / f"{target}.config-id").write_text("sha256:" + "0" * 64)
+    with pytest.raises(ValueError, match=r"security\.json"):
+        export(tmp_path, output, target)
 
 
 def test_promotion_is_digest_bound_attested_and_environment_protected() -> None:
