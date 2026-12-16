@@ -15,3 +15,6 @@ tar -xOf "$archive" "$config" | sha256sum | awk '{print "sha256:" $1}' > "artifa
 docker run --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
   --memory 128m --pids-limit 8 --rm -i --entrypoint python "$image" -I -B - \
   < tools/image_license_inventory.py > "$RUNNER_TEMP/$target-inventory.json"
+docker run --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+  --memory 192m --pids-limit 8 --rm -i --entrypoint python "$image" -I -B - "$target" \
+  < tools/image_notices.py > "$RUNNER_TEMP/$target-notices.json"

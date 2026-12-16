@@ -1,3 +1,4 @@
+import base64
 import json
 import re
 import runpy
@@ -362,6 +363,21 @@ def write_scan_fixture(source: Path, output: Path, target: str) -> None:
         )
     (source / f"{target}-licenses.json").write_text(json.dumps(report))
     (source / f"{target}-inventory.json").write_text(json.dumps(inventory))
+    files = {
+        "/opt/collabio-office/package-lock.json": '{"packages":{"node_modules/pkg":{"version":"1","license":"MIT"}}}',
+        "/opt/collabio-office/THIRD_PARTY_NOTICES.txt": "pkg@1 (MIT)\nprivate notice",
+        "/usr/share/doc/collabio-libreoffice-headless/CHANGES": "removed libavmediagst.so",
+        "/usr/share/licenses/pscat/THIRD_PARTY_NOTICES.md": "private notice",
+    }
+    capture = {
+        "target": target,
+        "files": {name: base64.b64encode(text.encode()).decode() for name, text in files.items()},
+        "hashes": {name: "f" * 64 for name in ("pscat", "office.bundle.js", "LiberationSansNarrow.ttf")},
+        "python_version": "3.12.16",
+        "python_sha256": "1" * 64,
+        "missing_wheel_notices": [],
+    }
+    (source / f"{target}-notices.json").write_text(json.dumps(capture))
     if target == "office-image-decoder":
         crates = (REPO_ROOT / "tools/pscat-runtime.txt").read_text().splitlines()
         assert "pscat@0.8.0" in crates and "tiny-skia@0.12.0" in crates

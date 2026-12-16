@@ -1,5 +1,6 @@
 """Publish only finding identifiers and locations from the CI scanner's private reports."""
 
+import base64
 import hashlib
 import json
 import re
@@ -87,6 +88,47 @@ def verify_preview_packages(installed: list[dict]) -> None:
             raise ValueError(f"Unexpected preview package: {name}")
 
 
+def distribution_summary(target: str, captured: dict, installed: list[dict]) -> dict:
+    """Summarize bounded, private notice bytes. No notice text goes to CI artifacts."""
+    if target != captured["target"] or not captured["files"]:
+        raise ValueError("Missing or mismatched notice capture")
+    files = {path: base64.b64decode(value, validate=True) for path, value in captured["files"].items()}
+    if any(not data.strip() for data in files.values()):
+        raise ValueError("Empty notice")
+    browser = []
+    hashes = captured["hashes"]
+    if target == "runtime":
+        lock = json.loads(files["/opt/collabio-office/package-lock.json"])
+        lines = set(files["/opt/collabio-office/THIRD_PARTY_NOTICES.txt"].decode().splitlines())
+        for path, pkg in sorted(lock["packages"].items()):
+            if path and not pkg.get("dev") and not pkg.get("optional"):
+                entry = path.split("node_modules/")[-1] + "@" + pkg["version"]
+                if f"{entry} ({pkg['license']})" not in lines:
+                    raise ValueError(f"Missing editor attribution: {entry}")
+                browser.append(entry)
+        if not browser or not hashes.get("office.bundle.js"):
+            raise ValueError("Missing editor inventory")
+    elif target == "preview-renderer":
+        changes = files["/usr/share/doc/collabio-libreoffice-headless/CHANGES"]
+        if b"libavmediagst.so" not in changes or not any("LiberationSansNarrow" in name for name in hashes):
+            raise ValueError("Missing LibreOffice changes or Narrow fonts")
+    elif target == "office-image-decoder" and (
+        "/usr/share/licenses/pscat/THIRD_PARTY_NOTICES.md" not in files or "pscat" not in hashes
+    ):
+        raise ValueError("Missing PSCat notices")
+    return {
+        "hosted": "review_required",
+        "on_premises": "not_authorized",
+        "inventory_sha256": hashlib.sha256(json.dumps(installed, sort_keys=True).encode()).hexdigest(),
+        "notices_sha256": {path: hashlib.sha256(data).hexdigest() for path, data in files.items()},
+        "asset_hashes": hashes,
+        "editor_packages": browser,
+        "missing_wheel_notices": captured["missing_wheel_notices"],
+        "python_version": captured["python_version"],
+        "python_sha256": captured["python_sha256"],
+    }
+
+
 def export_evidence(source: Path, output: Path, target: str) -> None:
     if target not in TARGETS:
         raise ValueError("Invalid image target")
@@ -132,6 +174,8 @@ def export_evidence(source: Path, output: Path, target: str) -> None:
             summary = license_summary(findings, components, installed, config_id)
             if target == "preview-renderer":
                 verify_preview_packages(installed)
+            captured = json.loads((source / f"{target}-notices.json").read_bytes())
+            summary["distribution"] = distribution_summary(target, captured, installed)
         path = output / name
         path.write_text(json.dumps(summary, sort_keys=True) + "\n", encoding="utf-8")
         files.append(path)
