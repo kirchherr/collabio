@@ -1,0 +1,159 @@
+# Eigenbetrieb und spätere Kundenauslieferung
+
+Stand 16. Dezember 2026. Der erste Einsatz ist auf eigener Infrastruktur geplant.
+Die spätere Auslieferung von Images an Kunden ist separat zu bewerten. Dieser
+Ablauf erzeugt interne Prüfunterlagen. Er veröffentlicht keine Inhalte und
+erteilt keine rechtliche oder betriebliche Freigabe.
+
+## Was wird weitergegeben?
+
+| Nutzung | Aktueller Prüfauftrag | Nachweis |
+| --- | --- | --- |
+| Eigener Betrieb | Tatsächlich an Browser gelieferte Bestandteile, ausgegebene Dokumente, Schriftteile und Grafiken prüfen. Rechte für Netzwerkzugriff je Komponente berücksichtigen. | Browserlink »Lizenzen des Editors«, `/office/licenses`, Hash des Editor-Bundles und zugehörige Hinweise. |
+| Betrieb für Dritte | Zusätzlich Vertragspartner, Betreiber, etwaige Kopien bei Dienstleistern, Mandantengrenzen und Zugriff auf Ausgaben dokumentieren. | Freigabe des konkreten Betriebsmodells, der eingesetzten Dienste und der zugänglichen Funktionen. |
+| Installation beim Kunden | Je Produktvariante alle ausgelieferten Images, Installer, Begleitsoftware und Daten erfassen. Quellen, Änderungen, Buildanweisungen, Hinweise und Austauschmöglichkeiten prüfen. | Separat zusammengestelltes und geprüftes Lieferpaket mit Empfängerkreis, Versionsstand, Digests, dokumentierter Lizenzwahl und verantwortlicher Person. |
+
+Bei der Prüfung sind einzelne Bedingungen wichtig. Die [MIT-Lizenz](https://spdx.org/licenses/MIT.html)
+behandelt die Beibehaltung von Urheber- und Lizenzhinweisen. Für veränderte
+AGPL-Programme mit Netzwerkzugriff ist unter anderem [Abschnitt 13](https://spdx.org/licenses/AGPL-3.0-only.html)
+zu prüfen. Das ist eine Prüffrage für den tatsächlichen Betrieb einschließlich
+separater Dienste. Die Nennung ist kein AGPL-Befund für die drei Images.
+
+Für weitergegebene Binärdateien sind beispielsweise die Regeln zu Quelltext
+und Buildskripten in [GPL v2, Abschnitt 3](https://spdx.org/licenses/GPL-2.0-only.html),
+die Vorgaben für kombinierte Werke und Austauschbarkeit in
+[LGPL v2.1, Abschnitt 6](https://spdx.org/licenses/LGPL-2.1.html) und die
+[Hinweise der Mozilla Foundation zur MPL](https://www.mozilla.org/en-US/MPL/2.0/FAQ/)
+relevant. Die Beurteilung hängt vom konkreten Werk und der jeweiligen Fassung ab.
+
+## Automatische Prüfungen
+
+Der PR-Lauf prüft Runtime, Vorschau und Decoder einzeln. Der Tag-Lauf prüft
+die vorgesehenen Veröffentlichungsziele Runtime und Vorschau. Die Sammlung
+erfolgt vor dem Registry-Zugriff über `tools/image_evidence.sh` in den
+eingefrorenen Images ohne Netzwerk. Das Hilfsprogramm `tools/image_notices.py`
+liest Lizenzdateien der installierten Python-Pakete, die Editor-Hinweise,
+die LibreOffice-Änderungsinformationen und die PSCat-Hinweise. Es importiert
+keine der untersuchten Bibliotheken. Die Rohdateien verbleiben im privaten
+Arbeitsverzeichnis. CI speichert im Feld `distribution` der Lizenzberichte
+Hashwerte, Paketnamen, den Nachweis der Editor-Abhängigkeiten und verbleibende
+Prüfpunkte. Fehlende Editor-Einträge oder fehlende Pflichtbeilagen brechen
+die Prüfung ab.
+
+Die Zuordnung der Editor-Komponenten entspricht der Produktionsauswahl im
+Frontend-Build. Die Liste kann auch Pakete umfassen, deren Code der Bundler
+entfernt hat. Die Prüfung kontrolliert die Paketüberschriften. Inhalt,
+Vollständigkeit und anwendbare Varianten der Texte sind separat zu prüfen.
+
+## Interner Nachbau auf dev001
+
+Die Arbeitsstation steuert ausschließlich. Auf dev001 gelten
+`/home/extern/AGENTS.md`, Projekt `collabio`, die Vorprüfungen der laufenden
+Projekte, Container und Ports sowie `build.lock` vor `docker.lock`. Einen
+isolierten Stand des geprüften Commits unterhalb von `/home/extern/collabio`
+verwenden. Der gemeinsame Arbeitsbaum kann separat synchronisierte Änderungen
+enthalten. Keine produktiven Daten, Docker-Sockets, SSH-Verzeichnisse oder
+Zugangsdaten in die Sammler einhängen.
+
+1. Alle drei geprüften Image-IDs und gespeicherten Konfigurationen festhalten.
+   Zu jeder ID die Ausgaben von `tools/image_license_inventory.py` und
+   `tools/image_notices.py IMAGE_NAME` mit dem Python des jeweiligen Images in
+   separaten netzlosen Compose-Läufen erfassen. Als `IMAGE_NAME` jeweils
+   `runtime`, `preview-renderer` oder `office-image-decoder` verwenden.
+   Die Dateien heißen `<Name>-inventory.json` und `<Name>-notices.json`.
+   Die privaten Trivy-Berichte gemäß [Lieferkette](SUPPLY_CHAIN.md) ergänzen.
+   Für jedes Image ein Unterverzeichnis mit dem Image-Namen anlegen, dort
+   `<Name>.image-id`, `<Name>.config-id` und `collabio-<Name>.cdx.json`
+   ablegen und `tools/scan_evidence.py QUELLE ZIEL NAME` im Qualitätscontainer
+   ausführen. Die Datei `SHA256SUMS` je Ziel mit dem vertrauenswürdigen
+   Prüflauf abgleichen. Nur Rohdaten und Berichte desselben Builds verwenden.
+2. Drei private Verzeichnisse mit Modus 0700 für die Nachweise, den Cache
+   und die Ausgabe anlegen. Die folgenden Variablen auf absolute Pfade
+   unterhalb des isolierten Prüfstands setzen. Die Ausgabe muss neu sein.
+   Der Cache darf nur von der prüfenden Person beschreibbar sein. Für den
+   ersten Abruf benötigt der Sammler die Git-Historie von Alpine 3.24.
+   Das Auschecken oder Ausführen von APKBUILD ist nicht erforderlich.
+
+```bash
+export SUITE_RUNTIME_UID="$(id -u)" SUITE_RUNTIME_GID="$(id -g)"
+# REVIEW_ROOT bezeichnet ein neues Verzeichnis unter /home/extern/collabio/tmp
+export DISTRIBUTION_EVIDENCE="$REVIEW_ROOT/scans"
+export DISTRIBUTION_CACHE="$REVIEW_ROOT/cache"
+export DISTRIBUTION_OUTPUT="$REVIEW_ROOT/output"
+review=(docker compose -p collabio -f docker/distribution.compose.yml)
+"${review[@]}" build distribution-fetch
+"${review[@]}" run --rm --no-deps -T distribution-fetch git clone --no-checkout --no-tags \
+    --single-branch --branch 3.24-stable https://github.com/alpinelinux/aports.git /cache/aports
+"${review[@]}" run --rm --no-deps -T distribution-fetch
+sha256sum "$DISTRIBUTION_CACHE/materials/inputs.json"
+```
+
+3. Vor der Offline-Prüfung die Prüfsumme des Index unabhängig im internen
+   Prüfprotokoll sichern und als `INDEX_SHA256` übernehmen. Der netzlose
+   Sammler liest nur verzeichnete Dateien, prüft erneut die Digests und
+   erstellt `review/` im Ausgabeverzeichnis. Bei einem Fehler eine neue
+   Ausgabe verwenden. Ein Teilverzeichnis ohne vollständiges Prüfprotokoll
+   ist kein Nachweis.
+
+```bash
+"${review[@]}" run --rm --no-deps -T distribution-review "$INDEX_SHA256"
+(cd "$DISTRIBUTION_OUTPUT/review" && sha256sum -c SHA256SUMS && sha256sum SHA256SUMS)
+```
+
+4. Die bearbeitbaren Schriftquellen und die verschachtelten Texte für NSPR,
+   NSS und SQLite als getrennte Ergänzung sammeln. Die festgelegten Git-Tags
+   werden gegen die erwarteten Commits geprüft. Die Dateinamen der SFD-Quellen
+   werden mit den Namen der installierten TTF-Dateien verglichen. Die TTF-Bytes
+   müssen in den verifizierten Binärarchiven enthalten sein. Das Ergebnis
+   dokumentiert `rebuilt_fonts_verified: false`, bis ein separater Nachbau
+   nachgewiesen ist.
+
+```bash
+"${review[@]}" run --rm --no-deps -T distribution-fetch python -B \
+    tools/distribution_supplement.py /cache /evidence "$INDEX_SHA256" /cache/supplement
+(cd "$DISTRIBUTION_CACHE/supplement" && sha256sum -c SHA256SUMS && sha256sum SHA256SUMS)
+```
+
+5. Beide Manifest-Hashes getrennt sichern. Die Prüfung beginnt mit
+   `review.json`. `notices.json` ordnet Quelldateien den Originalbytes unter
+   `texts/<SHA-256>` zu. Die Browserhinweise stehen zusätzlich in
+   `EDITOR_NOTICES.txt`. `sources/` enthält Vorlagen, Patches und Archive,
+   `build/` die lokalen Buildanweisungen und Sperrdateien. In `evidence/`
+   liegen die zugehörigen Stücklisten, Paketbestände und bereinigten Berichte.
+   Die Unterlagen intern aufbewahren. Rohberichte, interne Pfade, ungeprüfte
+   Builddateien und kommerzielle Projektbestandteile vor jeder Kundenausgabe
+   gesondert bewerten.
+
+## Grenzen und Entscheidungen vor Kundenauslieferung
+
+- Die Alpine-Rezepte stammen aus den in der installierten Paketdatenbank
+  angegebenen Git-Revisionen. Dateimodi stehen in `git-tree.txt`, Linkziele
+  in `.link-target`. Der Sammler prüft SHA-512-Einträge. Das virtuelle
+  `.python-rundeps` stammt aus dem Python-Basisimage. Den Interpreter erfasst
+  der Sammler über dessen Versions- und SHA-256-Angaben. Das ursprüngliche
+  LibreOffice-APK wird für Alpine 3.24 auf x86_64 gesichert. Änderungen von
+  Architektur oder Zweig erfordern erneute Prüfung.
+- Externe Builddateien können Binärdateien, Testdaten und zusätzliche Pakete
+  enthalten. Die Lieferliste muss aus dem tatsächlichen Lieferumfang abgeleitet
+  werden. Der Textsuchlauf erfasst nur bestimmte Dateinamen auf den obersten
+  zwei Ebenen ausgewählter Tar-Archive. Ein Treffer kann auch nur eine Autorenliste
+  sein. Alle Einträge unter `apk_without_top_level_notice` manuell nachverfolgen.
+- Die Python-Quellarchive sind mit den Projekt-Lockfiles abgeglichen. Der
+  pip-Quellhash ist separat festgelegt. Für psycopg-binary ist das Quellarchiv
+  von psycopg enthalten. Die tatsächlich in Wheels enthaltenen nativen
+  Bibliotheken, insbesondere bei Psycopg und Pillow, einschließlich ihrer
+  Quellen und Hinweise separat abgleichen. Das gilt auch für die gesamte
+  Basisimage-Historie und eingebettete Komponenten.
+- Die npm-Archive sind veröffentlichte Pakete. Die Rust-Archive erfassen
+  den Laufzeitbestand aus PSCat. Bei Bedarf vollständige Entwicklungsquellen,
+  Build-Abhängigkeiten und Wiederherstellung der jeweiligen Umgebung ergänzen.
+- Lizenztexte zu Schriften, Grafiken und Zeichentabellen sowie den Rechten
+  an exportierten Dokumenten anhand der [Schriftprüfung](IMAGE_LICENSE_REVIEW_2026-12-15.md)
+  abnehmen. Insbesondere bei Narrow sind die abweichenden Angaben der
+  Alpine-Deklaration und des beigelegten Originaltexts zu klären.
+- Vor einer Kundeninstallation alle zusätzlichen Dienste, etwa Datenbank,
+  Objektspeicher, Modellserver, Modelle und Hilfscontainer, samt eigenen
+  Vertrags- und Lizenzbedingungen prüfen. Im isolierten Zielsystem einen
+  Wiederaufbau aus den freizugebenden Quellen und die zugesagte Bereitstellung
+  erproben. Verantwortliche Person, Vertriebsform, Zielmarkt, Empfänger,
+  Digest und Entscheidung getrennt dokumentieren.

@@ -4,9 +4,19 @@ Assessment opened 2026-12-07 against the twelve v1 criteria in the [master roadm
 The release decision is **open**. Office development milestone 1087 is accepted. Bind release evidence
 to the candidate commit, OCI digest, deployment configuration and assessment date.
 
+## Hosted deployment and delivery preparation on 2026-12-16
+
+The technical candidate is `9cf7317b`. The operator selected hosted operation
+first. Review the [deployment-specific checklist](DISTRIBUTION_READINESS.md)
+and [distribution evidence](DISTRIBUTION_REVIEW_2026-12-16.md) alongside the
+twelve criteria below. Browser notices, exported documents and the actual
+hosted stack are in scope now. A future customer installation requires its
+own delivery inventory, source and notice checks and a tested rebuild.
+The private archive carries no release authorization.
+
 ## Image licensing and release controls on 2026-12-15
 
-The current candidate is `cc84c359`. Read the [license review](IMAGE_LICENSE_REVIEW_2026-12-15.md)
+The preceding candidate was `cc84c359`. Read the [license review](IMAGE_LICENSE_REVIEW_2026-12-15.md)
 and [development evidence](DEV001_OPERATIONS_LOG.md#2026-12-15-headless-office-and-font-review).
 The static preview now uses the [headless LibreOffice package](SUPPLY_CHAIN.md#headless-libreoffice-package).
 Its CycloneDX inventory fell from 361 to 213 components. The media dependency chains

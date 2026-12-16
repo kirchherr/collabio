@@ -1,6 +1,6 @@
 # Current Project Handoff
 
-Updated: 2026-12-15
+Updated: 2026-12-16
 
 ## Authoritative restart state
 
@@ -8,7 +8,36 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The technical candidate is **`cc84c359`** on `kirchherr/kb-write-unit-of-work`.
+The current technical candidate is **`9cf7317b`** on `kirchherr/kb-write-unit-of-work`.
+The operator selected **hosted use first**. Prepare future customer installations
+separately. Start with the [distribution review](operations/DISTRIBUTION_REVIEW_2026-12-16.md),
+[runbook](operations/DISTRIBUTION_READINESS.md) and
+[dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-16-distribution-review).
+
+The Office sidebar links to the existing local notices endpoint. All 43
+production editor entries matched the served inventory. Desktop and mobile
+Chromium passed. The image checks now bind private captures to the license
+reports. No raw license bodies or source archives were added to CI artifacts.
+The [technical PR run](https://github.com/kirchherr/collabio/actions/runs/49743527654)
+tracks the candidate.
+
+On dev001 the private archive is
+`tmp/distribution-20261216-21874504/internal-review.tar`. The tested source
+tree is under `reviewed/src` in the same directory. The archive has 308
+verified input entries, the 140 Alpine recipes and supplemental editable
+sources for all 38 preview fonts. Keep it internal. The source-to-TTF rebuild,
+native libraries bundled in wheels, full deployment inventory, license
+choices and delivery terms still require review.
+The full dev001 run passed 4,195 tests. The final 51 focused tests include the added supplement case.
+
+No rollout or customer distribution occurred. Keep the existing site and
+approval prerequisites below. The operator's model endpoint and administrator
+work on inotify remain outstanding. Preserve the separately synchronized
+dev001 checkout at `add05b4`.
+
+### Previous headless Office evidence
+
+The previous candidate was **`cc84c359`** on `kirchherr/kb-write-unit-of-work`.
 Start with the [license review](operations/IMAGE_LICENSE_REVIEW_2026-12-15.md),
 [prioritized decisions](operations/GO_LIVE_REVIEW_2026-12-15.md) and
 [dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-15-headless-office-and-font-review).

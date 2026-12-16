@@ -2765,3 +2765,92 @@ its originals. Its SHA-256 is
 `7021d30836c36d6f7ecbabf200dd5c1ca11d4f472651653932c1f0805688989e`.
 Nine original Collabio services remained running and both API health checks
 returned `ok`.
+
+## 2026-12-16 Distribution review
+
+The operator plans hosted use first. Reviewed `9cf7317b` under
+`tmp/distribution-20261216-21874504`. Read the [scope and findings](DISTRIBUTION_REVIEW_2026-12-16.md)
+and [reproduction procedure](DISTRIBUTION_READINESS.md). The existing checkout
+remained at `add05b4`. No shared service was replaced, no tag or promotion
+was created and no customer or tenant was activated.
+
+All operations ran below `/home/extern/collabio` with Compose project
+`collabio`. Preflight covered projects, containers and listening ports.
+The coordination order was `build.lock` then `docker.lock`. Isolated
+`source-git`, `source-fetch`, `source-bundle`, `distribution-fetch` and
+`distribution-review` jobs used private mounts. The input archives and
+metadata were retrieved from public package and project repositories.
+No upstream build recipe or font-generation script ran.
+
+### Image and browser evidence
+
+The candidate images were built from tree `241c707282332d6c171cfe094632b5a182a0b3f2`
+in `images/src`. Later changes affected tooling and tests only. Checked the
+application tree, Dockerfile, relevant locks and LibreOffice transformation
+against the final sources. Trivy used the offline cache and bundled configuration
+checks. All 16 image evidence entries verified. The three image smokes and
+five additional static document preview cases passed.
+
+| Image | Saved configuration SHA-256 | Notice and metadata files |
+| --- | --- | ---: |
+| Runtime | `41220125dfa48ce4de1a3c6f138cef11c74cf563c288d11b0e1e7801a3ab6503` | 47 |
+| Preview | `1dcb01113f28adb2d79a45017d3156f6d7e54fe07612942262d67201174fc86f` | 48 |
+| Decoder | `32dfc05df55a927bb919c67eebb0a715908b437959ec8ba8ef427c41950993de` | 108 |
+
+The image scans returned zero HIGH or CRITICAL vulnerabilities and zero
+CRITICAL license matches. Each image still has six MEDIUM and one LOW
+vulnerability. The existing MEDIUM roadmap identifier match remains in
+source, runtime and preview. The review tooling Dockerfile added one LOW
+healthcheck finding for a one-shot tool. Thresholds were unchanged.
+
+For the two Playwright checks, Compose used `license-office-api` and
+`license-office-browser` on a temporary internal network without published
+ports. The runtime served the actual static Office and notices routes with
+ASGI startup disabled. Desktop and mobile Chromium opened the local text
+in a separate window without an opener. No application workflow requiring
+database startup was exercised in this check. Removed the temporary API and
+the network. The original APIs on 8000 and 42880 returned `ok`.
+
+### Private materials and verification
+
+The first recipe pass exposed single-line checksum blocks, public-key names
+and links. The corrected pass captured all 140 Alpine source recipes and
+verified all 180 external Alpine inputs. Link targets were recorded as data.
+All 308 external input entries verified. The index SHA-256 is
+`34dfd54d36b2f53121956a79ebb4dd39e151616f13680f7c756332eadcd21660`.
+The offline review directory had 1,332 checksummed files. Its manifest SHA-256
+is `7a6f4fdfba2c7e21f875ffddc00e462e7088cabf15a27e1501514d73bbcdc195`.
+The supplementary review matched 38 installed fonts to binary archives
+and same-named source designs. No font rebuild was asserted.
+
+The supplement manifest SHA-256 is
+`e47d9389b35484b31c571de563cee6a5e720cb480784982f09fc9bda4cb7d73f`.
+The supplementary check collected the nested NSPR, NSS and SQLite files.
+Review the five outstanding Alpine attribution cases and the documented
+delivery conditions before customer distribution.
+
+### Tests and cleanup
+
+The full run from tree `becd55b442d492e9e9d638ac7ba644ae2ed02912`
+passed 4,195 tests in 322.86 seconds with the isolated `postgres-test`
+and `rag-test-minio` services. Their ownership was verified before removal.
+The final technical tree `28abe029d9fc59fc8a429e9d67ed3649c7d56eec`
+added the standalone font and nested-text collector and one test. Its 51
+focused tests passed, including the negative cases for notice coverage,
+unsafe archive entries, mismatched source checksums and wrong image IDs.
+The dev001 archive SHA-256 matched
+`778a2fb62033b3a76e0418ce3d9166f0d1bc53b9ef44adcea56d194ce6d99249`.
+The PR run is [49743527654](https://github.com/kirchherr/collabio/actions/runs/49743527654).
+
+Ruff and formatting passed on 1,014 files and Mypy passed on 702 files.
+The final source scan returned eleven LOW and three MEDIUM findings and
+no HIGH or CRITICAL findings. The checks for four Alpine recipe-only or
+data packages found no separate repository-root license file at their
+revisions. The CA archive contains further notices within individual files.
+
+The private combined archive is `tmp/distribution-20261216-21874504/internal-review.tar`
+on dev001, mode 0600, 1,852,344,320 bytes. Both manifests and the archive
+comparison against original files passed. Archive SHA-256
+`e81d30e986d9a0ff1b76115bcb8b3494a7d79eee5241403c5243e14af92d2f38`.
+All nine original services remained running and both API health checks
+returned `ok`. No endpoint, host capacity or production settings changed.

@@ -26,6 +26,16 @@ the runtime container image, CI actions, SBOMs, and tagged release artifacts.
 - Deployment admission and promotion use OCI digests. Mutable registry tags are discovery aliases, never trust anchors.
 - Scan output and SBOMs contain component metadata only. Secrets, credentials, source content, or tenant data must never be added.
 
+## Hosted use and future customer delivery
+
+Start with the [collection runbook](DISTRIBUTION_READINESS.md) and
+[16 December evidence](DISTRIBUTION_REVIEW_2026-12-16.md). The first deployment
+is operator-hosted. Customer delivery requires a separate scope decision.
+The PR and tag jobs bind notice hashes and the browser inventory to the image
+license reports. Keep raw captures and the source cache private. The offline
+review package includes build inputs that may be inappropriate for redistribution.
+The two delivery decisions remain independent of scan severity.
+
 ## Image license review
 
 The [review register](IMAGE_LICENSE_REVIEW_2026-12-15.md) covers the three dev001
