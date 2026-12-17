@@ -8,7 +8,53 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The current technical candidate is **`b00c68b9`** on `kirchherr/kb-write-unit-of-work`.
+The current technical candidate is **`fa330b7f`** on `kirchherr/kb-write-unit-of-work`.
+Start with the [Pillow and font findings](operations/PILLOW_AND_FONTS_2026-12-17.md),
+[repeat procedure](operations/DISTRIBUTION_READINESS.md) and
+[dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-17-pillow-codecs-and-font-sources).
+Keep hosted use first. There is no customer distribution approval.
+
+The two new Office images exclude the seven AVIF and WebP files from
+Pillow. All 28 image layers were checked. Preserve the staged build,
+the exact native file set, the change notice and the original vendor
+license and SBOM. The preview has a separate Alpine libwebp dependency.
+Runtime stays on the preceding image. The isolated decoder passed the
+JPEG orientation, transparency, vector and limit checks. All five
+preview rasters matched. No installed font changed.
+
+The private dev001 root is `tmp/pillow-20261217-98ea5399/release`.
+The tested source tree is in `src/`. Keep `private-review.tar` internal.
+All 4,225 tests passed along with Ruff, formatting, Mypy and both API
+health checks. No HIGH or CRITICAL security findings appeared in the two
+new offline image scans. License findings are a separate inventory.
+The [technical PR run](https://github.com/kirchherr/collabio/actions/runs/50073941513)
+tracks the same candidate separately.
+
+- Use the matching GPL v2 text and exceptions for Narrow in the internal
+  review. Confirm the delivery route and source obligations before shipping.
+  The Mono probe restores all 213 zero advances in each face from SFD.
+  Six outline differences remain in Bold and six in Italic.
+- All 21 TeX Gyre faces now have feature-file matches. For 13 of them
+  Type 1 files supplement the OpenType references. Editable source and
+  reproducible builds remain separate questions.
+- All three image inventories matched for the 202 Alpine file entries
+  under review. Before redistribution confirm the appropriate MIT
+  attributions for alpine-base, alpine-keys and krb5-conf, plus the terms
+  for the installed update-ca-certificates helper built from `update-ca.c`.
+  Do not substitute package maintainers for copyright holders.
+- Retain the earlier private supplements for original wheel and license
+  evidence. Their frozen manifest hashes apply only to their original
+  images. Future investigations of a smaller Pillow build should account
+  for the direct OpenJPEG, TIFF and XCB dependencies of the core extension.
+
+The model endpoint, administrator work on inotify capacity, protected
+environments, representative site load and independent acceptance remain
+open. There was no deployment. Preserve the separately synchronized
+dev001 checkout at `add05b4`.
+
+### Previous embedded materials review
+
+The previous technical candidate was **`b00c68b9`** on `kirchherr/kb-write-unit-of-work`.
 Start with the [embedded materials review](operations/EMBEDDED_MATERIALS_2026-12-17.md),
 [repeat procedure](operations/DISTRIBUTION_READINESS.md) and
 [dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-17-embedded-materials).

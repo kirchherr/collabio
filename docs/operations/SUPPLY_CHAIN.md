@@ -96,13 +96,26 @@ the last approved **distribution**. Obtain matching notices and source materials
 the selected delivery model. Check code, data, fonts, patent terms and exceptions
 separately. The reports carry `review_required`. They cannot record an approval.
 
-The [embedded materials review](EMBEDDED_MATERIALS_2026-12-17.md) adds an
-offline comparison for the frozen image set. Retain the three original
-manifests and the private supplement together. The dynamic library table
-does not cover static codecs. In particular, the Pillow AVIF binary still
-contains AOM, dav1d and libyuv markers. Verify the actual build and license
-texts before choosing a delivery configuration. Keep rebuilt fonts and
-the analysis tools outside the application images.
+The [embedded materials review](EMBEDDED_MATERIALS_2026-12-17.md) found
+AOM, dav1d and libyuv markers inside the original Pillow AVIF library.
+Retain the original manifests and supplement together as baseline evidence.
+
+## Pillow in the two Office images
+
+The [follow-up](PILLOW_AND_FONTS_2026-12-17.md) removes Pillow's AVIF
+and WebP extensions and their five private libraries in a separate build
+stage. The base image for each product stage excludes the original wheel.
+Keep the original vendor SBOM, all notices, the exact wheel and the
+Collabio change notice. The image scan checks the 22 retained binaries.
+The private wheel comparison checks both sides of the transformation.
+Alpine packages have their own inventory. The preview still uses Alpine
+libwebp outside Pillow.
+
+For a version or architecture change, review the new wheel against the
+lock, inspect direct and embedded dependencies and repeat the isolated
+decoder, preview and layer comparisons before updating the two inventory
+digests. Never copy a digest directly from a failed scan into the policy.
+Keep rebuilt fonts and the analysis tools outside application images.
 
 ## Headless LibreOffice package
 

@@ -4,9 +4,20 @@ Assessment opened 2026-12-07 against the twelve v1 criteria in the [master roadm
 The release decision is **open**. Office development milestone 1087 is accepted. Bind release evidence
 to the candidate commit, OCI digest, deployment configuration and assessment date.
 
+## Office codec reduction on 2026-12-17
+
+The current technical candidate is `fa330b7f`. The
+[new image comparison](PILLOW_AND_FONTS_2026-12-17.md) confirms the
+removal of seven Pillow files per Office image, including libavif and
+its embedded codecs. All five preview rasters match the baseline.
+The installed fonts remain unchanged. The source-based Mono trial
+resolves the width discrepancy in memory. Keep the remaining outline,
+license and distribution questions separate from the site acceptance
+criteria. No production rollout or customer distribution occurred.
+
 ## Embedded materials on 2026-12-17
 
-The current technical candidate is `b00c68b9`. The
+The preceding technical candidate was `b00c68b9`. The
 [offline comparison](EMBEDDED_MATERIALS_2026-12-17.md) supplements the same
 product images with file-level evidence for five Alpine source packages,
 41 native files, 38 preview fonts and 36 PSCat fonts. All PSCat references

@@ -153,6 +153,12 @@ sha256sum "$DISTRIBUTION_CACHE/materials/inputs.json"
    Cryptography-Quellstand zu. Hinweise unter `texts/` sind
    Textkandidaten. Auch eine Autorenliste allein kann einen Treffer ergeben.
    Die Original-Wheels gehören ausschließlich in die interne Prüfung.
+   Bei Pillow enthält `removed_from_installation` die sieben im separaten
+   Build entfernten Dateien. Den Hash des Original-Wheels, beide
+   Dateilisten und `PILLOW-CHANGES.txt` zusammen prüfen. Die ursprüngliche
+   Herstellerstückliste erfasst auch die entfernten Dateien. Die
+   [aktualisierte Prüfung](PILLOW_AND_FONTS_2026-12-17.md) beschreibt den
+   Vergleich der Image-Schichten und die Grenzen der Aussage.
 
 6. Die drei Manifest-Hashes getrennt sichern. Die Prüfung beginnt mit
    `review.json`. `notices.json` ordnet Quelldateien den Originalbytes unter
@@ -164,11 +170,70 @@ sha256sum "$DISTRIBUTION_CACHE/materials/inputs.json"
    Builddateien und kommerzielle Projektbestandteile vor jeder Kundenausgabe
    gesondert bewerten.
 
-## Detailprüfung für den Stand vom 17. Dezember
+## Vergleich der reduzierten Office-Images
+
+Für den [Stand nach der Reduktion](PILLOW_AND_FONTS_2026-12-17.md) die
+aktuellen Ausgaben aus den Schritten 3 bis 5 getrennt von älteren
+Beständen unter `review/`, `supplement/` und `wheels/` bereitstellen.
+Die drei Manifest-Hashes vor Beginn mit dem
+[Betriebsprotokoll](DEV001_OPERATIONS_LOG.md#2026-12-17-pillow-codecs-and-font-sources)
+vergleichen. Zum Prüfen aller Schichten das mit der jeweiligen Image-ID
+gesicherte Docker-Archiv verwenden. Jede in `manifest.json` referenzierte
+Schicht separat als Tar-Daten lesen. Für die Dateien unter
+`site-packages/PIL/` und `site-packages/pillow.libs/` die Liste
+gegen `REMOVED` aus `tools/pillow_profile.py` und die aktuelle
+`native_wheels.pillow.binaries`-Erfassung prüfen. Keine Dateien aus
+Schichten ausführen. Ein Vergleich allein mit dem sichtbaren Dateisystem
+würde eine spätere Löschung in einer weiteren Schicht übersehen.
+
+Für die Schriftprobe die drei Referenzen aus `references/` des
+geprüften Privatarchivs verwenden. Der eingehängte Quellbaum und alle
+Eingaben bleiben schreibgeschützt. Im isolierten Checkout auf dev001
+gelten die Koordinationsregeln auch für diese Wiederholung.
+
+```bash
+umask 077
+export SUITE_RUNTIME_UID=$(id -u) SUITE_RUNTIME_GID=$(id -g)
+base=/home/extern/collabio/tmp/pillow-20261217-98ea5399/release
+export MATERIAL_INPUT="$base/out" MATERIAL_EXTRA="$base/out/references"
+export MATERIAL_OUTPUT=$(mktemp -d "$base/font-repeat.XXXXXXXX")
+mat=(docker compose -p collabio -f docker/materials.compose.yml)
+"${mat[@]}" build material-review
+"${mat[@]}" run --rm --no-deps -T --entrypoint /usr/bin/python3 material-review -B - <<'PY'
+import json, sys
+from pathlib import Path
+sys.path.insert(0, "tools")
+from distribution_detail import verify, decoder_fonts
+from distribution_fonts import rebuild
+base, extra, target = Path("/materials"), Path("/extra"), Path("/out")
+index = json.loads(Path("tools/materials-20261217.json").read_bytes())
+for name in ("tex-gyre.zip", "urw.tar.gz", "twemoji.ttf"):
+    verify(extra / name, index[name]["sha256"])
+s = json.loads((base / "supplement/supplement.json").read_bytes())
+if s["images"] != json.loads((base / "review/review.json").read_bytes())["images"]:
+    raise ValueError("Mixed image sets")
+fonts = rebuild(base / "review/sources", base / "supplement", s["fonts"], target / "test-fonts")
+decoder = decoder_fonts(base / "review/sources", extra, fonts)
+if not all(row["identical"] for row in decoder.values()):
+    raise ValueError("Changed decoder fonts")
+report = dict(images=s["images"], preview=fonts, decoder=decoder, status="review_required")
+(target / "fonts.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+PY
+```
+
+In `fonts.json` die Werte von `changed_widths` vor und unter
+`width_trial` nach dem Gegenversuch getrennt bewerten. Der Vergleich
+schreibt den Gegenversuch nur in den Arbeitsspeicher. Die neu erzeugten
+TTF-Dateien unter `test-fonts/` sind die unveränderten Exporte.
+
+## Historische Detailprüfung vor der Reduktion von Pillow
 
 Der [Befund](EMBEDDED_MATERIALS_2026-12-17.md) gilt für die drei im
 [Betriebsprotokoll](DEV001_OPERATIONS_LOG.md#2026-12-17-embedded-materials)
-festgehaltenen Images. Auf dev001 die Koordinationsregeln und
+festgehaltenen Images vor dem Entfernen von AVIF und WebP. Für die
+ursprüngliche Fassung der Messung den Werkzeugstand `b00c68b9` verwenden.
+Die damaligen drei Manifestwerte und 41 nativen Dateien sind absichtlich
+fest vorgegeben. Neuere Nachweise getrennt aufbewahren. Auf dev001 die Koordinationsregeln und
 Sperrreihenfolge einhalten. Als Eingabe die bereits geprüften Verzeichnisse
 `review/`, `supplement/` und `wheels/` verwenden. Die 26 Ergänzungen
 liegen im privaten Archiv unter `detail/sources/`. Vor Wiederverwendung
@@ -238,8 +303,8 @@ hochladen oder in ein Produkt-Image kopieren.
   Build-Abhängigkeiten und Wiederherstellung der jeweiligen Umgebung ergänzen.
 - Lizenztexte zu Schriften, Grafiken und Zeichentabellen sowie den Rechten
   an exportierten Dokumenten anhand der [Schriftprüfung](IMAGE_LICENSE_REVIEW_2026-12-15.md)
-  abnehmen. Insbesondere bei Narrow sind die abweichenden Angaben der
-  Alpine-Deklaration und des beigelegten Originaltexts zu klären.
+  abnehmen. Für Narrow den [Originaltext mit Ausnahmen](PILLOW_AND_FONTS_2026-12-17.md#liberation-sans-narrow)
+  verwenden und den konkreten Lieferweg prüfen.
 - Vor einer Kundeninstallation alle zusätzlichen Dienste, etwa Datenbank,
   Objektspeicher, Modellserver, Modelle und Hilfscontainer, samt eigenen
   Vertrags- und Lizenzbedingungen prüfen. Im isolierten Zielsystem einen

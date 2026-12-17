@@ -3043,3 +3043,74 @@ files and Mypy across 704 source files. Pytest passed all 4,217 tests in
 331.71 seconds. After confirming ownership, only the two temporary test
 services were removed. All nine existing services remained up and both
 APIs on 8000 and 42880 returned `ok`.
+
+## 2026-12-17 Pillow codecs and font sources
+
+The [findings](PILLOW_AND_FONTS_2026-12-17.md) apply to the technical
+tree `e9e271f11601edf965f1e06c1c9b4c3635f369d4`. Its Git archive SHA-256
+was `0a9efdd6ee3c04335283b1b3f8fdce01c1dcb5cc93ea97e46c63a9d69b942c0c`.
+The private path on dev001 is
+`/home/extern/collabio/tmp/pillow-20261217-98ea5399/release`.
+The separate shared checkout was preserved. Used Compose project
+`collabio`, checked projects, containers and listeners, and held
+`build.lock` before `docker.lock`. No new ports were published.
+
+One-off services were `preview-conversion-engine-smoke`, `office-image-decoder`
+without its shared socket mount, `wheel-runtime`, `wheel-preview-renderer`,
+`wheel-office-image-decoder`, `genoffice-worker-image-vulnerability-scan`,
+`distribution-fetch`, `distribution-review`, `material-review` and `quality`.
+The isolated database suite used `postgres-test` and `rag-test-minio`.
+An early checkout with a restrictive umask made the PSCat inventory
+unreadable by the decoder. Re-extracted the isolated source files with
+standard Git permissions inside the private directory and reran the build
+and checks as the original unprivileged user.
+
+| Target | Local image ID (SHA-256) | Config digest (SHA-256) |
+| --- | --- | --- |
+| preview-renderer | `e320b07cadb97d60539d817cf4f52b80765317df97686dff0ce4bc568b8f253e` | `0cf7bdc8d49eafa824357f55bf8eb34d87b3f3d6a5c4021af25fdc063176d3a1` |
+| office-image-decoder | `a235540b7f81893e12d73d003b2d384d4860a2603a4f9c272faed9d8737d4bd9` | `42e1839d0379b00232e47e583e37b2824ed9d72383f493d391cf5c3c9bde452c` |
+
+Both image inventories matched the previous package lists. Offline Trivy
+used the cached database and embedded checks. The two images had zero HIGH
+or CRITICAL security findings. Preview returned seven MEDIUM and one LOW,
+decoder six MEDIUM and one LOW. License rows were 85 HIGH and 31 UNKNOWN
+for preview, 22 HIGH and 14 UNKNOWN for decoder, zero CRITICAL in both.
+Runtime evidence was reused by image identity. JPEG orientation, PNG,
+SVG and EPS, reconstruction with qpdf and pdfinfo and five exact preview
+raster comparisons passed. All 104 focused tests passed.
+
+The source index covered 308 verified inputs, SHA-256
+`5b1b2242fe62f68edec2350e2baf4a2ce51afbfbc1ceecee243b2712bdb90de5`.
+All entries in the following manifests passed.
+
+| Manifest | Entries | SHA-256 |
+| --- | ---: | --- |
+| review | 1,360 | `76eb28cab0311025cbb731da4412b2c583ba42afbb56860236ca728a93f3f467` |
+| supplement | 7 | `481569c9948efe238a5545f15cddc05a9ebce81fe154e2c12b4a7b594e7d54a5` |
+| wheels | 231 | `45fa72c70fb4bc8ebf18c4cc9b7a2daf160c69532dfee74a2000a6a90285e7a6` |
+
+The layer report SHA-256 is
+`aaa649a3202d98224cfffaf5980c1356d2b2dff1d399ef335e6a2f85d1b3066d`.
+The font comparison SHA-256 is
+`e534d824aef14a4eaee302dda306edd9232bea0c4190737226469d403374e5ae`.
+
+All three selected Alpine file inventories have SHA-256
+`51cb00b423fc744fcd6059a8dcd58cb8459a526da36a3476beed7f8fd9b21168`.
+The networkless APK commands reported unavailable online indexes and
+returned the installed contents for all seven packages. The extra MEDIUM
+preview finding is the existing GoCardless pattern match in a dashboard
+guardrail label. No suppression was added.
+
+The top-level manifest SHA-256 is
+`2ca21f7b6bec7d3e8ac249503daf8a37e2a841f2344b39838187b6787ffdd648`.
+The archive `private-review.tar` matched the verified files in `out/`.
+It is mode 0600, 1,958,236,160 bytes, SHA-256
+`d2b94d41db1b8d3893bc34ce72d22432fcad0209e4f6998858dac56345b63421`.
+Keep all original reference material private.
+
+The full quality run on `fa330b7f` passed Ruff, formatting across 1,026
+files and Mypy across 704 files. Pytest passed all 4,225 tests in 322.51
+seconds. After verifying ownership only the test services were removed.
+The nine existing services remained up. Both APIs on 8000 and 42880
+returned `ok`. No host changes, endpoint activation, deployment or
+customer distribution occurred.
