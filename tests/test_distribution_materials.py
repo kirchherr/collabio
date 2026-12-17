@@ -145,3 +145,22 @@ def test_nested_license_requires_regular_text(monkeypatch: pytest.MonkeyPatch, t
     for entry in ("LICENSE", "binary"):
         with pytest.raises(ValueError, match="Unexpected notice"):
             read(path, entry)
+
+
+def test_supplement_uses_only_indexed_recipe(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.syspath_prepend(str(TOOLS))
+    select = runpy.run_path(str(TOOLS / "distribution_supplement.py"))["indexed_archives"]
+    paths = ["apk/sqlite/old/distfiles/src.zip", "apk/sqlite/current/distfiles/src.zip"]
+    for path in paths:
+        (tmp_path / path).parent.mkdir(parents=True)
+        (tmp_path / path).write_bytes(path.encode())
+    item = {"locations": ["unused"], "checksum": hashlib.sha512(paths[1].encode()).hexdigest()}
+    inputs = {paths[1]: item}
+    assert select(tmp_path, inputs, "sqlite") == {"src.zip": tmp_path / paths[1]}
+    with pytest.raises(ValueError, match="Ambiguous"):
+        select(tmp_path, {**inputs, paths[0]: item}, "sqlite")
+    (tmp_path / paths[1]).write_bytes(b"changed")
+    with pytest.raises(ValueError, match="Changed"):
+        select(tmp_path, inputs, "sqlite")
+    with pytest.raises(ValueError, match="Missing"):
+        select(tmp_path, {}, "sqlite")

@@ -8,7 +8,7 @@ import tarfile
 import zipfile
 from pathlib import Path
 
-from distribution_sources import bind_inputs, digest
+from distribution_sources import bind_inputs, digest, filename
 
 # Pin the peeled commits independently of the release tags.
 FONTS = (
@@ -67,6 +67,28 @@ def designs(cache: Path, destination: Path) -> dict:
     return mapping
 
 
+def indexed_archives(root: Path, inputs: dict, name: str) -> dict[str, Path]:
+    """Resolve the current recipe only, even when the cache retains older revisions."""
+    archives = {}
+    revisions = set()
+    for relative, item in inputs.items():
+        if not relative.startswith(f"apk/{name}/") or "locations" not in item:
+            continue
+        _, _, revision, folder, file = relative.split("/")
+        revisions.add(revision)
+        if folder != "distfiles" or len(revisions) != 1:
+            raise ValueError(f"Ambiguous source revision for {name}")
+        path = root / "apk" / filename(name) / filename(revision) / folder / filename(file)
+        if path.is_symlink() or not path.resolve().is_relative_to(root.resolve()):
+            raise ValueError("Invalid Alpine input")
+        if digest(path, "sha512") != item["checksum"]:
+            raise ValueError("Changed Alpine input")
+        archives[file] = path
+    if not archives:
+        raise ValueError(f"Missing indexed archive for {name}")
+    return archives
+
+
 def supplement(cache: Path, scans: Path, index_sha256: str, output: Path) -> None:
     _, captures, configs = bind_inputs(scans)
     root = cache / "materials"
@@ -77,23 +99,17 @@ def supplement(cache: Path, scans: Path, index_sha256: str, output: Path) -> Non
     if configs != index["images"]:
         raise ValueError("Mismatched image configurations")
 
-    def get(name: str, file: str) -> Path:
-        (path,) = root.glob(f"apk/{name}/*/distfiles/{file}")
-        if digest(path, "sha512") != index["inputs"][str(path.relative_to(root))]["checksum"]:
-            raise ValueError("Changed Alpine input")
-        return path
-
     output.mkdir()
     nested = {}
     for name, (file, entry) in NESTED.items():
-        data = read_member(get(name, file), entry)
+        data = read_member(indexed_archives(root, index["inputs"], name)[file], entry)
         (output / f"{name}.txt").write_bytes(data)
         nested[name] = {"archive": file, "member": entry}
     fonts = designs(cache, output)
     binaries = {}
     for name in ("font-dejavu", "font-liberation", "font-liberation-sans-narrow"):
-        for package in (root / "apk" / name).glob("*/distfiles/*"):
-            with tarfile.open(get(name, package.name)) as tar:
+        for package in indexed_archives(root, index["inputs"], name).values():
+            with tarfile.open(package) as tar:
                 for item in tar:
                     if item.isfile() and item.name.endswith(".ttf"):
                         sha = hashlib.file_digest(tar.extractfile(item), "sha256").hexdigest()
