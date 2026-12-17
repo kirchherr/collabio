@@ -2996,3 +2996,50 @@ for Pytest. Only the two owned test services were removed after the
 ownership check. All nine original services remained running and both
 APIs on 8000 and 42880 returned `ok`. No shared application files,
 host settings, tenant data, model endpoint or provider resources changed.
+
+## 2026-12-17 Embedded materials
+
+Follow-up to the wheel review for hosted use and future delivery. See the
+[findings](EMBEDDED_MATERIALS_2026-12-17.md) and
+[repeat procedure](DISTRIBUTION_READINESS.md). All operational work ran on
+dev001 in `/home/extern/collabio`, Compose project `collabio`. The private
+root was `tmp/materials-20261217-87b8f264`. Project, container and listener
+checks preceded service work under `build.lock` then `docker.lock`.
+No new port was published. One-off services included `wheel-apk`,
+`wheel-runtime`, `wheel-preview-renderer`, `wheel-office-image-decoder`,
+`distribution-fetch`, `material-review` and `quality`. The offline
+analysis image uses binutils after the package probe could not resolve
+py3-pyelftools. The product images and the nine original services were
+left in place. The two test services were `postgres-test` and `rag-test-minio`.
+
+The three local image IDs were checked against the earlier verified
+evidence before reading public package files in networkless containers.
+
+| Image | Local image ID (SHA-256) |
+| --- | --- |
+| runtime | `92dee9eef5c9ab5651599d6d20eff314e5df50e2ad13a83ed59b4e256f1536ea` |
+| preview-renderer | `0a6b5d77c8b3e1c04f16060215f603f3c6d70b692e8e086ee15ed37f10622150` |
+| office-image-decoder | `a47d776881015c2a0a62df14d824466d739470200f2c02360b29764458f8f9bc` |
+
+The isolated technical tree `e17a3dec97c66ad3294961c0de17a959cb835d0f`
+was unpacked under `final/src` after verification of the Git archive
+SHA-256 `542dbf367bc1636f26d9c809f1043337e368ef5d8df5e6e3606134d59e639718`.
+The 72 focused tests passed. The review rechecked the three original
+manifests above and 26 supplementary inputs. It examined 41 native files,
+22 Pillow dependency texts, six vendored notices, 24 additional notice
+paths, 38 preview rebuilds, 36 PSCat font references and five Alpine
+source packages. The detailed findings include differences.
+
+All 98 entries of `final/results/detail/SHA256SUMS` passed. Its SHA-256 is
+`280e9cacf72680ef7f0416b36893fd847a10dbfbbbe93509aa6edb1f8a78ba98`.
+The private supplement `final/private-materials.tar` matched the source
+directory, mode 0600, 416,583,680 bytes, SHA-256
+`e0cd1c8b90698f9497037537481e695c3bdc995d34f782e9733af26e909c7514`.
+Retain it with the original `internal-review.tar`. No release, customer
+distribution, host tuning, endpoint change or tenant activation occurred.
+
+The full quality run for `b00c68b9` passed Ruff, formatting across 1,024
+files and Mypy across 704 source files. Pytest passed all 4,217 tests in
+331.71 seconds. After confirming ownership, only the two temporary test
+services were removed. All nine existing services remained up and both
+APIs on 8000 and 42880 returned `ok`.

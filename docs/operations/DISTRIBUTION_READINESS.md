@@ -148,9 +148,9 @@ sha256sum "$DISTRIBUTION_CACHE/materials/inputs.json"
    `native-wheels.json` verknüpft Images, Wheels, Dateihashes, Rust-Archive
    und Hinweisdateien. `vendor-sboms.json` enthält die unbearbeiteten Angaben
    der Hersteller in zusammengefasster JSON-Form. Einzelne Einträge können
-   optional oder nur für den Build erforderlich sein. Die sieben lokalen
-   Rust-Komponenten des geprüften Cryptography-Pakets müssen mit dessen
-   eigenem Quellstand abgeglichen werden. Hinweise unter `texts/` sind
+   optional oder nur für den Build erforderlich sein. Der separate
+   Detailvergleich ordnet die sieben lokalen Rust-Komponenten dem
+   Cryptography-Quellstand zu. Hinweise unter `texts/` sind
    Textkandidaten. Auch eine Autorenliste allein kann einen Treffer ergeben.
    Die Original-Wheels gehören ausschließlich in die interne Prüfung.
 
@@ -163,6 +163,53 @@ sha256sum "$DISTRIBUTION_CACHE/materials/inputs.json"
    Die Unterlagen intern aufbewahren. Rohberichte, interne Pfade, ungeprüfte
    Builddateien und kommerzielle Projektbestandteile vor jeder Kundenausgabe
    gesondert bewerten.
+
+## Detailprüfung für den Stand vom 17. Dezember
+
+Der [Befund](EMBEDDED_MATERIALS_2026-12-17.md) gilt für die drei im
+[Betriebsprotokoll](DEV001_OPERATIONS_LOG.md#2026-12-17-embedded-materials)
+festgehaltenen Images. Auf dev001 die Koordinationsregeln und
+Sperrreihenfolge einhalten. Als Eingabe die bereits geprüften Verzeichnisse
+`review/`, `supplement/` und `wheels/` verwenden. Die 26 Ergänzungen
+liegen im privaten Archiv unter `detail/sources/`. Vor Wiederverwendung
+den Archivhash mit dem Betriebsprotokoll vergleichen. Für eine Wiederholung
+im isolierten Quellbaum mit frischem Ausgabeverzeichnis gilt
+
+```bash
+umask 077
+export SUITE_RUNTIME_UID=$(id -u) SUITE_RUNTIME_GID=$(id -g)
+export MATERIAL_INPUT=/home/extern/collabio/tmp/wheels-20261217-4307aa43/alpine/out
+base=/home/extern/collabio/tmp/materials-20261217-87b8f264
+export MATERIAL_EXTRA="$base/final/results/detail/sources"
+export MATERIAL_OUTPUT=$(mktemp -d "$base/repeat.XXXXXXXX")
+mat=(docker compose -p collabio -f docker/materials.compose.yml)
+"${mat[@]}" build material-review
+"${mat[@]}" run --rm --no-deps -T material-review </dev/null
+(cd "$MATERIAL_OUTPUT/detail" && sha256sum -c SHA256SUMS && sha256sum SHA256SUMS)
+```
+
+Zur erneuten Beschaffung die [Liste](../../tools/materials-20261217.json)
+als Datensatz lesen. Die HTTPS-Dateien über den isolierten
+`distribution-fetch` beziehen. Die Git-Einträge benennen Repository,
+Commit und die Argumente für `git archive` im Tar-Format oder `git show`.
+Keine Befehle aus Datenfeldern ausführen. Für die drei JSON-Dateien die
+Image-ID jeweils mit `review/evidence/<Name>/<Name>.image-id` vergleichen.
+Im unveränderlichen Image über einen eigenen Compose-Einmaldienst mit
+`network_mode: none`, `read_only: true`, `cap_drop: [ALL]` und
+`no-new-privileges` ohne Host-Mounts das Skript
+[`image_alpine_evidence.py`](../../tools/image_alpine_evidence.py) an
+`python -I -B -` übergeben. Nur die Standardausgabe als `<Name>.json` sichern.
+Die drei Erfassungen sind in diesem Stand bytegleich. Die Bindung an
+das jeweilige Image erfolgt bei der Erfassung und über das Eingabemanifest.
+
+Der netzlose Vergleich bindet die drei Manifeste und die Zusatzdateien an
+feste SHA-256-Werte. Bei Abweichungen die Quelle neu bewerten und die
+Prüfung versionieren. Die Berichte in `detail.json` unterscheiden
+Quellkandidaten, Binärvergleiche und Textfunde. Unter `test-fonts/` liegen
+nur Prüfdateien. Ein erfolgreicher Programmlauf kann Schriftabweichungen
+enthalten. Für eine Wiederholung die Messwerte vergleichen, da neu erzeugte
+Dateien von der Buildumgebung abhängen können. Keine Rohdaten in CI
+hochladen oder in ein Produkt-Image kopieren.
 
 ## Grenzen und Entscheidungen vor Kundenauslieferung
 

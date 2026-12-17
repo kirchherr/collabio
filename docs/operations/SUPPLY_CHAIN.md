@@ -96,6 +96,14 @@ the last approved **distribution**. Obtain matching notices and source materials
 the selected delivery model. Check code, data, fonts, patent terms and exceptions
 separately. The reports carry `review_required`. They cannot record an approval.
 
+The [embedded materials review](EMBEDDED_MATERIALS_2026-12-17.md) adds an
+offline comparison for the frozen image set. Retain the three original
+manifests and the private supplement together. The dynamic library table
+does not cover static codecs. In particular, the Pillow AVIF binary still
+contains AOM, dav1d and libyuv markers. Verify the actual build and license
+texts before choosing a delivery configuration. Keep rebuilt fonts and
+the analysis tools outside the application images.
+
 ## Headless LibreOffice package
 
 For the document preview and the LibreOffice fidelity runner, start from the

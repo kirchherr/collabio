@@ -4,9 +4,21 @@ Assessment opened 2026-12-07 against the twelve v1 criteria in the [master roadm
 The release decision is **open**. Office development milestone 1087 is accepted. Bind release evidence
 to the candidate commit, OCI digest, deployment configuration and assessment date.
 
+## Embedded materials on 2026-12-17
+
+The current technical candidate is `b00c68b9`. The
+[offline comparison](EMBEDDED_MATERIALS_2026-12-17.md) supplements the same
+product images with file-level evidence for five Alpine source packages,
+41 native files, 38 preview fonts and 36 PSCat fonts. All PSCat references
+matched. The four Liberation Mono rebuilds differ in character advances.
+Keep the installed fonts. The AVIF binary retains embedded codec markers.
+Source candidates, matching files and notices do not establish full build
+provenance or delivery rights. Hosted acceptance and later customer
+distribution remain separate decisions.
+
 ## Native client review on 2026-12-17
 
-The current technical candidate is `59fbc068`, including the BusyBox and
+The previous technical candidate was `59fbc068`, including the BusyBox and
 SQLite package refresh in `f8db3621` and the corrected source selection
 for reused caches. The [wheel comparison](NATIVE_WHEEL_REVIEW_2026-12-17.md)
 shows why the PostgreSQL client now uses Alpine libpq 18.7. The previous

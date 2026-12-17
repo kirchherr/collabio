@@ -8,7 +8,43 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The current technical candidate is **`59fbc068`** on `kirchherr/kb-write-unit-of-work`.
+The current technical candidate is **`b00c68b9`** on `kirchherr/kb-write-unit-of-work`.
+Start with the [embedded materials review](operations/EMBEDDED_MATERIALS_2026-12-17.md),
+[repeat procedure](operations/DISTRIBUTION_READINESS.md) and
+[dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-17-embedded-materials).
+The product images are unchanged. Keep hosted use first. There is no
+customer distribution approval.
+
+The private supplement is `tmp/materials-20261217-87b8f264/final/private-materials.tar`
+on dev001. Keep it together with the preceding `internal-review.tar` below.
+All 98 entries passed verification. The technical tree is under `final/src`.
+The material comparison is intentionally pinned to this image set.
+On dev001 all 4,217 tests passed, including the ten new material tests.
+Ruff, formatting, Mypy and both API health checks passed.
+The [technical PR run](https://github.com/kirchherr/collabio/actions/runs/50063674871)
+tracks the same commit separately.
+
+- All five Alpine origins are mapped for the selected files. Confirm the
+  missing MIT attributions for alpine-base, alpine-keys and krb5-conf.
+  Review remaining baselayout files and the CA helper delivery scope.
+- All 36 PSCat font files matched reference binaries. The CTAN archive
+  contains eight of the 21 corresponding SFD/FEA pairs. All 38 preview
+  rebuilds retained Unicode coverage. None were byte-identical.
+  Preserve installed fonts. Investigate the 213 differing advances in
+  each Liberation Mono face and resolve the Narrow terms before delivery.
+- The Pillow AVIF binary still carries AOM, dav1d and libyuv markers.
+  Check any reduced codec build with the isolated decoder and preview
+  corpus before changing the product. Verify static build inputs, GCC
+  patches, notices and patent terms. Seven local Cryptography workspace
+  entries and the OpenSSL source digest matched the vendor inventory.
+
+The model endpoint, administrator work on inotify capacity, protected
+environments, target load and independent acceptance remain open. No
+deployment occurred. Preserve the separately synchronized dev001 checkout.
+
+### Previous native client review
+
+The previous technical candidate was **`59fbc068`** on `kirchherr/kb-write-unit-of-work`.
 Start with the [native wheel comparison](operations/NATIVE_WHEEL_REVIEW_2026-12-17.md),
 [reproduction instructions](operations/DISTRIBUTION_READINESS.md) and
 [dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-17-native-wheels-and-system-libpq).
@@ -26,9 +62,8 @@ to the 3.3.10 binary wheel still loaded 3.5.7. Do not silently restore either.
 The decoder shares the updated base packages but has no PostgreSQL client.
 All five synthetic preview raster hashes matched.
 The new comparison verified nine native wheels, 41 distinct native files
-and 141 Rust registry archives. Check the remaining native and static
-components, especially Pillow, the Cryptography build, font rebuilds and
-the five remaining Alpine cases before delivery. Retain the hosted site
+and 141 Rust registry archives. The later material comparison above
+supersedes the corresponding follow-up list. Retain the hosted site
 and ownership requirements below.
 
 The isolated technical tree is under
