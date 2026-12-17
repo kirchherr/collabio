@@ -88,6 +88,28 @@ def verify_preview_packages(installed: list[dict]) -> None:
             raise ValueError(f"Unexpected preview package: {name}")
 
 
+def wheel_summary(wheels: dict, installed: list[dict]) -> dict:
+    versions = {p["name"]: p["version"] for p in installed if p["ecosystem"] == "pypi"}
+    if "psycopg-binary" in versions or "psycopg-c" in versions:
+        raise ValueError("Unexpected native Psycopg distribution")
+    if "psycopg" in versions and not any(p["ecosystem"] == "apk" and p["name"] == "libpq" for p in installed):
+        raise ValueError("Missing system libpq")
+    for name in {"pillow", "cryptography"} & versions.keys():
+        if name not in wheels or not any(".dist-info/sboms/" in path for path in wheels[name]["metadata"]):
+            raise ValueError(f"Missing native wheel evidence for {name}")
+    for name, item in wheels.items():
+        if name not in versions or versions[name] != item["version"] or not item["binaries"]:
+            raise ValueError("Unexpected native wheel")
+        hashes = [*item["binaries"].values(), *item["metadata"].values()]
+        if not all(re.fullmatch("[a-f0-9]{64}", sha) for sha in hashes):
+            raise ValueError("Invalid wheel digest")
+    return {
+        "sha256": hashlib.sha256(json.dumps(wheels, sort_keys=True).encode()).hexdigest(),
+        "packages": len(wheels),
+        "native_files": sum(len(w["binaries"]) for w in wheels.values()),
+    }
+
+
 def distribution_summary(target: str, captured: dict, installed: list[dict]) -> dict:
     """Summarize bounded, private notice bytes. No notice text goes to CI artifacts."""
     if target != captured["target"] or not captured["files"]:
@@ -97,6 +119,12 @@ def distribution_summary(target: str, captured: dict, installed: list[dict]) -> 
         raise ValueError("Empty notice")
     browser = []
     hashes = captured["hashes"]
+    if any(p["name"] == "psycopg" for p in installed):
+        loader = hashes.get("psycopg/pq/misc.py", "")
+        changes = files.get("/usr/share/doc/collabio-psycopg/CHANGES", b"")
+        expected = f"Installed SHA256 {loader}".encode()
+        if not re.fullmatch("[a-f0-9]{64}", loader) or expected not in changes.splitlines():
+            raise ValueError("Missing or inconsistent Psycopg change notice")
     if target == "runtime":
         lock = json.loads(files["/opt/collabio-office/package-lock.json"])
         lines = set(files["/opt/collabio-office/THIRD_PARTY_NOTICES.txt"].decode().splitlines())
@@ -124,6 +152,7 @@ def distribution_summary(target: str, captured: dict, installed: list[dict]) -> 
         "asset_hashes": hashes,
         "editor_packages": browser,
         "missing_wheel_notices": captured["missing_wheel_notices"],
+        "native_wheels": wheel_summary(captured["native_wheels"], installed),
         "python_version": captured["python_version"],
         "python_sha256": captured["python_sha256"],
     }

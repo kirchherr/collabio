@@ -32,8 +32,12 @@ RUN apk add --no-cache \
 WORKDIR /workspace
 
 FROM python-base AS base
+ARG LIBPQ_VERSION=18.7-r0
+RUN apk add --no-cache "libpq=${LIBPQ_VERSION}"
 COPY requirements.lock .
 RUN python -m pip install --require-hashes --requirement requirements.lock
+RUN --network=none --mount=type=bind,source=tools/bind_system_libpq.py,target=/bind_system_libpq.py \
+    python -I -B /bind_system_libpq.py && python -I -B -c 'import psycopg'
 
 FROM base AS dev
 

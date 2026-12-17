@@ -376,6 +376,7 @@ def write_scan_fixture(source: Path, output: Path, target: str) -> None:
         "python_version": "3.12.16",
         "python_sha256": "1" * 64,
         "missing_wheel_notices": [],
+        "native_wheels": {},
     }
     (source / f"{target}-notices.json").write_text(json.dumps(capture))
     if target == "office-image-decoder":

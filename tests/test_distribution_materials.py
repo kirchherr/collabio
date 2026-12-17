@@ -32,11 +32,12 @@ def test_hosted_editor_requires_attribution_without_exporting_text(collector: di
         "/opt/collabio-office/package-lock.json": base64.b64encode(json.dumps(lock).encode()).decode(),
         "/opt/collabio-office/THIRD_PARTY_NOTICES.txt": base64.b64encode(b"demo@1 (MIT)\nprivate-text").decode(),
     }
-    captured = {
+    captured: dict = {
         "target": "runtime",
         "files": files,
         "hashes": {"office.bundle.js": "a" * 64},
         "missing_wheel_notices": [],
+        "native_wheels": {},
         "python_version": "3.12.16",
         "python_sha256": "f" * 64,
     }
@@ -45,6 +46,19 @@ def test_hosted_editor_requires_attribution_without_exporting_text(collector: di
     assert result["editor_packages"] == ["demo@1"]
     assert result["hosted"] == "review_required" and result["on_premises"] == "not_authorized"
     assert "private-text" not in json.dumps(result)
+    packages = [
+        {"name": "psycopg", "ecosystem": "pypi", "version": "3.3.10"},
+        {"name": "libpq", "ecosystem": "apk", "version": "18.7-r0"},
+    ]
+    with pytest.raises(ValueError, match="change notice"):
+        summary("runtime", captured, packages)
+    captured["hashes"]["psycopg/pq/misc.py"] = "b" * 64
+    change = "/usr/share/doc/collabio-psycopg/CHANGES"
+    files[change] = base64.b64encode(b"Installed SHA256 " + b"b" * 64).decode()
+    assert change in summary("runtime", captured, packages)["notices_sha256"]
+    captured["hashes"]["psycopg/pq/misc.py"] = "c" * 64
+    with pytest.raises(ValueError, match="change notice"):
+        summary("runtime", captured, packages)
     with pytest.raises(ValueError, match="mismatched"):
         summary("office-image-decoder", captured, [])
     files["/opt/collabio-office/THIRD_PARTY_NOTICES.txt"] = base64.b64encode(b"demo@2 (MIT)").decode()

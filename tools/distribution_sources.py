@@ -155,25 +155,28 @@ def download_all(root: Path, inputs: list[tuple]) -> None:
         raise ValueError("Source collection incomplete")
 
 
-def python_inputs(packages: list[dict], project: Path) -> list[tuple]:
+def python_pins(project: Path) -> dict[tuple[str, str], set[str]]:
     hashes: dict[tuple[str, str], set[str]] = {}
     for lock in ["requirements.lock", "requirements-preview.lock", "requirements-decoder.lock"]:
         for line in (project / lock).read_text().replace("\\\n", "").splitlines():
             if "==" in line and not line.startswith((" ", "#")):
                 name, version = line.split()[0].split("==")
                 hashes.setdefault((name, version), set()).update(re.findall("sha256:([a-f0-9]{64})", line))
+    return hashes
+
+
+def python_inputs(packages: list[dict], project: Path) -> list[tuple]:
+    hashes = python_pins(project)
     names = {(p["name"], p["version"]) for p in packages if p["ecosystem"] == "pypi"}
 
     def resolve(key: tuple[str, str]) -> tuple:
         name, version = key
-        # psycopg-binary is a wheel-only distribution built from psycopg.
-        source = "psycopg" if name == "psycopg-binary" else name
-        url = f"https://pypi.org/pypi/{filename(source)}/{filename(version)}/json"
+        url = f"https://pypi.org/pypi/{filename(name)}/{filename(version)}/json"
         with request(url) as response:
             meta = json.load(response)
         (item,) = [row for row in meta["urls"] if row["packagetype"] == "sdist"]
         sha = item["digests"]["sha256"]
-        if sha not in hashes.get((source, version), set()) and (source, version, sha) != PIP:
+        if sha not in hashes.get((name, version), set()) and (name, version, sha) != PIP:
             raise ValueError(f"Unpinned source: {name} {version}")
         return Path("pypi") / name / filename(item["filename"]), [checked_url(item["url"])], sha
 

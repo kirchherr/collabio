@@ -108,6 +108,7 @@ def assemble(project: Path, scans: Path, cache: Path, output: Path, index_sha256
     for entry in (
         "Dockerfile",
         "tools/build_headless_office.py",
+        "tools/bind_system_libpq.py",
         "tools/pscat-runtime.txt",
         "requirements.lock",
         "requirements-preview.lock",
@@ -128,7 +129,7 @@ def assemble(project: Path, scans: Path, cache: Path, output: Path, index_sha256
             "Delivery scope and owners, service infrastructure and separately installed components",
             "Editor notices and rights to generated documents and embedded assets",
             "Alpine recipes, build scripts, toolchain, font sources and local LibreOffice modifications",
-            "Bundled native libraries in wheels including psycopg-binary and Pillow",
+            "Compare the separate native wheel report, Pillow libraries and system libpq sources",
             "Source completeness, license choices, relinking and downstream terms",
         ],
     }

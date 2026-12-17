@@ -3,6 +3,8 @@
 import os
 from pathlib import Path
 
+import psycopg
+
 import main
 from suite.ai_control_plane.models import UserContext
 from suite.kms.adapter import load_kms_adapter_policy
@@ -16,6 +18,10 @@ from suite.storage.adapter_policy import load_storage_adapter_policy
 from suite.storage.retention import load_retention_manifest_policy
 
 assert os.geteuid() == 10001
+assert psycopg.pq.__impl__ == "python"
+assert psycopg.pq.version() == 180007
+loaded = Path("/proc/self/maps").read_text()
+assert "/usr/lib/libpq.so." in loaded and "psycopg_binary.libs/" not in loaded
 assert main.app is not None
 load_kms_adapter_policy(Path("docs/kms_adapter_policy.json"))
 load_storage_adapter_policy(Path("docs/storage_adapter_policy.json"))
