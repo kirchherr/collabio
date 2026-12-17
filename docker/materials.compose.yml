@@ -1,0 +1,24 @@
+# Internal offline evidence only. No package or source installation from the review directory.
+services:
+  material-review:
+    build:
+      context: .
+      dockerfile: materials.Dockerfile
+    user: "${SUITE_RUNTIME_UID:-1000}:${SUITE_RUNTIME_GID:-1000}"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 24
+    cpus: 2
+    mem_limit: 1536m
+    environment:
+      HOME: /tmp
+      SOURCE_DATE_EPOCH: "1609459200"
+    tmpfs: ["/tmp:size=512m,noexec,nosuid,nodev"]
+    volumes:
+      - ../tools:/work/tools:ro
+      - ${MATERIAL_INPUT:?private review}:/materials:ro
+      - ${MATERIAL_EXTRA:?verified supplements}:/extra:ro
+      - ${MATERIAL_OUTPUT:?new output}:/out
+    entrypoint: ["/usr/bin/python3", "-B", "tools/distribution_detail.py"]
