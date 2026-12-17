@@ -31,10 +31,49 @@ the runtime container image, CI actions, SBOMs, and tagged release artifacts.
 Start with the [collection runbook](DISTRIBUTION_READINESS.md) and
 [16 December evidence](DISTRIBUTION_REVIEW_2026-12-16.md). The first deployment
 is operator-hosted. Customer delivery requires a separate scope decision.
-The PR and tag jobs bind notice hashes and the browser inventory to the image
-license reports. Keep raw captures and the source cache private. The offline
+The PR and tag jobs bind notice hashes, the browser inventory and a digest
+of each native wheel inventory to the image license reports. Keep raw
+captures and the source cache private. The offline
 review package includes build inputs that may be inappropriate for redistribution.
 The two delivery decisions remain independent of scan severity.
+
+### Native Python wheels
+
+The inventory covers the Linux platform package directory in each frozen
+image. It checks SHA-256 values against installed RECORD entries, including
+extension modules, private shared libraries and embedded SBOMs. The separate
+offline comparison in [the runbook](DISTRIBUTION_READINESS.md) requires the
+same set of files and digests in the original wheels verified against the
+project locks. It also checks the sources for registry crates referenced in
+the vendor CycloneDX component lists. Preserve the private reports for each
+build. A matching wheel digest does not establish source completeness.
+
+The package-level Trivy jobs exclude nested SBOM files. An Alpine package
+update alone cannot demonstrate that a Python wheel uses the same library
+version. Review independently bundled copies, statically linked components
+and build-only dependencies separately. Check the actual libraries loaded
+by database clients after a change to Psycopg or its base image.
+
+### PostgreSQL client on Alpine
+
+The application, preview and quality stages share the pure Python package
+`psycopg==3.3.10` and Alpine `libpq=18.7-r0`. The decoder derives directly
+from the Python base and does not receive this client. The
+[upstream loader](https://github.com/psycopg/psycopg/blob/3.3.10/psycopg/psycopg/pq/misc.py)
+uses automatic discovery. In this Alpine image discovery returned no path.
+The [build step](../../tools/bind_system_libpq.py) changes the Linux lookup
+to the absolute path `/usr/lib/libpq.so.5` without altering other packages.
+It checks the original file digest and RECORD entry, adds a dated change
+comment, updates the installed RECORD and writes the two file hashes to
+`/usr/share/doc/collabio-psycopg/CHANGES`. Preserve the original license,
+source and transformation in any review of this modified library.
+
+For an upgrade, review the new loader and package versions before changing
+the pins. Run the networkless import during build, the packaged smoke check
+and the database workload. The smoke check verifies the implementation,
+client version and loaded system path. The image checks also reject a
+reintroduced binary or C distribution, missing Alpine client package or
+inconsistent change notice. Review all image inventories after rebuilding.
 
 ## Image license review
 

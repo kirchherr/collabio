@@ -1,6 +1,6 @@
 # Current Project Handoff
 
-Updated: 2026-12-16
+Updated: 2026-12-17
 
 ## Authoritative restart state
 
@@ -8,7 +8,45 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The current technical candidate is **`9cf7317b`** on `kirchherr/kb-write-unit-of-work`.
+The current technical candidate is **`59fbc068`** on `kirchherr/kb-write-unit-of-work`.
+Start with the [native wheel comparison](operations/NATIVE_WHEEL_REVIEW_2026-12-17.md),
+[reproduction instructions](operations/DISTRIBUTION_READINESS.md) and
+[dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-17-native-wheels-and-system-libpq).
+The [image PR run](https://github.com/kirchherr/collabio/actions/runs/50047822631)
+passed all five jobs on `f8db3621` after refreshing the BusyBox and SQLite
+pins from `db4d4370`. The [collector follow-up](https://github.com/kirchherr/collabio/actions/runs/50051070055)
+only changes the selection of indexed Alpine inputs and its regression test.
+
+Keep hosted operation first. The system client replaces the bundled
+Psycopg binary distribution in runtime and preview. Psycopg 3.3.10 now
+loads Alpine libpq 18.7 and the system OpenSSL 3.5.10. Preserve the
+[documented loader change](operations/SUPPLY_CHAIN.md#postgresql-client-on-alpine).
+The earlier binary wheel loaded OpenSSL 3.5.5, and an isolated upgrade
+to the 3.3.10 binary wheel still loaded 3.5.7. Do not silently restore either.
+The decoder shares the updated base packages but has no PostgreSQL client.
+All five synthetic preview raster hashes matched.
+The new comparison verified nine native wheels, 41 distinct native files
+and 141 Rust registry archives. Check the remaining native and static
+components, especially Pillow, the Cryptography build, font rebuilds and
+the five remaining Alpine cases before delivery. Retain the hosted site
+and ownership requirements below.
+
+The isolated technical tree is under
+`tmp/wheels-20261217-4307aa43/index/src` on dev001. The internal review
+archive is `tmp/wheels-20261217-4307aa43/alpine/internal-review.tar`.
+It contains the image evidence and all three verified manifests. The
+Psycopg transformation reproduced the installed module from the source
+archive. The final dev001 run passed 4,207 tests, Ruff, formatting and
+Mypy. All 300 synthetic requests passed, with a higher median for
+authorized search and RAG than the previous sample. Validate the Python
+client under site load. The model
+endpoint, host inotify capacity, protected environments and independent
+acceptance remain open. No tenant activation, deployment or customer
+distribution occurred. Preserve the working checkout at `add05b4`.
+
+### Previous hosted distribution review
+
+The preceding technical candidate was **`9cf7317b`** on `kirchherr/kb-write-unit-of-work`.
 The operator selected **hosted use first**. Prepare future customer installations
 separately. Start with the [distribution review](operations/DISTRIBUTION_REVIEW_2026-12-16.md),
 [runbook](operations/DISTRIBUTION_READINESS.md) and

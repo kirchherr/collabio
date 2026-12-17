@@ -1,6 +1,6 @@
 # Eigenbetrieb und spätere Kundenauslieferung
 
-Stand 16. Dezember 2026. Der erste Einsatz ist auf eigener Infrastruktur geplant.
+Stand 17. Dezember 2026. Der erste Einsatz ist auf eigener Infrastruktur geplant.
 Die spätere Auslieferung von Images an Kunden ist separat zu bewerten. Dieser
 Ablauf erzeugt interne Prüfunterlagen. Er veröffentlicht keine Inhalte und
 erteilt keine rechtliche oder betriebliche Freigabe.
@@ -39,6 +39,15 @@ Arbeitsverzeichnis. CI speichert im Feld `distribution` der Lizenzberichte
 Hashwerte, Paketnamen, den Nachweis der Editor-Abhängigkeiten und verbleibende
 Prüfpunkte. Fehlende Editor-Einträge oder fehlende Pflichtbeilagen brechen
 die Prüfung ab.
+
+Für Linux-Wheels werden die installierten Dateien mit den Endungen `.so`,
+`.so.*` und `.a` dem jeweiligen Paket zugeordnet. Die Dateihashes müssen
+mit der installierten `RECORD`-Liste übereinstimmen. Das gilt auch für die
+erfassten Lizenzdateien, die Wheel-Metadaten und die mitgelieferten
+Stücklisten. Unbekannte oder mehrfach erfasste native Dateien brechen den
+Lauf ab. Der CI-Bericht enthält unter `distribution.native_wheels` den
+Hash der privaten Liste und die Anzahlen der Pakete und nativen Dateien.
+Die installierte Liste allein ist kein unabhängiger Herkunftsnachweis.
 
 Die Zuordnung der Editor-Komponenten entspricht der Produktionsauswahl im
 Frontend-Build. Die Liste kann auch Pakete umfassen, deren Code der Bundler
@@ -106,7 +115,10 @@ sha256sum "$DISTRIBUTION_CACHE/materials/inputs.json"
    werden mit den Namen der installierten TTF-Dateien verglichen. Die TTF-Bytes
    müssen in den verifizierten Binärarchiven enthalten sein. Das Ergebnis
    dokumentiert `rebuilt_fonts_verified: false`, bis ein separater Nachbau
-   nachgewiesen ist.
+   nachgewiesen ist. Bei mehrfach genutztem Cache zählt nur die im
+   geprüften Index enthaltene Revision. Zwei Revisionen desselben
+   Quellpakets im Index führen zum Abbruch. Für die Ergänzung ist je
+   Durchlauf ein neues Ausgabeverzeichnis erforderlich.
 
 ```bash
 "${review[@]}" run --rm --no-deps -T distribution-fetch python -B \
@@ -114,7 +126,35 @@ sha256sum "$DISTRIBUTION_CACHE/materials/inputs.json"
 (cd "$DISTRIBUTION_CACHE/supplement" && sha256sum -c SHA256SUMS && sha256sum SHA256SUMS)
 ```
 
-5. Beide Manifest-Hashes getrennt sichern. Die Prüfung beginnt mit
+5. Für die nativen Wheel-Dateien den folgenden Vergleich durchführen.
+   Dafür werden die neu erfassten privaten Daten aller drei Images benötigt.
+   Ältere Nachweise ohne `native_wheels` bleiben historische Belege.
+   Der Abruf wählt das Original-Wheel anhand von Paket, Version und
+   Plattformkennung aus und verlangt einen Treffer in den Projekt-Lockfiles.
+   Nur Rust-Registry-Pakete mit eindeutiger SHA-256-Angabe aus den geprüften
+   Stücklisten werden vom festgelegten Crates-Server geladen. Die Offline-Prüfung
+   liest die Archive als Daten, gleicht die Dateien erneut ab und erstellt
+   eine eigene Ausgabe unter `wheels/`. Die Prüfsumme des Manifests separat
+   sichern und mit dem Ergebnis des Prüflaufs vergleichen.
+
+```bash
+"${review[@]}" run --rm --no-deps -T distribution-fetch python -B \
+    tools/distribution_wheels.py /evidence /cache/materials/wheels
+"${review[@]}" run --rm --no-deps -T --entrypoint python distribution-review -B \
+    tools/distribution_wheels.py /evidence /inputs/wheels --offline-output /out/wheels
+(cd "$DISTRIBUTION_OUTPUT/wheels" && sha256sum -c SHA256SUMS && sha256sum SHA256SUMS)
+```
+
+   `native-wheels.json` verknüpft Images, Wheels, Dateihashes, Rust-Archive
+   und Hinweisdateien. `vendor-sboms.json` enthält die unbearbeiteten Angaben
+   der Hersteller in zusammengefasster JSON-Form. Einzelne Einträge können
+   optional oder nur für den Build erforderlich sein. Die sieben lokalen
+   Rust-Komponenten des geprüften Cryptography-Pakets müssen mit dessen
+   eigenem Quellstand abgeglichen werden. Hinweise unter `texts/` sind
+   Textkandidaten. Auch eine Autorenliste allein kann einen Treffer ergeben.
+   Die Original-Wheels gehören ausschließlich in die interne Prüfung.
+
+6. Die drei Manifest-Hashes getrennt sichern. Die Prüfung beginnt mit
    `review.json`. `notices.json` ordnet Quelldateien den Originalbytes unter
    `texts/<SHA-256>` zu. Die Browserhinweise stehen zusätzlich in
    `EDITOR_NOTICES.txt`. `sources/` enthält Vorlagen, Patches und Archive,
@@ -139,10 +179,12 @@ sha256sum "$DISTRIBUTION_CACHE/materials/inputs.json"
   zwei Ebenen ausgewählter Tar-Archive. Ein Treffer kann auch nur eine Autorenliste
   sein. Alle Einträge unter `apk_without_top_level_notice` manuell nachverfolgen.
 - Die Python-Quellarchive sind mit den Projekt-Lockfiles abgeglichen. Der
-  pip-Quellhash ist separat festgelegt. Für psycopg-binary ist das Quellarchiv
-  von psycopg enthalten. Die tatsächlich in Wheels enthaltenen nativen
-  Bibliotheken, insbesondere bei Psycopg und Pillow, einschließlich ihrer
-  Quellen und Hinweise separat abgleichen. Das gilt auch für die gesamte
+  pip-Quellhash ist separat festgelegt. Die lokale Anpassung des
+  Psycopg-Laders ist unter `build/tools/bind_system_libpq.py` erfasst.
+  Den Originaltext, die Änderung, die Systembibliothek und ihren Quellstand
+  zusammen prüfen. Für die erfassten nativen Bibliotheken, insbesondere
+  bei Pillow, sind die C- und C++-Quellen, Buildoptionen und
+  zugehörigen Hinweise noch einzeln nachzuweisen. Das gilt auch für die gesamte
   Basisimage-Historie und eingebettete Komponenten.
 - Die npm-Archive sind veröffentlichte Pakete. Die Rust-Archive erfassen
   den Laufzeitbestand aus PSCat. Bei Bedarf vollständige Entwicklungsquellen,

@@ -4,6 +4,25 @@ Assessment opened 2026-12-07 against the twelve v1 criteria in the [master roadm
 The release decision is **open**. Office development milestone 1087 is accepted. Bind release evidence
 to the candidate commit, OCI digest, deployment configuration and assessment date.
 
+## Native client review on 2026-12-17
+
+The current technical candidate is `59fbc068`, including the BusyBox and
+SQLite package refresh in `f8db3621` and the corrected source selection
+for reused caches. The [wheel comparison](NATIVE_WHEEL_REVIEW_2026-12-17.md)
+shows why the PostgreSQL client now uses Alpine libpq 18.7. The previous
+binary wheel loaded a second OpenSSL version. The replacement removes twelve
+private libraries and two extensions each from runtime and preview. Preserve
+the [local change and its source](SUPPLY_CHAIN.md#postgresql-client-on-alpine).
+
+On dev001 all 300 synthetic requests succeeded at concurrency four.
+The [development measurements](DEV001_OPERATIONS_LOG.md#2026-12-17-native-wheels-and-system-libpq)
+include both slower median times and a lower RAG p99 than the earlier sample.
+Retest database throughput with representative workloads on the target topology.
+The three package scans show 127 HIGH, 54 UNKNOWN and zero CRITICAL license
+matches. No HIGH or CRITICAL vulnerability appeared in these scans. Private
+wheel analysis complements the package scans. It cannot certify coverage of
+all embedded code or the rights for a specific delivery.
+
 ## Hosted deployment and delivery preparation on 2026-12-16
 
 The technical candidate is `9cf7317b`. The operator selected hosted operation

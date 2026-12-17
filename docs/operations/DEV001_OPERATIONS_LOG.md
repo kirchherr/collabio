@@ -2854,3 +2854,145 @@ comparison against original files passed. Archive SHA-256
 `e81d30e986d9a0ff1b76115bcb8b3494a7d79eee5241403c5243e14af92d2f38`.
 All nine original services remained running and both API health checks
 returned `ok`. No endpoint, host capacity or production settings changed.
+
+## 2026-12-17 Native wheels and system libpq
+
+The operator plans hosted use first. The review covered the actual Linux
+wheel files and a change to the PostgreSQL client. See the [German review](NATIVE_WHEEL_REVIEW_2026-12-17.md)
+and [collection instructions](DISTRIBUTION_READINESS.md).
+
+All work ran on dev001 under `/home/extern/collabio` in Compose project
+`collabio`. The private root was `tmp/wheels-20261217-4307aa43`.
+Checked projects, containers and listeners and acquired `build.lock`
+before `docker.lock`. No host port was published. Disposable services
+were `wheel-runtime`, `wheel-preview-renderer`, `wheel-office-image-decoder`,
+`wheel-apk`, the four dependency lock resolvers, `quality`, `audit-worm-verify`,
+`preview-conversion-engine-smoke`, `office-image-decoder` with its socket
+mount removed, `genoffice-worker-image-vulnerability-scan`, `distribution-fetch`
+and `distribution-review`. Only the isolated `postgres-test` and
+`rag-test-minio` services were started for database tests. The original
+API, Office review services, decoder and K3s servers remained in place.
+
+### Baseline and comparison
+
+Rechecked all three 16 December image IDs. The first collection contained
+55 distinct native files, ten native wheels and eight vendor SBOMs. Offline
+comparison checked RECORD, wheel and license file hashes. The 141 unique
+Rust registry archives matched their SHA-256 values. The baseline tooling
+tree `0d60ca37ce7efe6cbfe5458ebfd0e3e7b800557b` passed 59 focused and 4,204
+full tests. The private wheel manifest in `final/out/wheels` had 232 entries
+and SHA-256 `89455b33a45e9baa26cee0128586dd8480a14aff5f9ed96b64f760dde4f20f7d`.
+
+The original Psycopg 3.3.4 binary wheel loaded libpq 18.0 and its own
+OpenSSL 3.5.5. The 3.3.10 binary wheel in `patch` still loaded OpenSSL 3.5.7.
+Both also mapped Alpine OpenSSL 3.5.10. The first pure Python build could
+not locate libpq through automatic Linux discovery. Direct loading of
+`/usr/lib/libpq.so.5` returned 180007. The build change verifies the original
+loader against its pinned digest and RECORD before modifying it. The
+runtime smoke used `SUITE_DATA_DIR=/tmp/collabio-smoke` on tmpfs after the
+default audit directory failed on a read-only mount. No persistent data
+directory was needed.
+
+The runtime and preview probes in `releasecheck` mapped system libpq,
+libcrypto and libssl only for the database client. No private Psycopg
+library remained. The separate Cryptography extension contained an
+OpenSSL 4.1.1 marker consistent with the bundled metadata. The five
+synthetic Office probes matched the prior raster hashes. The preview
+rebuild advanced cups-libs to 2.4.21-r0. The installed declaration for
+Psycopg is LGPL-3.0-only. Review the change notice and corresponding
+source separately before any distribution.
+
+### Database measurements
+
+The signed development workload on `db4d4370` used synthetic models, real
+PostgreSQL and MinIO and concurrency four. All 300 requests passed.
+Audit verification covered 416 events in 70.32 ms. Two Uvicorn WebSocket
+deprecation warnings remained. The earlier sample is under
+[15 December measurements](#2026-12-15-image-licenses-and-release-controls).
+
+| Operation | Errors | p50 ms | p95 ms | p99 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Signed module discovery | 0 | 47.34 | 60.45 | 67.16 |
+| Authorized search through chunk read | 0 | 251.84 | 293.60 | 308.80 |
+| Signed RAG HTTP with exact citations | 0 | 483.28 | 568.02 | 574.58 |
+
+These are separate development samples on a shared host. They do not
+isolate the driver cost or measure the production endpoint.
+
+### Fresh package resolution
+
+The [first PR build](https://github.com/kirchherr/collabio/actions/runs/50047362916)
+reproduced the four Python locks but could not install the older SQLite
+and BusyBox package revisions in a clean base layer. The earlier dev001
+run reused that layer. Commit `f8db3621` pins sqlite-libs 3.54.1-r1 and
+BusyBox 1.37.0-r34 from the [Alpine 3.24 package index](https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/).
+The [follow-up PR build](https://github.com/kirchherr/collabio/actions/runs/50047822631)
+uses the updated pins. All five jobs passed. The intermediate `db4d4370`
+tree passed 61 focused and 4,206 full tests on dev001 in 334.34 seconds for
+the full suite. Ruff, formatting and Mypy passed. The test services were
+removed after checking their ownership. Both development APIs returned
+`ok`.
+
+### Rebuilt image evidence
+
+The Git tree for `f8db3621` was `ca1b994d6c84976d24b76366cae88ee90c5644f9`.
+The isolated input archive in `alpine.tar.gz` matched SHA-256
+`ea75750377892138c319ea74b076aab07cd8e10e3953a03301c319de70be9980`.
+The refreshed packages were visible in all three installed inventories.
+The packaged runtime check, preview engine self-test, three DOCX probes,
+one XLSX probe and one PPTX probe passed. All five raster hashes matched
+the 16 December files. The decoder passed PNG, SVG and EPS checks. A
+supplementary database probe was mistakenly attempted in the decoder and
+correctly found no Psycopg package. Resumed its offline scans against the
+same saved image. Only runtime and preview require the PostgreSQL client.
+
+| Image | Saved config SHA-256 | Components | HIGH / UNKNOWN license findings |
+| --- | --- | ---: | ---: |
+| Runtime | `cac1c9710041a6b12316bd203a0a0431d69cd4ce0eb95cfc88101dcb0a208e84` | 74 | 20 / 9 |
+| Preview | `894e196af61260500c03f09a973c11d3b45a07463af40759ba2325d00d9f2ae9` | 213 | 85 / 31 |
+| Decoder | `7da663f4f501474fdd6b7cc88904d1d50aee89f6cd244d95d269345b186f57cc` | 106 | 22 / 14 |
+
+All 16 evidence hashes verified. The offline Trivy database dated
+15 December and bundled configuration checks produced no HIGH or CRITICAL
+vulnerabilities and no CRITICAL license findings. Each image had six
+MEDIUM and one LOW vulnerability. Runtime and preview also matched the
+existing roadmap identifier in the secret check. The repository scan
+returned three MEDIUM and eleven LOW findings. The nine native wheels
+contained 41 distinct native files and seven SBOMs. All 141 registry
+crate hashes matched. The new source index had 308 external input entries
+including 181 Alpine inputs and 41 Python source archives. Its SHA-256 was
+`76de480ef941323156d3458945f8190d7b2ec30f14969f4eaec4ef3605602b8f`.
+The Alpine packaging history was refreshed only in a private cache copy.
+
+### Supplement and private review
+
+The cache held two revisions of the same SQLite ZIP. The previous glob
+reproduced an ambiguous match. Commit `59fbc068` selects only the files
+of the indexed revision and checks their SHA-512 digests. A second
+indexed revision, a changed file or a missing entry fails the check.
+The [collector PR run](https://github.com/kirchherr/collabio/actions/runs/50051070055)
+tracks this change. The isolated tree `8b716e9f73530d4e53ab784450ef6726da0b281d`
+under `index/src` passed 62 focused tests. Runtime and build inputs remain
+identical to `f8db3621`. Replaying the loader change on the original Psycopg
+source archive reproduced the installed file hash in both images.
+
+| Manifest | Entries | SHA-256 |
+| --- | ---: | --- |
+| review | 1,358 | `394d8fff7876fb90dfb253a4169ce994d4308632b189a28797e1f480eb6e72f0` |
+| supplement | 7 | `37df835df8703ae599bdddb123d9c226982e94f7f0645308da99da1c1c42335d` |
+| wheels | 231 | `9b1c02e79fd3037af4ca2ff20ac29cac949985422a38d14883f9ccb85b698f36` |
+
+All manifests and the archive comparison against their originals passed.
+The archive `tmp/wheels-20261217-4307aa43/alpine/internal-review.tar`
+is mode 0600, 1,913,425,920 bytes, SHA-256
+`58781c51dd284bec9f3c108e54b31b1bb56eb69252cb62cdeefec24c6a99bf23`.
+The collection included 141 Alpine recipes, 336 distinct texts in the
+main review, 79 in the wheel supplement and 38 font matches. No license
+approval or customer delivery is implied.
+
+The final full quality run on `59fbc068` passed Ruff, formatting across
+1,019 files, Mypy across 703 files and all 4,207 tests in 328.95 seconds
+for Pytest. Only the two owned test services were removed after the
+ownership check. All nine original services remained running and both
+APIs on 8000 and 42880 returned `ok`. No shared application files,
+host settings, tenant data, model endpoint or provider resources changed.
