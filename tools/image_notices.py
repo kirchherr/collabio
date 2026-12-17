@@ -83,6 +83,9 @@ def capture(target: str) -> dict:
             missing.append(name)
     for path in Path("/usr/local/lib").glob("python*/LICENSE.txt"):
         add(path, Path("/usr/local/lib"))
+    if target in {"office-image-decoder", "preview-renderer"}:
+        root = Path(get_path("platlib"))
+        add(root / "PILLOW-CHANGES.txt", root)
     if target in {"runtime", "preview-renderer"}:
         changes = Path("/usr/share/doc/collabio-psycopg")
         add(changes / "CHANGES", changes)

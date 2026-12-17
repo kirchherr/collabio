@@ -1,6 +1,7 @@
 """Verify the frozen 17 December review and its private source supplements offline."""
 
 import hashlib
+import io
 import json
 import re
 import shutil
@@ -109,7 +110,23 @@ def alpine(review: Path, extra: Path, output: Path) -> dict:
     }
 
 
+def type1_design(gyre: zipfile.ZipFile, postscript: str) -> dict:
+    """Match the older TeX file names by the font identity in the Type 1 header."""
+    header = b"%!PS-AdobeFont-1.0: " + postscript.encode("ascii") + b" "
+    matches = [path for path in gyre.namelist() if path.endswith(".pfb") and header in gyre.read(path)[:128]]
+    if len(matches) != 1:
+        raise ValueError("Ambiguous TeX Gyre reference")
+    path = matches[0]
+    stem = Path(path).stem
+    features = gyre.read(f"tex-gyre/doc/{stem}.fea")
+    if b"GUST Font License" not in features:
+        raise ValueError("Review TeX Gyre feature notice")
+    return {"postscript": postscript, "stem": stem, "pfb": sha(gyre.read(path)), "fea": sha(features)}
+
+
 def decoder_fonts(sources: Path, extra: Path, preview: dict) -> dict:
+    from fontTools.ttLib import TTFont
+
     result = {}
     with (
         tarfile.open(sources / "cargo/pscat/pscat-0.8.0.crate") as archive,
@@ -127,12 +144,16 @@ def decoder_fonts(sources: Path, extra: Path, preview: dict) -> dict:
                 source = "Liberation"
                 design["sfd"] = preview[name]["source_sha256"]
             elif name.startswith("texgyre"):
-                match = sha(gyre.read("tex-gyre/opentype/" + name))
+                reference = gyre.read("tex-gyre/opentype/" + name)
+                match = sha(reference)
                 source = "TeX Gyre"
                 for suffix in ("sfd", "fea"):
                     candidate = f"tex-gyre/source/{Path(name).stem}.{suffix}"
                     if candidate in gyre.namelist():
                         design[suffix] = sha(gyre.read(candidate))
+                if not design:
+                    with TTFont(io.BytesIO(reference)) as font:
+                        design = type1_design(gyre, font["name"].getDebugName(6))
             elif name == "TwemojiMozilla.ttf":
                 match = sha((extra / "twemoji.ttf").read_bytes())
                 source = "Twemoji Mozilla"
@@ -147,7 +168,7 @@ def decoder_fonts(sources: Path, extra: Path, preview: dict) -> dict:
                 "identical": match == digest,
                 "design": design,
             }
-    if len(result) != 36:
+    if len(result) != 36 or sum("pfb" in row["design"] for row in result.values()) != 13:
         raise ValueError("Review decoder fonts")
     return result
 

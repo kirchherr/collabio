@@ -86,6 +86,10 @@ def test_runtime_base_image_is_digest_pinned_and_update_managed() -> None:
     assert "Pillow==13.0.0" in preview_requirements
 
     assert dockerfile.count("pip install --require-hashes --requirement") == 4
+    profile = dockerfile.split("FROM python-base AS pillow-profile", 1)[1].split("\nFROM ", 1)[0]
+    assert "requirements-preview.lock --target /pillow --no-compile" in profile
+    assert "--network=none --mount=type=bind,source=tools/pillow_profile.py" in profile
+    assert dockerfile.count("COPY --from=pillow-profile /pillow/ /usr/local/lib/python3.12/site-packages/") == 2
     image_stage = dockerfile.split("FROM python-base AS office-image-decoder", 1)[1].split("\nFROM ", 1)[0]
     eps_stage = dockerfile.split(" AS eps-renderer\n", 1)[1].split("\nFROM ", 1)[0]
     assert re.search(r"FROM rust:[^ ]+@sha256:[a-f0-9]{64} AS eps-renderer", dockerfile)

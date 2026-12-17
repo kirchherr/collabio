@@ -5,6 +5,11 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from PIL import features
+
+if features.check("avif") or features.check("webp"):
+    raise RuntimeError("Unexpected Pillow multimedia codec")
+
 SLIDES = """<office:document
  xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"
  xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0"

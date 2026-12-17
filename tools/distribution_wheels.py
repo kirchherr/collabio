@@ -11,6 +11,7 @@ from pathlib import Path
 from distribution_bundle import member_name, read_notices
 from distribution_sources import acquire, bind_inputs, digest, download_all, filename, python_pins, request
 from image_notices import NATIVE, is_notice
+from pillow_profile import REMOVED, retained
 
 
 def selected_wheels(captures: dict) -> dict:
@@ -69,6 +70,8 @@ def verify_wheel(path: Path, wheel: dict, pins: set[str]) -> dict:
                     reports[name] = report
     binaries = {name: sha for name, sha in found.items() if NATIVE.search(name)}
     metadata = {name: sha for name, sha in found.items() if name not in binaries}
+    if path.name.startswith("pillow-") and binaries != wheel["binaries"]:
+        binaries = retained(binaries)
     if not binaries or binaries != wheel["binaries"] or metadata != wheel["metadata"]:
         raise ValueError(f"Wheel contents differ from installation: {path.name}")
     return reports
@@ -111,6 +114,8 @@ def review(project: Path, scans: Path, cache: Path, output: Path | None) -> None
                 raise ValueError("Invalid cached wheel")
             source = Path(shutil.copyfile(source, output / stem))
         verified = verify_wheel(source, item["wheel"], allowed)
+        if item["name"] == "pillow" and REMOVED.isdisjoint(item["wheel"]["binaries"]):
+            item["removed_from_installation"] = sorted(REMOVED)
         item["sha256"] = digest(source)
         item["crate_sources"] = sorted(crate_inputs(verified))
         reports.update({f"{stem}/{key}": value for key, value in verified.items()})

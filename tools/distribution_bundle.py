@@ -109,6 +109,7 @@ def assemble(project: Path, scans: Path, cache: Path, output: Path, index_sha256
         "Dockerfile",
         "tools/build_headless_office.py",
         "tools/bind_system_libpq.py",
+        "tools/pillow_profile.py",
         "tools/pscat-runtime.txt",
         "requirements.lock",
         "requirements-preview.lock",

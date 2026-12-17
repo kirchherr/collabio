@@ -108,9 +108,16 @@ RUN set -eu; while IFS=@ read -r crate version; do \
         test -n "$(ls -A "$dest")"; \
     done < /notices/pscat-runtime.txt
 
+FROM python-base AS pillow-profile
+COPY requirements-preview.lock .
+RUN python -m pip install --require-hashes --requirement requirements-preview.lock --target /pillow --no-compile
+RUN --network=none --mount=type=bind,source=tools/pillow_profile.py,target=/profile.py \
+    python -I -B /profile.py /pillow
+
 FROM python-base AS office-image-decoder
 
 COPY requirements-decoder.lock .
+COPY --from=pillow-profile /pillow/ /usr/local/lib/python3.12/site-packages/
 ARG CAIRO_VERSION=1.18.4-r1
 RUN apk add --no-cache "cairo=${CAIRO_VERSION}" \
     && python -m pip install --require-hashes --requirement requirements-decoder.lock \
@@ -136,7 +143,7 @@ RUN --network=none --mount=type=tmpfs,target=/signing python build_headless_offi
 FROM base AS preview-renderer
 
 COPY requirements-preview.lock .
-RUN python -m pip install --require-hashes --requirement requirements-preview.lock
+COPY --from=pillow-profile /pillow/ /usr/local/lib/python3.12/site-packages/
 
 ARG LIBREOFFICE_VERSION=25.8.7.3-r0
 ARG QPDF_VERSION=12.3.2-r0

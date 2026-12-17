@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import re
 import subprocess
 import tarfile
 import tempfile
@@ -45,6 +46,30 @@ def compare(first: dict, second: dict) -> dict:
         "changed_widths": sorted(k for k in common if first[k][0] != second[k][0]),
         "changed_outlines": sum(first[k][1] != second[k][1] for k in common),
     }
+
+
+def zero_advances(design: bytes) -> set[int]:
+    """Read only explicit Unicode mappings with a zero advance in the SFD."""
+    return {int(point) for point in re.findall(rb"(?m)^Encoding: -?\d+ (\d+) -?\d+\nWidth: 0$", design)}
+
+
+def mono_probe(design: bytes, built: bytes) -> tuple[bytes, dict]:
+    """Test restoring source advances in memory. Keep the unmodified export as evidence."""
+    from fontTools.ttLib import TTFont
+
+    with TTFont(io.BytesIO(built), recalcTimestamp=False) as font:
+        cmap = font.getBestCmap()
+        metrics_table = font["hmtx"]
+        points = zero_advances(design)
+        if not points or not points.issubset(cmap):
+            raise ValueError("Check Mono source mappings")
+        previous = {point: metrics_table[cmap[point]][0] for point in points}
+        for point in points:
+            name = cmap[point]
+            metrics_table[name] = (0, metrics_table[name][1])
+        output = io.BytesIO()
+        font.save(output)
+    return output.getvalue(), previous
 
 
 def generate(name: str, design: bytes) -> bytes:
@@ -102,6 +127,19 @@ def rebuild(sources: Path, supplement: Path, fonts: dict, destination: Path) -> 
             "built_sha256": sha(built),
             **compare(metrics(data), metrics(built)),
         }
+        if name.startswith("LiberationMono"):
+            trial, previous = mono_probe(sfd, built)
+            report[name]["source_zero_advances"] = previous
+            report[name]["width_trial"] = compare(metrics(data), metrics(trial))
+        if name.startswith("LiberationSansNarrow"):
+            with tarfile.open(original) as binary_tar, tarfile.open(supplement / design["archive"]) as design_tar:
+                texts = []
+                for archive in (binary_tar, design_tar):
+                    (path,) = [p for p in archive.getnames() if p.endswith("/License.txt")]
+                    texts.append(member(archive, path))
+                if texts[0] != texts[1]:
+                    raise ValueError("Narrow license mismatch")
+                report[name]["license_sha256"] = sha(texts[0])
         print("Compared", name, flush=True)
     if len(report) != 38:
         raise ValueError("Review updated font inventory")

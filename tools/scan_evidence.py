@@ -97,6 +97,11 @@ def wheel_summary(wheels: dict, installed: list[dict]) -> dict:
     for name in {"pillow", "cryptography"} & versions.keys():
         if name not in wheels or not any(".dist-info/sboms/" in path for path in wheels[name]["metadata"]):
             raise ValueError(f"Missing native wheel evidence for {name}")
+    if "pillow" in wheels:
+        from pillow_profile import INSTALLED, fingerprint
+
+        if fingerprint(wheels["pillow"]["binaries"]) != INSTALLED:
+            raise ValueError("Unexpected Pillow native installation")
     for name, item in wheels.items():
         if name not in versions or versions[name] != item["version"] or not item["binaries"]:
             raise ValueError("Unexpected native wheel")
@@ -119,6 +124,12 @@ def distribution_summary(target: str, captured: dict, installed: list[dict]) -> 
         raise ValueError("Empty notice")
     browser = []
     hashes = captured["hashes"]
+    if any(p["name"] == "pillow" for p in installed):
+        from pillow_profile import change_notice
+
+        notices = [data for path, data in files.items() if path.endswith("/site-packages/PILLOW-CHANGES.txt")]
+        if notices != [change_notice().encode()]:
+            raise ValueError("Missing or inconsistent Pillow change notice")
     if any(p["name"] == "psycopg" for p in installed):
         loader = hashes.get("psycopg/pq/misc.py", "")
         changes = files.get("/usr/share/doc/collabio-psycopg/CHANGES", b"")

@@ -95,6 +95,63 @@ def test_cross_image_disagreement_rejected(wheels: dict, installed: Path) -> Non
         wheels["selected_wheels"](inputs)
 
 
+@pytest.mark.parametrize("change", ["none", "altered", "extra", "record", "different_subset"])
+def test_pillow_removes_only_reviewed_binaries(tmp_path: Path, change: str) -> None:
+    profile = runpy.run_path(str(TOOLS / "pillow_profile.py"))
+    remove = profile["reduce_installation"]
+    root = tmp_path / "site"
+    info = root / "pillow-13.0.0.dist-info"
+    info.mkdir(parents=True)
+    record = info / "RECORD"
+    keep = "PIL/_imaging.so"
+    removed = sorted(profile["REMOVED"])
+    assert len(removed) == 7
+    for name in [keep, *removed]:
+        (root / name).parent.mkdir(exist_ok=True)
+        (root / name).write_bytes(name.encode())
+    record.write_text("".join(f"{name},,\n" for name in [keep, *removed]))
+    before = profile["inventory"](root)
+    after = {keep: before[keep]}
+    if change == "altered":
+        (root / removed[0]).write_bytes(b"unknown")
+    elif change == "extra":
+        (root / "PIL/other.so").write_bytes(b"other")
+    elif change == "record":
+        record.write_text(f"{keep},,\n")
+    elif change == "different_subset":
+        after = {}
+    with patch.dict(
+        remove.__globals__,
+        ORIGINAL=profile["fingerprint"](before),
+        INSTALLED=profile["fingerprint"](after),
+    ):
+        if change != "none":
+            with pytest.raises(ValueError):
+                remove(root)
+            assert all((root / name).is_file() for name in removed)
+            return
+        remove(root)
+        assert profile["inventory"](root) == after
+        assert record.read_text() == f"{keep},,\n"
+        notice = (root / "PILLOW-CHANGES.txt").read_text()
+        assert all(name in notice for name in removed)
+
+
+def test_image_scan_rejects_restored_pillow_codecs(wheels: dict) -> None:
+    scan = runpy.run_path(str(TOOLS / "scan_evidence.py"))
+    packages = [{"name": "pillow", "version": "13.0.0", "ecosystem": "pypi"}]
+    wheel = {
+        "version": "13.0.0",
+        "metadata": {"pillow.dist-info/sboms/vendor.json": "1" * 64},
+        "binaries": {name: "2" * 64 for name in wheels["REMOVED"]},
+    }
+    with pytest.raises(ValueError, match="Pillow native"):
+        scan["wheel_summary"]({"pillow": wheel}, packages)
+    capture = {"target": "preview-renderer", "files": {"other": "YWJj"}, "hashes": {}}
+    with pytest.raises(ValueError, match="Pillow change"):
+        scan["distribution_summary"]("preview-renderer", capture, packages)
+
+
 def test_psycopg_requires_system_client_without_bundled_libraries() -> None:
     summary = runpy.run_path(str(TOOLS / "scan_evidence.py"))["wheel_summary"]
     packages = [{"name": "psycopg", "version": "3.3.10", "ecosystem": "pypi"}]

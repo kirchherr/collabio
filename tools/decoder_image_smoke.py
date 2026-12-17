@@ -9,7 +9,7 @@ import sys
 from importlib.util import find_spec
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, features
 
 
 def decode(marker: bytes, content: bytes) -> Image.Image:
@@ -27,6 +27,8 @@ def decode(marker: bytes, content: bytes) -> Image.Image:
 
 if os.getuid() != 10001:
     raise RuntimeError("Unexpected decoder identity")
+if features.check("avif") or features.check("webp"):
+    raise RuntimeError("Unexpected Pillow multimedia codec")
 if shutil.which("gs") or not shutil.which("pscat"):
     raise RuntimeError("Unexpected EPS backend")
 if Path("/usr/bin/python3").exists() or any(find_spec(name) for name in ("fastapi", "psycopg", "boto3")):
@@ -44,6 +46,14 @@ buf = io.BytesIO()
 pixels.save(buf, format="PNG")
 if decode(b"P", buf.getvalue()).tobytes() != pixels.tobytes():
     raise RuntimeError("PNG alpha changed")
+buf = io.BytesIO()
+photo = Image.new("RGB", (4, 2), (64, 128, 192))
+orientation = Image.Exif()
+orientation[274] = 6
+photo.save(buf, format="JPEG", exif=orientation)
+rotated = decode(b"J", buf.getvalue())
+if rotated.size != (2, 4) or rotated.getchannel("A").getextrema() != (255, 255):
+    raise RuntimeError("JPEG orientation or opacity changed")
 for kind, sample in (
     (
         b"S",
@@ -81,4 +91,4 @@ for program in (
     except subprocess.CalledProcessError:
         continue
     raise RuntimeError("Invalid or unbounded EPS accepted")
-print("PNG, SVG and EPS transparency, crop, page, file access and step limits passed")
+print("JPEG orientation, PNG, SVG and EPS transparency, crop, page, file access and step limits passed")

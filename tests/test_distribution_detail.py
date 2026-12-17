@@ -4,6 +4,7 @@ import io
 import json
 import runpy
 import tarfile
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -88,3 +89,21 @@ def test_inputs_are_pinned_to_the_review(detail: dict) -> None:
     assert detail["PILLOW"]["libavif"] == "libavif-1.4.2.tar.gz"
     with pytest.raises(ValueError, match="ELF"):
         detail["elf_dependencies"](b"untrusted")
+
+
+def test_source_width_probe_excludes_unencoded_and_nonzero_glyphs() -> None:
+    probe = runpy.run_path(str(TOOLS / "distribution_fonts.py"))["zero_advances"]
+    sample = b"Encoding: 1 768 2\nWidth: 0\nEncoding: 2 -1 3\nWidth: 0\nEncoding: 3 769 4\nWidth: 1229\n"
+    assert probe(sample) == {768}
+
+
+def test_type1_pair_needs_unique_postscript_name_and_feature_notice(detail: dict) -> None:
+    with zipfile.ZipFile(io.BytesIO(), "w") as archive:
+        data = b"%!PS-AdobeFont-1.0: Sample-Regular 1.0"
+        archive.writestr("tex-gyre/type1/q.pfb", data)
+        archive.writestr("tex-gyre/doc/q.fea", b"GUST Font License")
+        pair = detail["type1_design"](archive, "Sample-Regular")
+        assert pair["stem"] == "q" and pair["pfb"] == detail["sha"](data)
+        archive.writestr("tex-gyre/type1/r.pfb", data)
+        with pytest.raises(ValueError, match="Ambiguous"):
+            detail["type1_design"](archive, "Sample-Regular")
