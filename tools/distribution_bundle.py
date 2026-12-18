@@ -28,10 +28,12 @@ def write_notice(root: Path, data: bytes) -> str:
     return sha
 
 
-def read_notices(archive: Path, store: Path) -> dict[str, str]:
+def read_notices(archive: Path, store: Path, *, webp: bool = False) -> dict[str, str]:
     """Bounded top-level text candidates only. Do not unpack paths or follow links."""
     result = {}
     if not archive.name.endswith((".tar.gz", ".tgz", ".tar.bz2", ".tar.xz", ".crate")):
+        if webp:
+            raise ValueError("Unexpected WebP archive")
         return result
     with tarfile.open(archive, "r|*") as members:
         for i, member in enumerate(members):
@@ -40,12 +42,17 @@ def read_notices(archive: Path, store: Path) -> dict[str, str]:
             path = PurePosixPath(member.name)
             if not member.isfile() or not 0 < member.size <= LIMIT or len(path.parts) > 2:
                 continue
-            if NOTICE.fullmatch(path.name):
+            if NOTICE.fullmatch(path.name) or (webp and path.name == "PATENTS"):
                 member_name(member.name)
                 stream = members.extractfile(member)
                 data = stream.read(LIMIT + 1)
                 if data.strip() and b"\0" not in data:
                     result[member.name] = write_notice(store, data)
+    if webp:
+        expected = {"AUTHORS", "COPYING", "PATENTS"}
+        roots = {Path(key).parent for key in result if Path(key).name in expected}
+        if len(roots) != 1 or not expected.issubset(Path(key).name for key in result):
+            raise ValueError("Missing WebP attribution or patent text")
     return result
 
 
@@ -65,7 +72,8 @@ def copy_inputs(cache: Path, output: Path, index: dict) -> tuple[dict, list[str]
         if relative.startswith("apk/"):
             recipes.add(relative.split("/")[1])
         if "locations" in item and relative.startswith("apk/"):
-            matches = read_notices(target, output / "texts")
+            webp = relative.startswith("apk/libwebp/") and target.name.startswith("libwebp-")
+            matches = read_notices(target, output / "texts", webp=webp)
             if matches:
                 notices[relative] = matches
     missing = recipes - {path.split("/")[1] for path in notices}

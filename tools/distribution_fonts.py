@@ -48,6 +48,53 @@ def compare(first: dict, second: dict) -> dict:
     }
 
 
+def isolated_points(first: tuple, second: tuple) -> list[int] | None:
+    """Return moved point indices only for isolated two-point, zero-area contours."""
+    coords, ends, flags = first
+    other, other_ends, other_flags = second
+    if len(coords) != len(other) or ends != other_ends or flags != other_flags:
+        return None
+    changed = []
+    start = 0
+    for end in ends:
+        if coords[start : end + 1] != other[start : end + 1]:
+            if (
+                end != start + 1
+                or flags[start : end + 1] != [1, 0]
+                or coords[start] != other[start]
+                or coords[end] != (0, 0)
+                or other[end] != other[start]
+            ):
+                return None
+            changed.append(end)
+        start = end + 1
+    return changed if start == len(coords) else None
+
+
+def contour_changes(original: bytes, trial: bytes) -> dict:
+    from fontTools.ttLib import TTFont
+
+    def outlines(font: TTFont) -> dict:
+        table = font["glyf"]
+        result = {}
+        for point, name in font.getBestCmap().items():
+            coords, ends, flags = table[name].getCoordinates(table)
+            result[point] = (list(coords), list(ends), [int(f) & 1 for f in flags])
+        return result
+
+    with TTFont(io.BytesIO(original)) as first, TTFont(io.BytesIO(trial)) as second:
+        if first["head"].unitsPerEm != second["head"].unitsPerEm:
+            raise ValueError("Different Mono units")
+        before, after = outlines(first), outlines(second)
+    if before.keys() != after.keys():
+        raise ValueError("Different Mono coverage")
+    return {
+        f"U+{point:04X}": isolated_points(shape, after[point])
+        for point, shape in before.items()
+        if shape != after[point]
+    }
+
+
 def zero_advances(design: bytes) -> set[int]:
     """Read only explicit Unicode mappings with a zero advance in the SFD."""
     return {int(point) for point in re.findall(rb"(?m)^Encoding: -?\d+ (\d+) -?\d+\nWidth: 0$", design)}
@@ -131,6 +178,7 @@ def rebuild(sources: Path, supplement: Path, fonts: dict, destination: Path) -> 
             trial, previous = mono_probe(sfd, built)
             report[name]["source_zero_advances"] = previous
             report[name]["width_trial"] = compare(metrics(data), metrics(trial))
+            report[name]["width_trial"]["isolated_points"] = contour_changes(data, trial)
         if name.startswith("LiberationSansNarrow"):
             with tarfile.open(original) as binary_tar, tarfile.open(supplement / design["archive"]) as design_tar:
                 texts = []
