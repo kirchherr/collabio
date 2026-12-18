@@ -3,9 +3,12 @@
 Stand 18. Dezember 2026. **Die geprüfte Vorschau behält Alpine-WebP.**
 Ohne die Bibliothek scheitert bereits die PDF-Erzeugung aus einem
 Textdokument. Die [Entfernung aus Pillow](PILLOW_AND_FONTS_2026-12-17.md)
-bleibt wirksam. Produkt-Images und installierte Schriften blieben unverändert.
-Das [Betriebsprotokoll](DEV001_OPERATIONS_LOG.md#2026-12-18-alpine-webp-and-fonts)
-enthält die Identitäten und Messwerte.
+bleibt wirksam. Der [erste Vergleich](DEV001_OPERATIONS_LOG.md#2026-12-18-alpine-webp-and-fonts)
+verwendete die Images vom 17. Dezember. Beim anschließenden
+[Neubau](DEV001_OPERATIONS_LOG.md#2026-12-18-alpine-busybox-r35) wechselten
+nur die drei BusyBox-Pakete von r34 auf r35. Die vier unten genannten
+Bibliotheken und die installierten Schriften blieben bytegleich.
+Der Ausfalltest und alle 168 Rastervergleiche ergaben dasselbe Ergebnis.
 
 ## Wo WebP benötigt wird
 
@@ -103,6 +106,22 @@ nachgewiesen. Vor Weitergabe der eingebetteten Auswahl mit GUST klären,
 welche Zusammenstellung nach den Familienmanifesten und der
 [LPPL 1.3c, Abschnitte 2 und 3](https://www.latex-project.org/lppl/lppl-1-3c/)
 als vollständige oder kompilierte Fassung gilt.
+
+Für die Rückfrage lassen sich die 49 Einträge auf zwei Muster eingrenzen.
+Alle fehlenden Metrikdateien beginnen mit `el-`. Die OTI-Dateien sind
+in den Manifesten unter `doc/fonts/tex-gyre/` aufgeführt. Keine der sechs
+Familien-READMEs nennt `el-*.tfm` oder `.oti`. Das spricht für eine
+Abweichung zwischen den Dateilisten und den veröffentlichten Archiven.
+Ob GUST die Einträge bewusst entfallen ließ, bleibt offen.
+
+| Familie | Fehlende `el-*.tfm` | Fehlende `*.oti` |
+| --- | ---: | ---: |
+| Adventor | 8 | 4 |
+| Bonum | 0 | 0 |
+| Chorus | 1 | 0 |
+| Heros | 16 | 0 |
+| Pagella | 8 | 4 |
+| Schola | 8 | 0 |
 
 ## Alpine-Quellen
 

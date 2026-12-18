@@ -6,8 +6,13 @@ to the candidate commit, OCI digest, deployment configuration and assessment dat
 
 ## Preview dependencies on 2026-12-18
 
-The current technical candidate is `ee3c72c1`. The two Office images
-are unchanged. The [system dependency review](WEBP_AND_FONT_EVIDENCE_2026-12-18.md)
+The current technical candidate is `ed389463`. The
+[dev001 rebuild](DEV001_OPERATIONS_LOG.md#2026-12-18-alpine-busybox-r35)
+uses BusyBox 1.37.0-r35 after r34 became unavailable. Only the three
+packages built from BusyBox changed in each runtime inventory.
+All 4,231 dev001 tests and all five [technical PR checks](https://github.com/kirchherr/collabio/actions/runs/50254541560)
+passed on this candidate.
+The [system dependency review](WEBP_AND_FONT_EVIDENCE_2026-12-18.md)
 confirmed that removing Alpine WebP breaks both the document renderer
 and PDF rasterizer. Preserve the existing package and separate Pillow
 reduction. Raster comparisons matched for all 168 tested Mono cases.

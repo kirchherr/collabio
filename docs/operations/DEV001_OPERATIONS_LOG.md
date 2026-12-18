@@ -3172,3 +3172,82 @@ for Pytest. Only the two temporary test services were removed after
 ownership checks. All nine original services remained running and the
 APIs on 8000 and 42880 returned `ok`. No rollout, customer delivery or
 external licensing inquiry occurred.
+
+## 2026-12-18 Alpine BusyBox r35
+
+The [first PR build](https://github.com/kirchherr/collabio/actions/runs/50253502920)
+and [documentation run](https://github.com/kirchherr/collabio/actions/runs/50253772445)
+exposed an unavailable BusyBox r34 pin. An isolated `version-probe` on
+dev001 reproduced the package resolution failure. Commit `ed389463`
+pins 1.37.0-r35. Its Git tree was `a87cca5b0eac84bac3bac47f4139ab8500a1d90b`
+and the source archive SHA-256 was
+`f037a2e24428a67f1289737b95f92dbb74f93afe74d21c363a2d3bdb9ad27a7f`.
+The private directory was `tmp/webp-20261218-48f04810/r35` under
+`/home/extern/collabio`. The separately synchronized checkout stayed at
+`add05b4`.
+
+All work used Compose project `collabio` with `build.lock` before
+`docker.lock` and project, container and port inspections. Rebuilt the
+quality, runtime, preview and decoder images with private review tags.
+The `audit-worm-verify`, `preview-conversion-engine-smoke` and isolated
+`office-image-decoder` probes passed. All five Office page counts and
+raster hashes matched the December 17 baseline. The 86 focused tests passed.
+
+| Target | Image ID (SHA-256) | Config (SHA-256) | License HIGH / UNKNOWN |
+| --- | --- | --- | --- |
+| Runtime | `5c94478cd5573dad989712fb6ecae1011a64967e18cc38bae624fd687f35a1a3` | `cfd4b17f95a4523c075a1c69e64b063bbaf57af1102a3f8a1bbe33d7101d6c33` | 20 / 9 |
+| Preview | `9c289dc992cd8bfc43e064765e1ee5ce849e864cafa7dd12ae5512d4e99ee938` | `5ef22e030444b06154238814a4e6b917960c10d4cf793e1c154531b0e4923327` | 85 / 31 |
+| Decoder | `defce9044ecda4edefb82efd6f69501fab756e0d250c19fe95b93b8e9953c4ca` | `088e53c8e4037f072e8bf13690f55be8b4d1f23da44260de71301d59ba0fe3a8` | 22 / 14 |
+
+The wheel probes for all three images and
+`genoffice-worker-image-vulnerability-scan` produced updated inventories,
+CycloneDX and review evidence. The cached Trivy scan had no HIGH or
+CRITICAL security findings. All three license reports remain
+`review_required`. Only busybox, busybox-binsh and ssl_client changed
+in the inventories. All three use aports revision
+`6886ccb041fe43c9cf0f1a76ad3d9a1f2a24785c`. Captured file hashes and
+license findings outside that source package matched the previous run.
+
+The saved r35 preview archive SHA-256 was
+`4749047e4f6f177a5a0bdc0b488be10f54878314bc5d2eb1a02fd68a6d2fcc47`.
+In `material-review`, the SHA-256 values for LibreOffice VCL, TIFF,
+Poppler and WebP matched the original `final/results/system-review/review.json`.
+In the new preview, apk again retained WebP. With only libwebp masked,
+both processes exited 127 and no PDF was created. The control converted
+the RTF and both processes exited zero. All 168 FreeType 2.14.3 cases
+matched and `rasters.json` was byte-identical to the first report.
+
+The full quality run passed Ruff, formatting across 1,031 files,
+Mypy across 705 files and all 4,231 tests in 326.93 seconds for Pytest.
+Only the temporary `postgres-test` and `rag-test-minio` containers were
+removed after checking ownership. All nine original services remained
+up. The health checks on 8000 and 42880 returned `ok`. No new ports,
+shared service changes, deployments or customer deliveries.
+
+The first cache copy encountered a root-owned mount directory. A fresh
+private copy under `r35/fresh` avoided permission changes. The
+`distribution-fetch` run verified 308 of 308 inputs. The 989-entry
+index `fresh/materials/inputs.json` has SHA-256
+`a427a66f324b0c02a9d63572808afc3cab2f71e0cacc01b8c1e9ff77472464b8`.
+All entries outside the BusyBox source directory were unchanged.
+The 38 font mappings, three nested notices, nine native wheels and 141
+crate sources in the supplement and wheel reports matched the previous
+evidence after excluding the updated image and input identities.
+
+The offline `distribution-review` run verified all 1,602 manifest entries
+across the three directories. The WebP COPYING, AUTHORS and PATENTS
+hashes matched the original system review. The supplemental report
+maps the nested notices for nspr, nss and sqlite. Retain the December 17
+source comparisons and the December 18 system review alongside this archive.
+
+| Private manifest under `r35/out` | Entries | SHA-256 of SHA256SUMS |
+| --- | ---: | --- |
+| review | 1,364 | `4a0cf84ce8d2f7d925be473c824361dfc809752b6d80458254c2726f97b4a04a` |
+| supplement | 7 | `f893e9760414ffd2939e2568002468723e0bbb1d054cfb5e7211118f6d2d8b86` |
+| wheels | 231 | `96f1a35fd60d99bfaf7d13149ef74dc29f12d057a0e6343475685ad6b42346f0` |
+
+The private `r35/private-review.tar` matched the source files, mode
+0600, 1,913,487,360 bytes, SHA-256
+`f1baafe8a98ecbcb1dfc15bbd016daef8f68167e2592951a63d4e63cba8742a3`.
+All five [PR jobs](https://github.com/kirchherr/collabio/actions/runs/50254541560)
+passed on `ed389463`. The external distribution decision remains open.
