@@ -1,8 +1,16 @@
+from collections.abc import Callable
+from functools import partial
+from typing import Protocol
+
 from suite.ai_control_plane.audit import InMemoryAuditLogger
 from suite.ai_control_plane.models import DataClass, InferenceRequest, Purpose, TenantPolicy, UserContext
 from suite.llm_gateway.gateway import LocalLLMGateway
-from suite.rag.models import RagQuery, RagResponse, RagSource
-from suite.rag.repositories import AuthorizedChunkRepository, VectorStore
+from suite.rag.models import RagQuery, RagResponse, RagSource, SourceChunk, VectorCandidate
+from suite.rag.repositories import VectorStore
+
+
+class AuthorizedChunks(Protocol):
+    def get_authorized_chunk(self, *, user_context: UserContext, candidate: VectorCandidate) -> SourceChunk | None: ...
 
 
 def render_authorized_source_block(document_id: str, version_id: str, chunk_id: str, text: str) -> str:
@@ -20,14 +28,23 @@ class RagPipeline:
         self,
         *,
         vector_store: VectorStore,
-        chunk_repository: AuthorizedChunkRepository,
+        chunk_repository: AuthorizedChunks,
         llm_gateway: LocalLLMGateway,
         audit_logger: InMemoryAuditLogger,
+        model_id: str = "mock-summarizer",
+        revalidate: Callable[[UserContext, list[VectorCandidate]], None] | None = None,
     ) -> None:
         self.vector_store = vector_store
         self.chunk_repository = chunk_repository
         self.llm_gateway = llm_gateway
         self.audit_logger = audit_logger
+        self.model_id = model_id
+        self.revalidate = revalidate
+
+    def candidates(
+        self, query: RagQuery, user_context: UserContext, tenant_policy: TenantPolicy
+    ) -> list[VectorCandidate]:
+        return self.vector_store.search(tenant_id=user_context.tenant_id, query=query.question, top_k=query.top_k)
 
     def answer(
         self,
@@ -40,18 +57,16 @@ class RagPipeline:
             user_context=user_context,
             tenant_policy=tenant_policy,
         )
-        candidates = self.vector_store.search(
-            tenant_id=user_context.tenant_id,
-            query=query.question,
-            top_k=query.top_k,
-        )
+        candidates = self.candidates(query, user_context, tenant_policy)
         allowed_sources: list[RagSource] = []
+        authorized_candidates: list[VectorCandidate] = []
         context_blocks: list[str] = []
         for candidate in candidates:
             chunk = self.chunk_repository.get_authorized_chunk(user_context=user_context, candidate=candidate)
             if chunk is None:
                 continue
             metadata = chunk.metadata
+            authorized_candidates.append(candidate)
             allowed_sources.append(
                 RagSource(
                     object_id=metadata.source_object_id,
@@ -91,9 +106,19 @@ class RagPipeline:
             },
         )
 
+        if self.revalidate is not None and not allowed_sources:
+            return RagResponse(
+                answer="",
+                confidence="low",
+                sources=[],
+                model_id=self.model_id,
+                prompt_template_id="rag_answer_v1",
+                retrieval_policy_id="authorized_chunk_v1",
+                audit_event_id=retrieval_audit.event_id,
+            )
         request = InferenceRequest(
             prompt_template_id="rag_answer_v1",
-            model_id="mock-summarizer",
+            model_id=self.model_id,
             purpose=Purpose.RAG,
             input_text=query.question,
             data_classes={DataClass.AI_PROMPT, *context_data_classes},
@@ -104,7 +129,12 @@ class RagPipeline:
             user_context=user_context,
             tenant_policy=tenant_policy,
             sources_text="\n".join(context_blocks),
+            authorize_context=partial(self.revalidate, user_context, authorized_candidates)
+            if self.revalidate
+            else None,
         )
+        if self.revalidate:
+            self.revalidate(user_context, authorized_candidates)
         return RagResponse(
             answer=response.answer,
             confidence="medium" if allowed_sources else "low",

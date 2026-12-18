@@ -1,0 +1,106 @@
+{
+  "gcc-12.4.0.tar.xz": {
+    "sha256": "704f652604ccbccb14bdabf3478c9511c89788b12cb3bbffded37341916a9175",
+    "source": "https://ftp.gnu.org/gnu/gcc/gcc-12.4.0/gcc-12.4.0.tar.xz"
+  },
+  "gcc-14.2.0.tar.xz": {
+    "sha256": "a7b39bc69cbf9e25826c5a60ab26477001f7c08d85cec04bc0e29cabed6f3cc9",
+    "source": "https://ftp.gnu.org/gnu/gcc/gcc-14.2.0/gcc-14.2.0.tar.xz"
+  },
+  "pyyaml-ci.yaml": {
+    "sha256": "728ada5551aef71ec5f0a9f28a862b8919e582b3496e8793162f59f934c9e1e9",
+    "source": "https://raw.githubusercontent.com/yaml/pyyaml/6.0.5/.github/workflows/ci.yaml"
+  },
+  "cffi-ci.yaml": {
+    "sha256": "b1910ddbfc69d2fbe41f1493cb564658d0970522bfeb5e6fe93d3288c802736c",
+    "source": "https://raw.githubusercontent.com/python-cffi/cffi/v2.1.1/.github/workflows/ci.yaml"
+  },
+  "libyaml.tar.gz": {
+    "sha256": "d872e14e3439245919bc0ec2793182e89b4dc6dcc156ef7db47fe3510dee8bc7",
+    "source": "https://codeload.github.com/yaml/libyaml/tar.gz/refs/tags/0.2.6"
+  },
+  "libffi.tar.gz": {
+    "sha256": "9ac790464c1eb2f5ab5809e978a1683e9393131aede72d1b0a0703771d3c6cda",
+    "source": "https://codeload.github.com/libffi/libffi/tar.gz/refs/tags/v3.4.6"
+  },
+  "aom.tar.gz": {
+    "sha256": "a16174469d35474ad0fb73fcc7b7009fbb01785d926c726540d0f1f9c48ea662",
+    "source": "https://aomedia.googlesource.com/aom/+archive/refs/tags/v3.14.1.tar.gz"
+  },
+  "art.tar.gz": {
+    "sha256": "904fcaf3c859f450346d0fc23a5aecbf56f6dc897d627450bf30ad471f4f7f9d",
+    "source": "https://codeload.github.com/twitter/twemoji/tar.gz/refs/tags/v14.0.1"
+  },
+  "dav1d.tar.xz": {
+    "sha256": "732010aa5ef461fa93355ed2c6c5fedb48ddc4b74e697eaabe8907eaeb943011",
+    "source": "https://download.videolan.org/pub/videolan/dav1d/1.5.3/dav1d-1.5.3.tar.xz"
+  },
+  "dependencies.json": {
+    "sha256": "63413d6dccf72367fc4c04c2560999e7a40ea14cf226dcc995d238cf3d25533b",
+    "source": "git show 293218ad059d994baf1777d882911bed6a49704a:.github/dependencies.json (python-pillow/Pillow)"
+  },
+  "depends.tar": {
+    "sha256": "3aeddba1720efe0b32fff3ca27b0dcbc076bccd4d8ae721c8061bf0917d8a3a3",
+    "source": "git archive 93950a8f9ada1165a4ab8c719326d5017e3f6c72 (python-pillow/pillow-depends)"
+  },
+  "libbsd.tar.xz": {
+    "sha256": "b88cc9163d0c652aaf39a99991d974ddba1c3a9711db8f1b5838af2a14731014",
+    "source": "https://libbsd.freedesktop.org/releases/libbsd-0.12.2.tar.xz"
+  },
+  "libmd.tar.xz": {
+    "sha256": "1bd6aa42275313af3141c7cf2e5b964e8b1fd488025caf2f971f43b00776b332",
+    "source": "https://libbsd.freedesktop.org/releases/libmd-1.1.0.tar.xz"
+  },
+  "libxdmcp.tar.xz": {
+    "sha256": "d8a5222828c3adab70adf69a5583f1d32eb5ece04304f7f8392b6a353aa2228c",
+    "source": "https://www.x.org/releases/individual/lib/libXdmcp-1.1.5.tar.xz"
+  },
+  "libyuv.tar.gz": {
+    "sha256": "c0f64876f4542af3a773c0fb11e0441a8e1735106b1d03ef2ce4ab8d1dfc32ea",
+    "source": "https://chromium.googlesource.com/libyuv/libyuv/+archive/644251f252a84bf8ce91ff0aca86a9b16b069ab8.tar.gz"
+  },
+  "netbase_6.4.dsc": {
+    "sha256": "dc26cfcaa49fd874cc27c65216b2f8b6d3ad62845b78da4bdf0aea55592af756",
+    "source": "https://deb.debian.org/debian/pool/main/n/netbase/netbase_6.4.dsc"
+  },
+  "netbase_6.4.tar.xz": {
+    "sha256": "fa6621826ff1150e581bd90bc3c8a4ecafe5df90404f207db6dcdf2c75f26ad7",
+    "source": "https://deb.debian.org/debian/pool/main/n/netbase/netbase_6.4.tar.xz"
+  },
+  "office-image-decoder.json": {
+    "sha256": "5acc1649d9bca545cf65ec4f520aef0d63adf88ff7359372a29713c4166c4bbf",
+    "source": "image_alpine_evidence.py in office-image-decoder"
+  },
+  "openssl-4.1.1.tar.gz": {
+    "sha256": "cb6a1080edd2f71fd0cf785d57df479fe67998aa166151f407cb50e50db8fc62",
+    "source": "https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz"
+  },
+  "pillow.tar": {
+    "sha256": "4669924296684f4c403bd4f60cffe89463211f849f6b61f30399e6f20acaedbd",
+    "source": "git archive 293218ad059d994baf1777d882911bed6a49704a wheels .github/workflows LICENSE pyproject.toml (python-pillow/Pillow)"
+  },
+  "preview-renderer.json": {
+    "sha256": "5acc1649d9bca545cf65ec4f520aef0d63adf88ff7359372a29713c4166c4bbf",
+    "source": "image_alpine_evidence.py in preview-renderer"
+  },
+  "runtime.json": {
+    "sha256": "5acc1649d9bca545cf65ec4f520aef0d63adf88ff7359372a29713c4166c4bbf",
+    "source": "image_alpine_evidence.py in runtime"
+  },
+  "tex-gyre.zip": {
+    "sha256": "1773c470f9e388e087b68e3426e115af2cd236845a7e05ceb25b2a503409a7a3",
+    "source": "https://mirrors.ctan.org/fonts/tex-gyre.zip"
+  },
+  "twemoji.tar.gz": {
+    "sha256": "eadc06e2ba5fa27b0b6c3a241cf2b7aec45167da1538eae8531dfe662fe4db1e",
+    "source": "https://codeload.github.com/mozilla/twemoji-colr/tar.gz/c0460fdb2654dee584e75c4913bfa9fd2f873338"
+  },
+  "twemoji.ttf": {
+    "sha256": "6d90152ee0d29e82fe2a87793af5aa4b7ad13e6538360889e141e81ed299ee8e",
+    "source": "https://github.com/mozilla/twemoji-colr/releases/download/v0.7.0/Twemoji.Mozilla.ttf"
+  },
+  "urw.tar.gz": {
+    "sha256": "85e14838562dae1e42b6d3e1d4d0b90330c18411fb0c86306f242d45d4d1e1d6",
+    "source": "https://codeload.github.com/twardoch/urw-core35-fonts/tar.gz/f26e9ba646428548c7600668f073848bbcefd78f"
+  }
+}

@@ -801,6 +801,10 @@ class JwtPrincipalResolver:
         self.directory = directory
 
     def resolve_authorization_header(self, authorization: str | None) -> UserContext:
+        user, _ = self.resolve_with_claims(authorization)
+        return user
+
+    def resolve_with_claims(self, authorization: str | None) -> tuple[UserContext, VerifiedJwtClaims]:
         token = _extract_bearer_token(authorization)
         claims = self.verifier.verify(token)
         principal = self.directory.principal_for_claims(claims)
@@ -816,7 +820,7 @@ class JwtPrincipalResolver:
             tenant_id=claims.tenant_id,
             role_ids=set(membership.role_ids),
             readable_object_ids=readable_object_ids,
-        )
+        ), claims
 
 
 def build_default_principal_resolver() -> JwtPrincipalResolver:
