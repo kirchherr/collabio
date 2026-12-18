@@ -1,6 +1,6 @@
 # Current Project Handoff
 
-Updated: 2026-12-17
+Updated: 2026-12-18
 
 ## Authoritative restart state
 
@@ -8,7 +8,41 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The current technical candidate is **`fa330b7f`** on `kirchherr/kb-write-unit-of-work`.
+The current technical candidate is **`ee3c72c1`** on `kirchherr/kb-write-unit-of-work`.
+Start with the [system WebP and font findings](operations/WEBP_AND_FONT_EVIDENCE_2026-12-18.md),
+[repeat procedure](operations/DISTRIBUTION_READINESS.md) and
+[dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-18-alpine-webp-and-fonts).
+The [previous combined PR run](https://github.com/kirchherr/collabio/actions/runs/50074328027)
+passed all five jobs on `48f04810`. The current work changes only review
+tools, tests and documentation. No production image or font was replaced.
+
+- Keep Alpine libwebp and libsharpyuv in the preview. LibreOffice VCL
+  and Alpine TIFF both import WebP symbols. When the library was masked,
+  even text-only conversion and the Poppler version check exited 127.
+  Keep the separate AVIF and WebP removal from Pillow. The collector
+  now checks COPYING, AUTHORS and PATENTS in the WebP archive.
+- All 168 Mono raster comparisons matched. The remaining point differences
+  affect isolated two-point contours. All 21 used TeX Gyre faces and
+  their feature files were matched. Neither CTAN archive included 41 TFM
+  and eight OTI names in the family lists. Confirm completeness and the
+  terms for distributing the compiled selection with GUST.
+- The source of `update-ca.c` was traced to the original project and
+  through the Alpine repository move. Before customer delivery confirm
+  its file-level terms and the copyright notices for alpine-base,
+  alpine-keys and krb5-conf. No inquiry was sent or approval recorded.
+
+All 4,231 tests, Ruff, formatting, Mypy, the Office smoke tests and
+both dev001 health checks passed. The [technical PR run](https://github.com/kirchherr/collabio/actions/runs/50253502920)
+tracks the candidate separately.
+The private dev001 path is `tmp/webp-20261218-48f04810/final`. Retain
+`system-review.tar` alongside the previous evidence. Hosted use comes
+first. The model endpoint, administrator work on inotify, protected
+environments, representative site load and independent acceptance remain
+open. Preserve the separately synchronized checkout at `add05b4`.
+
+### Previous Pillow reduction
+
+The previous technical candidate was **`fa330b7f`** on `kirchherr/kb-write-unit-of-work`.
 Start with the [Pillow and font findings](operations/PILLOW_AND_FONTS_2026-12-17.md),
 [repeat procedure](operations/DISTRIBUTION_READINESS.md) and
 [dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-17-pillow-codecs-and-font-sources).

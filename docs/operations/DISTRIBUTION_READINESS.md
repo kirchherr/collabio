@@ -170,6 +170,57 @@ sha256sum "$DISTRIBUTION_CACHE/materials/inputs.json"
    Builddateien und kommerzielle Projektbestandteile vor jeder Kundenausgabe
    gesondert bewerten.
 
+## Alpine-WebP und Mono-Konturen nachprüfen
+
+Der [Befund vom 18. Dezember](WEBP_AND_FONT_EVIDENCE_2026-12-18.md) nutzt
+die unveränderte Vorschau vom Vortag. Der Offline-Vergleich verlangt
+genau das gesicherte Docker-Archiv, den damaligen Schriftbericht und
+die zugehörigen Quell- und Exportdateien. Für eine andere Version zuerst
+die Eingaben und Abhängigkeiten neu ermitteln. Die Zusatzprüfung
+ersetzt keine erneute Erfassung eines geänderten Images.
+
+Im geprüften Quellbaum auf dev001 unter den vorgeschriebenen Sperren
+und nach der Projekt-, Container- und Portprüfung ausführen. Die
+Vergleichsdateien verbleiben im privaten Projektverzeichnis.
+
+```bash
+umask 077
+export SUITE_RUNTIME_UID=$(id -u) SUITE_RUNTIME_GID=$(id -g)
+base=/home/extern/collabio/tmp/pillow-20261217-98ea5399/release
+export MATERIAL_INPUT="$base/out" MATERIAL_EXTRA="$base/out/references"
+export MATERIAL_OUTPUT=$(mktemp -d "$base/system-repeat.XXXXXXXX")
+mat=(docker compose -p collabio -f docker/materials.compose.yml)
+"${mat[@]}" build material-review
+"${mat[@]}" run --rm --no-deps -T --entrypoint /usr/bin/python3 \
+    -v "$base/results:/previous:ro" -v "$base/scans/preview-renderer.tar:/preview.tar:ro" \
+    material-review -B tools/preview_system_review.py
+```
+
+In `system-review/review.json` stehen die ELF-Verknüpfungen, Hashes
+der drei WebP-Hinweise, fehlende Manifestnamen und abweichende
+Konturpunkte. Der Test reagiert auf ungeklärte Mono-Abweichungen mit
+einem Fehler. Der Rastervergleich verwendet die FreeType-Version des
+ursprünglichen Vorschau-Images. Die Image-ID vor dem Start mit dem
+[Betriebsprotokoll](DEV001_OPERATIONS_LOG.md#2026-12-18-alpine-webp-and-fonts)
+vergleichen und bei einem Unterschied abbrechen.
+
+```bash
+tag=collabio/review-preview:20261217-pillow
+test "$(docker image inspect -f '{{.Id}}' "$tag")" = \
+    "$(cat "$base/scans/preview-renderer/preview-renderer.image-id")" || exit 1
+docker compose -p collabio -f "$base/src/docker-compose.yml" -f "$base/review.yml" \
+    run --rm --no-deps -T --user "$SUITE_RUNTIME_UID:$SUITE_RUNTIME_GID" \
+    -v "$base/results/test-fonts:/fonts:ro" --entrypoint python \
+    preview-conversion-engine-smoke -I - < tools/mono_raster_probe.py \
+    > "$MATERIAL_OUTPUT/system-review/rasters.json"
+```
+
+Die beiden SHA-256-Werte je Schnitt in `rasters.json` müssen mit
+`original_sha256` und `built_sha256` in `$MATERIAL_INPUT/fonts.json`
+übereinstimmen. Für den Nachweis der Laufzeitabhängigkeit nur einen
+separaten Einmalcontainer verwenden. Das gesicherte Image bleibt
+unverändert. Kein Austausch von Bibliotheken in laufenden Containern.
+
 ## Vergleich der reduzierten Office-Images
 
 Für den [Stand nach der Reduktion](PILLOW_AND_FONTS_2026-12-17.md) die

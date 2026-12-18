@@ -3114,3 +3114,61 @@ seconds. After verifying ownership only the test services were removed.
 The nine existing services remained up. Both APIs on 8000 and 42880
 returned `ok`. No host changes, endpoint activation, deployment or
 customer distribution occurred.
+
+## 2026-12-18 Alpine WebP and fonts
+
+See the [findings](WEBP_AND_FONT_EVIDENCE_2026-12-18.md) and
+[repeat procedure](DISTRIBUTION_READINESS.md). All operational work ran
+on dev001 under `/home/extern/collabio` using Compose project `collabio`.
+The private root was `tmp/webp-20261218-48f04810`. Acquired `build.lock`
+before `docker.lock` and inspected projects, containers and listeners.
+One-off services were `wheel-preview-renderer`, `material-review`,
+`preview-conversion-engine-smoke`, `office-image-decoder` without its
+shared socket mount, `distribution-fetch` and `quality`. Only the owned
+`postgres-test` and `rag-test-minio` services were started for tests.
+No new port was published. No shared application files, packages,
+fonts, host configuration, endpoint or tenant state were changed.
+
+The tested source tree was `f8c5e84bfb39047ff5e9920725255b3eb8c075b0`
+under `final/src`. The Git archive SHA-256 was
+`de47a0b8c40e939b2eee0458ea6bb5d96e003aedadcd7c39855b9e467e6fbf1a`.
+The existing preview image ID was
+`sha256:e320b07cadb97d60539d817cf4f52b80765317df97686dff0ce4bc568b8f253e`.
+The saved Docker archive SHA-256 was
+`164a1efa8fac752c9cb7a79ae0e83ecbed1204e5c85184e5117b1812e78138a3`.
+The inspection verified its config against the December 17 font report.
+
+The package manager simulation retained libwebp. A read-only bind mount
+of an empty file over `/usr/lib/libwebp.so.7.2.0` in a disposable container
+caused both LibreOffice and pdftoppm to exit 127. Without the mount both
+exited zero and LibreOffice created the PDF. Five Office raster hashes
+matched the baseline. The preview reconstruction and the isolated
+decoder checks passed. All 86 focused tests passed.
+
+The initial TeX Gyre manifest check exposed an uppercase S in four
+Schola names. The final run handled those spellings explicitly and
+verified all 21 faces and their reference pairs. In the preview image
+FreeType 2.14.3 returned identical sizes, offsets and masks for 84 Bold
+and 84 Italic cases. Original and comparison hashes matched the prior
+report. Alpine source comparisons checked both repository transitions
+and the release file against the original source archive.
+
+All 29 entries of the supplemental private manifest passed. Its SHA-256 is
+`1e94d2a82a4690afe2095207582110dd5ca1bb780eb42ef4793d2f05e275e13a`.
+The archive `final/system-review.tar` matched the source files, mode
+0600, 225,280 bytes, SHA-256
+`77b8cb0622fdd4045f491484f25696d78c6bf5044c9096de059dd671e3f0657d`.
+
+The separate CTAN installation archive `cache/tex-gyre.tds.zip` in the
+private root has SHA-256
+`5981f5489e1f21ed9ec53f97a8fd7509cfb873ed6b8dfa2953c425bc9117616f`.
+All 900 files matched the corresponding CTAN source-package entries.
+The source package had one extra README. Both archives lacked the same
+41 TFM and eight OTI basenames from the six family manifests.
+
+The full quality run for `ee3c72c1` passed Ruff, formatting across
+1,030 files, Mypy across 705 files and all 4,231 tests in 332.94 seconds
+for Pytest. Only the two temporary test services were removed after
+ownership checks. All nine original services remained running and the
+APIs on 8000 and 42880 returned `ok`. No rollout, customer delivery or
+external licensing inquiry occurred.

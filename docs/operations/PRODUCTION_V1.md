@@ -4,9 +4,19 @@ Assessment opened 2026-12-07 against the twelve v1 criteria in the [master roadm
 The release decision is **open**. Office development milestone 1087 is accepted. Bind release evidence
 to the candidate commit, OCI digest, deployment configuration and assessment date.
 
+## Preview dependencies on 2026-12-18
+
+The current technical candidate is `ee3c72c1`. The two Office images
+are unchanged. The [system dependency review](WEBP_AND_FONT_EVIDENCE_2026-12-18.md)
+confirmed that removing Alpine WebP breaks both the document renderer
+and PDF rasterizer. Preserve the existing package and separate Pillow
+reduction. Raster comparisons matched for all 168 tested Mono cases.
+Alpine file-level terms and the scope of TeX Gyre distribution still
+need confirmation before customer delivery. Hosted acceptance remains open.
+
 ## Office codec reduction on 2026-12-17
 
-The current technical candidate is `fa330b7f`. The
+The preceding technical candidate was `fa330b7f`. The
 [new image comparison](PILLOW_AND_FONTS_2026-12-17.md) confirms the
 removal of seven Pillow files per Office image, including libavif and
 its embedded codecs. All five preview rasters match the baseline.

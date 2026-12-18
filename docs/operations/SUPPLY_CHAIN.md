@@ -117,6 +117,17 @@ decoder, preview and layer comparisons before updating the two inventory
 digests. Never copy a digest directly from a failed scan into the policy.
 Keep rebuilt fonts and the analysis tools outside application images.
 
+## Alpine WebP dependency
+
+The [December 18 comparison](WEBP_AND_FONT_EVIDENCE_2026-12-18.md)
+confirmed that both the LibreOffice VCL library and Alpine TIFF import
+WebP symbols directly. Poppler also loads TIFF. A preview with the system
+library masked failed before it could render a text-only document.
+Retain Alpine libwebp and libsharpyuv in this image. Switching LibreOffice
+to its bundled WebP build would retain the codec. The private collector
+requires the original COPYING, AUTHORS and PATENTS texts together in the
+libwebp source archive. Check the actual delivery configuration separately.
+
 ## Headless LibreOffice package
 
 For the document preview and the LibreOffice fidelity runner, start from the
