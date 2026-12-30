@@ -509,6 +509,9 @@ def test_worker_image_and_compose_service_preserve_credential_less_sandbox_bound
     compose = (root / "docker-compose.yml").read_text(encoding="utf-8")
 
     assert "FROM base AS preview-renderer" in dockerfile
+    preview = dockerfile.split("FROM base AS preview-renderer", 1)[1].split("\nFROM ", 1)[0]
+    assert "ARG GLIB_VERSION=2.88.4-r1" in preview
+    assert '"glib=${GLIB_VERSION}"' in preview
     assert "requirements-preview.lock" in dockerfile
     assert '"libreoffice-writer=${LIBREOFFICE_VERSION}"' in dockerfile
     assert '"libreoffice-calc=${LIBREOFFICE_VERSION}"' in dockerfile

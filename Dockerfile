@@ -16,9 +16,9 @@ ENV PIP_ROOT_USER_ACTION=ignore
 
 ARG LIBUUID_VERSION=2.42.3-r1
 ARG BUSYBOX_VERSION=1.37.0-r35
-ARG KRB5_VERSION=1.22.4-r0
+ARG KRB5_VERSION=1.22.5-r0
 ARG OPENSSL_VERSION=3.5.10-r0
-ARG SQLITE_LIBS_VERSION=3.54.1-r1
+ARG SQLITE_LIBS_VERSION=3.54.1-r2
 RUN apk add --no-cache \
         "sqlite-libs=${SQLITE_LIBS_VERSION}" \
         "libuuid=${LIBUUID_VERSION}" \
@@ -145,6 +145,8 @@ FROM base AS preview-renderer
 COPY requirements-preview.lock .
 COPY --from=pillow-profile /pillow/ /usr/local/lib/python3.12/site-packages/
 
+# Keep the Alpine fix for CVE-2026-58016 in the preview dependency set.
+ARG GLIB_VERSION=2.88.4-r1
 ARG LIBREOFFICE_VERSION=25.8.7.3-r0
 ARG QPDF_VERSION=12.3.2-r0
 ARG POPPLER_UTILS_VERSION=25.12.0-r1
@@ -155,6 +157,7 @@ ARG NARROW_FONT_VERSION=1.07.6-r2
 
 RUN --mount=type=bind,from=headless-office-build,source=/output,target=/packages \
     apk --keys-dir /packages/keys add --no-cache /packages/headless.apk \
+        "glib=${GLIB_VERSION}" \
         "libreoffice-writer=${LIBREOFFICE_VERSION}" \
         "libreoffice-calc=${LIBREOFFICE_VERSION}" \
         "libreoffice-impress=${LIBREOFFICE_VERSION}" \
