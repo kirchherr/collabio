@@ -1,6 +1,6 @@
 # Current Project Handoff
 
-Updated: 2026-12-18
+Updated: 2026-12-30
 
 ## Authoritative restart state
 
@@ -8,7 +8,45 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The current technical candidate is **`ed389463`** on `kirchherr/kb-write-unit-of-work`.
+The current technical candidate is **`d7493ffb`** on `kirchherr/kb-write-unit-of-work`.
+Start with the [hosted assessment](operations/HOSTED_READINESS_2026-12-30.md),
+[dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-30-hosted-office-and-dependency-checks)
+and [technical PR run](https://github.com/kirchherr/collabio/actions/runs/52800776123).
+The release decision remains open. No deployment took place.
+
+- Use the new GLib, Kerberos and SQLite pins. The previous preview had
+  a CRITICAL GLib finding in the December 30 database. The new image
+  and repository scans had no HIGH or CRITICAL security findings.
+  Keep the December 18 license and font comparisons as historical evidence.
+- The runtime smoke step verifies the signed-out Office routes against
+  the packaged files. Compare all three `office_sha256` hashes at the
+  target ingress. The active development API on 8000 served the same
+  notices but a different page and script. Only four Collabio services
+  were running. No secondary review instance was started.
+- [Alpine](operations/inquiries/alpine.txt) and [GUST](operations/inquiries/gust.txt)
+  drafts are ready for review. Both remain unsent. Confirm sender and
+  disclosure scope before mailing, particularly on the public Alpine list.
+  Track replies per question in the [review procedure](operations/DISTRIBUTION_READINESS.md).
+  Customer distribution and approval of the actual hosted stack remain separate.
+- The GitHub API reported five effective rules and no environments.
+  Assign independent reviewers and protect staging and production before
+  promotion. The dev001 inotify probe still failed on instance one of three.
+  Leave the existing services alone pending host capacity and a node rehearsal.
+- The pilot remains disabled on the development API. There was no mounted
+  gate report or signer policy and no configured RAG model IDs in its
+  environment. The endpoint, site recovery and load exercises, independent
+  security review, governance and owner approvals remain open.
+
+The private dev001 root is `tmp/hosted-20261230-872244b3`. Use `release/`
+for the corrected images. The `tech/` scans describe the older images.
+All 4,241 tests, Ruff, formatting, Mypy and the Office probes passed on
+the rebuilt candidate. All five PR jobs and 1,605 private manifest
+entries passed verification. The original API health check returned `ok`.
+Preserve the separately synchronized checkout at `add05b4`.
+
+### Previous Alpine WebP and font review
+
+The previous technical candidate was **`ed389463`** on `kirchherr/kb-write-unit-of-work`.
 Start with the [system WebP and font findings](operations/WEBP_AND_FONT_EVIDENCE_2026-12-18.md),
 [repeat procedure](operations/DISTRIBUTION_READINESS.md) and
 [dev001 rebuild](operations/DEV001_OPERATIONS_LOG.md#2026-12-18-alpine-busybox-r35).

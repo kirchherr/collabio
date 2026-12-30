@@ -1,9 +1,28 @@
 # Eigenbetrieb und spätere Kundenauslieferung
 
-Stand 17. Dezember 2026. Der erste Einsatz ist auf eigener Infrastruktur geplant.
+Stand 30. Dezember 2026. Der erste Einsatz ist auf eigener Infrastruktur geplant.
 Die spätere Auslieferung von Images an Kunden ist separat zu bewerten. Dieser
 Ablauf erzeugt interne Prüfunterlagen. Er veröffentlicht keine Inhalte und
 erteilt keine rechtliche oder betriebliche Freigabe.
+
+## Vorbereitete Rückfragen zur späteren Auslieferung
+
+Beide englischen Entwürfe sind unversandt. Die Kontaktwege wurden am
+30. Dezember geprüft. Die Absenderrolle „The Collabio team“ ist ein Vorschlag.
+Vor Versand Absender, Wortlaut und Empfänger bestätigen. Keine internen
+Berichte, Kundeninformationen, Schlüsseldateien oder Archive beilegen.
+
+| Entwurf | Kontakt und Zweck | Wann die Rückfrage beantwortet ist |
+| --- | --- | --- |
+| [Alpine](inquiries/alpine.txt) | Öffentliche [Entwicklerliste](https://lists.alpinelinux.org/~alpine/devel) für die vier [Paketfragen](WEBP_AND_FONT_EVIDENCE_2026-12-18.md#alpine-quellen). Auch die Absenderadresse kann im Archiv erscheinen. | Für alpine-release, alpine-keys und krb5-conf liegen zuordenbare Urhebervermerke oder belastbare Verweise vor. Für den aus update-ca.c gebauten Helfer sind Dateilizenz und Urheber geklärt. |
+| [GUST](inquiries/gust.txt) | Bogusław Jackowski ist in allen sechs Familien-READMEs des [CTAN-Pakets](https://ctan.org/pkg/tex-gyre) als Kontakt genannt. Die Zustellbarkeit wurde nicht geprüft. | Der Umfang der 21 eingebetteten OTF-Dateien, die 49 Manifestabweichungen, die Quellen der 13 Type-1-Referenzen sowie Hinweise für Pixelausgabe und Weitergabe sind getrennt beantwortet. |
+
+Die genauen Stände stehen im [Schrift- und Paketvergleich](WEBP_AND_FONT_EVIDENCE_2026-12-18.md)
+und in den Entwürfen. Eingang und Herkunft einer Antwort im internen
+Vorgang dokumentieren. Pro Frage Fundstelle, betroffene Version, nötige
+Beilage und verbleibende Unsicherheit erfassen. Im Repository nur auf den
+Vorgang verweisen. Die für die jeweilige Betriebs- oder Lieferform zuständige
+Person dokumentiert die Entscheidung separat.
 
 ## Was wird weitergegeben?
 

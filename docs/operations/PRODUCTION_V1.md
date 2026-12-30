@@ -4,9 +4,19 @@ Assessment opened 2026-12-07 against the twelve v1 criteria in the [master roadm
 The release decision is **open**. Office development milestone 1087 is accepted. Bind release evidence
 to the candidate commit, OCI digest, deployment configuration and assessment date.
 
+## Hosted checks on 2026-12-30
+
+Technical candidate `d7493ffb` verifies the actual Office page, script
+and license responses in the packaged runtime. The [hosted assessment](HOSTED_READINESS_2026-12-30.md)
+records the development API differences, Alpine updates and remaining
+site work. See the [dev001 evidence](DEV001_OPERATIONS_LOG.md#2026-12-30-hosted-office-and-dependency-checks).
+The current scans found no HIGH or CRITICAL security findings. No
+environment was promoted. The [two licensing drafts](DISTRIBUTION_READINESS.md#vorbereitete-rückfragen-zur-späteren-auslieferung)
+are unsent and neither delivery decision has been approved.
+
 ## Preview dependencies on 2026-12-18
 
-The current technical candidate is `ed389463`. The
+The previous technical candidate was `ed389463`. The
 [dev001 rebuild](DEV001_OPERATIONS_LOG.md#2026-12-18-alpine-busybox-r35)
 uses BusyBox 1.37.0-r35 after r34 became unavailable. Only the three
 packages built from BusyBox changed in each runtime inventory.
@@ -402,7 +412,7 @@ On 2026-12-07 the dev001 main API had no mounted continuity report or signer pol
 Its productivity pilot switch was off. The check returned only these three booleans. Production-site evidence
 must come from the accountable operators for that site.
 
-- Active default-branch rules and the two required GitHub Actions checks were verified on 2026-12-15.
+- Active default-branch rules and the two required GitHub Actions checks were verified on 2026-12-30.
   The environments API returned zero environments. Administrator verification of bypass actors and
   setup of protected staging and production environments remain open. [Repository governance](../REPOSITORY_GOVERNANCE.md)
 - The separate non-root storage exporter resolved the former HIGH DS-0002 without

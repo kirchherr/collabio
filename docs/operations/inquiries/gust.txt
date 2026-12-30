@@ -1,0 +1,46 @@
+To: B_Jackowski@gust.org.pl
+Subject: TeX Gyre 2.501 GFL scope for 21 unchanged OTF faces and missing manifest entries
+
+Dear Mr Jackowski and GUST e-foundry team,
+
+Our document service uses a decoder that includes 21 unchanged TeX
+Gyre OpenType faces for rendering. We currently run the service
+ourselves. We are also preparing for possible future distribution of
+the decoder in a customer-installed container. We would appreciate your
+guidance on the scope of the Work and Compiled Work under the GUST Font
+License and the LPPL, especially sections 2 and 3.
+
+We matched the OTF files to the CTAN TeX Gyre bundle. We use regular,
+italic, bold and bold italic from Adventor 2.501, Bonum 2.004, Heros
+Condensed 2.004, Pagella 2.501 and Schola 2.005, plus Chorus Medium
+Italic 2.003.
+
+1. For server-side rendering where users receive only pixels, do you
+   recommend any notices in the output or the service interface?
+2. If the decoder containing those 21 faces is supplied to a customer,
+   which files constitute the complete Work for this purpose? Can we
+   accompany the selected binaries with the unmodified CTAN package,
+   family notices and license, or is another arrangement intended?
+   Would a reference to the complete package suffice, and if so which
+   versioned location should we use?
+3. Comparing the six family manifests with both tex-gyre.zip and
+   tex-gyre.tds.zip, we found 41 listed el-*.tfm names absent from both
+   archives (Adventor 8, Chorus 1, Heros 16, Pagella 8, Schola 8).
+   We also could not find the four qag*.oti and four qpl*.oti files
+   listed under doc/fonts/tex-gyre. Are those entries obsolete? If they
+   are still part of the Work, where can we obtain them?
+4. We found SFD and FEA files for Adventor and Pagella. For the other
+   13 faces we found Type 1 PFB and FEA files. Are these the intended
+   source materials, or are editable designs and build instructions
+   available elsewhere?
+
+References used in our comparison
+https://ctan.org/pkg/tex-gyre
+https://mirrors.ctan.org/fonts/tex-gyre.zip
+https://mirrors.ctan.org/install/fonts/tex-gyre.tds.zip
+
+If another maintainer handles these questions, could you please point
+us to the right contact? Thank you for your time and for the fonts.
+
+Best regards,
+The Collabio team

@@ -1,7 +1,7 @@
 # Repository Governance
 
 Status: default-branch rules active. Deployment environment protection awaits administrator setup.
-Date: 2026-12-15
+Date: 2026-12-30
 
 ## Current Status
 
@@ -14,6 +14,15 @@ Implemented:
 - Importable default-branch ruleset in `.github/rulesets/main.json`.
 - Required checks bound to GitHub Actions application ID `15368` to prevent an unrelated status producer from
   satisfying the gate.
+
+On 2026-12-30 the public API still returned five effective rules for
+`main` and zero deployment environments. The connected
+[ruleset read](https://api.github.com/repos/kirchherr/collabio/rulesets/20852341)
+returned an active default-branch ruleset with both strict checks from
+integration 15368 and an empty `bypass_actors` array. The pull request
+approval count was zero. Confirm the full administrator view before
+promotion. The two environment protections and independent deployment
+reviewers remain outstanding. No settings were changed.
 
 On 2026-12-09 the repository API identified `main` as the default branch. Ruleset 20852341
 was active for that branch. The effective rules blocked deletion and force pushes, required

@@ -37,6 +37,12 @@ captures and the source cache private. The offline
 review package includes build inputs that may be inappropriate for redistribution.
 The two delivery decisions remain independent of scan severity.
 
+The [hosted Office check](HOSTED_READINESS_2026-12-30.md#auslieferung-an-browser)
+compares the public HTML, script and license responses to the packaged
+files and emits their SHA-256 values in the runtime smoke step. Compare
+all three with the ingress at the intended deployment. Keep the matching
+image digest and workflow run with those hashes.
+
 ### Native Python wheels
 
 The inventory covers the Linux platform package directory in each frozen

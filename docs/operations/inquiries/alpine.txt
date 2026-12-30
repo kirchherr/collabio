@@ -1,0 +1,37 @@
+To: ~alpine/devel@lists.alpinelinux.org
+Subject: Alpine 3.24 attribution sources for generated files, APK keys and update-ca.c
+
+Hello Alpine maintainers,
+
+We are preparing third-party notices for an application running on
+Alpine 3.24, x86_64. We operate the service ourselves and are evaluating
+whether to supply container images to customers later. Could you help
+us locate the original notices for a few installed files?
+
+The following aports recipes declare MIT. We found the files or the
+instructions that generate them, but could not identify the applicable
+copyright lines in those package directories.
+
+* alpine-release 3.24.4-r0 from main/alpine-base at 105b835acd99
+  (release, issue, os-release and security support information)
+* alpine-keys 2.6-r0 at b9f23becced4 (the public APK verification keys
+  shipped in /etc/apk/keys and /usr/share/apk/keys)
+* krb5-conf 1.0-r2 at 4a46b2cb955e (the generated krb5.conf)
+
+Is there a project-wide notice covering these files, or are there
+separate notices we should reproduce for each? Please point us to
+the authoritative texts or the appropriate contacts.
+
+We also checked ca-certificates 20261020-r0 at e78f5987166c. Its recipe
+declares MPL-2.0 AND MIT. The source of c_rehash has an MIT notice.
+For update-ca-certificates, built from update-ca.c, we could trace the
+original Alpine import to aports 9478886233d1 and the release source to
+https://gitlab.alpinelinux.org/alpine/ca-certificates/-/tree/20261020
+but could not find a file-specific license statement. Which terms and
+copyright notice apply to that helper? Is there a source reference
+or an upstream author we should consult?
+
+Thank you for helping us credit the contributors accurately.
+
+Best regards,
+The Collabio team

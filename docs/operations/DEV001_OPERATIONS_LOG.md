@@ -3251,3 +3251,103 @@ The private `r35/private-review.tar` matched the source files, mode
 `f1baafe8a98ecbcb1dfc15bbd016daef8f68167e2592951a63d4e63cba8742a3`.
 All five [PR jobs](https://github.com/kirchherr/collabio/actions/runs/50254541560)
 passed on `ed389463`. The external distribution decision remains open.
+
+## 2026-12-30 Hosted Office and dependency checks
+
+Used `/home/extern/collabio`, Compose project `collabio`, with project,
+container and port inspections and `build.lock` before `docker.lock`.
+The private root was `tmp/hosted-20261230-872244b3`. The shared checkout
+was at `add05b4` with separately synchronized changes. Only the API on
+loopback 8000, PostgreSQL, MinIO and office-image-decoder were running
+for this project at entry. The December 18 secondary review stack was
+absent. No attempt was made to start it.
+
+The isolated `inotify-check` failed with EMFILE for UID 0 before opening
+the first of three instances, with limits of 128 instances, 65,536 watches
+and 1,048,576 open files. No sudo, sysctl, node or udev changes. The
+read-only API check returned five booleans. Pilot disabled, no gate
+report or signer policy at the configured paths, no RAG answer or
+embedding model ID configured in the environment. The live Office hashes
+and comparison to the previous runtime are in the
+[hosted assessment](HOSTED_READINESS_2026-12-30.md#auslieferung-an-browser).
+
+The first `audit-worm-verify` run exercised the December 18 runtime
+with the new Office probe. The corresponding `quality` run passed
+87 focused tests, Ruff, formatting, Mypy and 4,241 tests in 324.83
+seconds for Pytest. The two temporary database and object-store test
+containers were removed after ownership checks. The API remained healthy.
+
+`genoffice-trivy-db-update` populated a fresh cache. The vulnerability
+database was dated 2026-12-30 13:14:57 UTC, the Java index 01:03:45 UTC.
+`genoffice-worker-image-vulnerability-scan` ran offline with embedded
+configuration checks. All three archived configuration digests were
+verified first. The preview had a CRITICAL GLib finding and all three
+images had an UNKNOWN Kerberos finding. An isolated `version-probe`
+confirmed the available Alpine versions. The first combined build
+failed to resolve the old SQLite pin. No scan exclusions were added.
+
+The final source tree was `2ebb667088888b581d5f50400291b49fca82c5e8`
+under `release/src`, archive SHA-256
+`112dda5a92e8ecd4192c924bc37c4e5a73431c94fa70eb64c2a2fe99b230ea34`.
+The four private review tags used suffix `20261230-hosted`.
+The quality image ID was
+`sha256:d40189e7c4967e26104d235c933abae98babbfa70b4e1f91c9f3565a38967f77`.
+
+| Target | Image ID (SHA-256) | Config (SHA-256) |
+| --- | --- | --- |
+| Runtime | `4ddf6fc682819321591014a36bd5bfff02b8560080d3cd9245aa8bb5d565af7a` | `5e4d0de7e44b5f07fcf071349fcdb630a6b15d1874203e09b1d87d4274ecbabd` |
+| Preview | `7d41ee3a3b0a16a4c42e22870fde20b25ec79b0bb039212d3bb1f02285352720` | `dce7ca80d109dcefeb37c77e5e1a4e6737029d61487a9915ccbec13e969ef725` |
+| Decoder | `59338bd9537eb5f638d4b1ee6f6baf5b4c20e742be40c6653cb1335bd7acd90c` | `1b242a9b212ef3801426e4fcd12059b1db133c7829def096401434d2f516aacd` |
+
+The new `audit-worm-verify` run matched all three frozen browser hashes.
+The isolated `office-image-decoder` passed orientation, alpha, crop,
+page, file access and step limits. The `preview-conversion-engine-smoke`
+run passed pixel reconstruction. All five Office page counts and raster
+hashes matched the previous run. All 168 Mono comparisons matched.
+The private `wheel-runtime`, `wheel-preview-renderer` and
+`wheel-office-image-decoder` probes found the same captured file hashes.
+Only krb5-libs and sqlite-libs changed in all three installed package
+lists, plus glib in the preview.
+
+The final scans on `d7493ffb` ran with the same fresh databases. The
+repository had no HIGH or CRITICAL findings. The image counts below
+include secret checks. Both MEDIUM secret matches refer to the public
+guardrail identifier in `roadmap_dashboard.py` at line 339. No image
+had a HIGH or CRITICAL security finding or a CRITICAL license match.
+
+| Target | Security MEDIUM / LOW | License HIGH / UNKNOWN | SHA-256 of scan SHA256SUMS |
+| --- | --- | --- | --- |
+| Runtime | 7 / 1 | 20 / 9 | `a1ed1647b7860ac1f9eedbc5f75e37b6dfb8059aba819318d3127242450c1056` |
+| Preview | 8 / 1 | 85 / 31 | `f7d5729749c5d6867be1370aab21d43ca69f33e85dbfc18dab85b36823e7501e` |
+| Decoder | 7 / 1 | 22 / 14 | `63bf4911061f2d452c40dc33514930a6e452300811c22c8a21c9f09bf6947bc5` |
+
+The three CycloneDX reports matched their image configurations.
+`distribution-fetch` verified 308 of 308 inputs. The 992-entry index
+`release/fresh/materials/inputs.json` has SHA-256
+`bc87deb11c9738dca67bc5be45177f36395d4842474730f0b177f3e5303fc28d`.
+All indexed entries outside the glib, krb5 and sqlite source directories
+matched the December 18 copy. The renewed quality run passed 145 focused
+tests, Ruff, formatting across 1,032 files and Mypy across 706 files.
+The full run passed all 4,241 tests in 325.73 seconds for Pytest. Only
+the owned `postgres-test` and `rag-test-minio` containers were removed.
+The original four services remained running and the API returned `ok`.
+No new published ports, migration, rollout, tenant changes, registry
+publication, external inquiries or changes to repository protections.
+
+The offline `distribution-review` run and subsequent verification
+checked 1,605 manifest entries. The editor notices and all three WebP
+text hashes matched the archived copies. The font and wheel reports
+matched after excluding updated input and image identities.
+
+| Private manifest under `release/out` | Entries | SHA-256 of SHA256SUMS |
+| --- | ---: | --- |
+| review | 1,367 | `6e69f6c66c32e5f9c91165b997f0638c7e36a587555e83b7465c9efd8e19f6ea` |
+| supplement | 7 | `9c863137c28d1a40533e15ffdc15f086336e1592c71eb106799a08cb8f4ad2a4` |
+| wheels | 231 | `7680164a54dd86498988254cc5212cea3eae428fad30547a0a71ca7b7babbdf8` |
+
+The internal `release/private-review.tar` matched the source files, mode
+0600, 1,913,507,840 bytes, SHA-256
+`cb1194c1d595525fe09f27bae6364c33b1d8d20ef97b9cd439fbf8980729ebaa`.
+All five [PR checks](https://github.com/kirchherr/collabio/actions/runs/52800776123)
+passed for the technical candidate. Retain the December 17 and 18
+comparisons alongside the new archive. Distribution remains unapproved.
