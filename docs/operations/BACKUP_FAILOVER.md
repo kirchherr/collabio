@@ -1128,6 +1128,13 @@ Search and vector restore evidence must include the source checkpoint, ACL check
 
 ## Failover Stance
 
+The [December 30 development rehearsal](HOSTED_RECOVERY_2026-12-30.md)
+exercises a logical restore, streaming standby promotion after stopping
+the synthetic primary, promotion of a rebuilt replica after a forced
+replay delay, physical recovery to a named WAL point and loss
+of the original test object store. The procedure is confined to a fresh
+dev001 test network. Keep the existing site approval and fencing gates.
+
 Current development:
 
 - no automatic failover

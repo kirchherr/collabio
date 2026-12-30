@@ -66,6 +66,11 @@ Der ASGI-Test erfasst weder Proxy-Verhalten noch JavaScript-Ausführung.
 
 ## Was ohne Modellserver und sudo als Nächstes möglich ist
 
+Die [ergänzende Probe auf dev001](HOSTED_RECOVERY_2026-12-30.md) enthält
+Lastmessungen, einen logischen Restore, eine Replikübernahme und eine
+Wiederherstellung mit separatem Objektspeicher. Die folgenden Aufgaben
+beziehen sich auf den tatsächlichen Standort.
+
 | Verantwortlich | Nächster Schritt | Benötigter Nachweis |
 | --- | --- | --- |
 | Betrieb und Produkt | Zielumgebung, OIDC, Datenbankrollen, Objektspeicher, erlaubte Netze, Lastprofil und Verantwortliche festlegen. Installations-, Upgrade- und Rückkehrprobe im autorisierten Testbereich planen. | Versionierte Konfiguration, freigegebene synthetische Testfälle, Messgrenzen und Verantwortliche. |

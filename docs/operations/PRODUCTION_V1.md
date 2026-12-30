@@ -4,6 +4,25 @@ Assessment opened 2026-12-07 against the twelve v1 criteria in the [master roadm
 The release decision is **open**. Office development milestone 1087 is accepted. Bind release evidence
 to the candidate commit, OCI digest, deployment configuration and assessment date.
 
+## Hosted recovery on 2026-12-30
+
+The [development rehearsal](HOSTED_RECOVERY_2026-12-30.md) for `89b12c5a` measured
+1,200 successful calls across two runs of six profiles. A logical restore preserved
+the audit chain and the two native Office revisions. After the test
+primary stopped, the promoted standby served a verified write within
+5.276 s. A separate point-in-time restore took 7.581 s through content
+verification with the original object store offline. These timings use
+prepared in-memory storage on a single host. A read from the unavailable
+original store took 31.624 s to fail. The repeat run demonstrated stale
+reads despite complete WAL receipt and verified a switch to a newly
+seeded replica in 4.428 s after catch-up. The unavailable-source read
+took 34.646 s on that run. Set and test an end-to-end failure
+budget at the site before rollout.
+
+See the [operations record](DEV001_OPERATIONS_LOG.md#2026-12-30-hosted-load-and-recovery)
+for the exact inputs and measurement boundaries. Production recovery
+objectives, availability and peak load remain unverified.
+
 ## Hosted checks on 2026-12-30
 
 Technical candidate `d7493ffb` verifies the actual Office page, script
@@ -372,11 +391,11 @@ restart on that deployment before recording site acceptance.
 | --- | --- | --- |
 | Operating documentation | [Backup and failover](BACKUP_FAILOVER.md), [provider operations](SELF_HOSTED_PROVIDER_DEVELOPMENT.md), [promotion](SUPPLY_CHAIN.md) | Exercise install, upgrade, rollback and incident procedures for the chosen site. Record responsible operators and handover. |
 | Helm charts | The [Suite API chart and dev001 rehearsal](SUITE_HELM.md) cover digest-pinned install, upgrade, rollback, PVC continuity, external Secret references and two-way network isolation. The [provider stack](../../infra/self-hosted/README.md) supplies separate Rook and OpenBao settings. | Repeat with the approved site image, real OIDC, database roles, object storage and network allowances. Verify authenticated workflows, audit and data recovery across a site upgrade. |
-| Backup and restore | [Restore runbook and development drills](BACKUP_FAILOVER.md) | Verify production backup, complete WAL coverage and a timed isolated point-in-time restore. Check versions, decryption, retention and legal holds after recovery. |
+| Backup and restore | [Restore runbook](BACKUP_FAILOVER.md) and [logical and physical recovery](HOSTED_RECOVERY_2026-12-30.md) | Verify production backup, complete WAL coverage and a timed isolated point-in-time restore. Check versions, decryption, retention and legal holds after recovery. |
 | Disaster recovery | [Continuity gate](PRODUCTION_CONTINUITY_DEPLOYMENT_GATE.md) and [signing procedure](PRODUCTION_CONTINUITY_SIGNING_CEREMONY.md) | Bind a real offsite restore, fenced promotion and cross-site PostgreSQL, object-store and KMS recovery to one deployment. Change, security and operations independently sign the bundle. |
 | Penetration-test fixes | [Threat model](../../THREAT_MODEL.md), regression tests and [supply-chain controls](SUPPLY_CHAIN.md) | Obtain the independent report, scope and release reference. Close critical findings and record fixes or signed risk decisions for high findings. Attach retest references. |
 | Audit pack | [Audit/WORM verification](AUDIT_WORM_SNAPSHOTS.md), [release provenance](SUPPLY_CHAIN.md) | Assemble the signed release, SBOM, control results, exceptions and decision for the candidate digest. Independently verify the archive and signatures. |
-| Performance | [Timed development workloads](#development-candidate-97e63d40), [vector fixtures](../../tests/test_vector_benchmark_fixtures.py) and [live pgvector tests](../../tests/test_pgvector_integration.py) | Measure the workloads and thresholds in [Phase 9](../ROADMAP.md#phase-9-security-hardening-performance-und-audit-readiness). Record load, data sizes, percentile sample counts, error rates and topology. |
+| Performance | [HTTP, search and recovery load](HOSTED_RECOVERY_2026-12-30.md), [earlier workloads](#development-candidate-97e63d40), [vector fixtures](../../tests/test_vector_benchmark_fixtures.py) and [live pgvector tests](../../tests/test_pgvector_integration.py) | Measure the workloads and thresholds in [Phase 9](../ROADMAP.md#phase-9-security-hardening-performance-und-audit-readiness). Record load, data sizes, percentile sample counts, error rates and topology. |
 | GoBD procedures | [Office procedure, technical draft](VERFAHRENSDOKUMENTATION_OFFICE.md), [retention](../../RETENTION_POLICIES.yaml) and [legal holds](../../LEGAL_HOLD_MODEL.md) | Process owners specify the actual systems, roles, periods and audit access for in-scope records, trace a sample through the deployed process, and approve the applicable version. |
 | BSI / ISO / OWASP / NIST mapping | The [v1 control mapping](../../COMPLIANCE_MATRIX.md#production-v1-evidence-mapping) binds access, audit, recovery and vulnerability management to references, implementation evidence and residual checks. | Establish site applicability, complete coverage of the scoped frameworks and bind the controls to operating evidence and owner review. |
 | Local LLM operations | [Local gateway](../../app/suite/llm_gateway/gateway.py) and Ollama/vLLM adapters | Identify the approved model, checksum, hardware and serving profile. Verify gateway-only inference, denied-policy behavior, restart and capacity on the intended profile. |

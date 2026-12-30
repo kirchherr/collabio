@@ -8,7 +8,49 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The current technical candidate is **`d7493ffb`** on `kirchherr/kb-write-unit-of-work`.
+The current technical candidate is **`89b12c5a`** on `kirchherr/kb-write-unit-of-work`.
+Read the [hosted rehearsal](operations/HOSTED_RECOVERY_2026-12-30.md),
+[dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-30-hosted-load-and-recovery)
+and [remaining site work](operations/HOSTED_READINESS_2026-12-30.md).
+The release decision remains open. This change adds test tools only.
+No live service was switched, no model endpoint was used and no host
+settings or deployment gates changed.
+
+- The corrected snapshot passed Ruff, formatting, Mypy, the eight
+  focused audit tests and all 4,241 tests on dev001. The four original
+  services remained up and the API health response was `ok`. The
+  [technical PR run](https://github.com/kirchherr/collabio/actions/runs/52827427501)
+  is bound to the code commit.
+- Two measured runs completed all 1,200 calls. Both audit load trials
+  wrote 2,000 events across two tenants and detected gaps in copies.
+  The first database takeover took 5.276 s through a verified write.
+  A fresh return node had received v4 but still served v3. Require
+  replay through the confirmed position and fence the former writer.
+  The controlled return took 4.428 s through the v5 write after catch-up.
+- Logical restore, rejection of a damaged backup and physical recovery
+  to the named point before v2 passed. After copying three exact versions
+  and stopping the source MinIO, the held 5 MiB file and both Office
+  revisions were readable in 7.581 s and 7.414 s from restore start.
+  The independent read used a paused database and prepared local copies.
+- **Next operational risk** is the 31.624 to 34.646 s wait for a read
+  from the stopped source store to fail. Test DNS, connect and read
+  timeouts and retry limits together at the site. A single attempt
+  lost recovery from a transient HTTP 503. Keep runtime defaults until
+  the target latency and error budget are agreed and tested.
+- Reuse the private evidence under `tmp/continuity-20261230-32004cc1`.
+  The seven-service proof is in `final/`, the return exercise in `return/`
+  and the corrected client checks in `verified/`. Preserve the working
+  checkout on dev001. Run the scripts only from a new isolated archive.
+- Single-host tmpfs results cannot establish site recovery or availability.
+  Still needed are durable offsite backup retrieval and decryption, WAL
+  coverage, independent KMS recovery, partition fencing, application
+  ingress cutover and return, realistic load and signed site evidence.
+  The endpoint, inotify capacity, governance, security review, approvals
+  and unsent licensing inquiries below remain open.
+
+### Previous hosted checks and license drafts
+
+The preceding technical candidate was **`d7493ffb`** on `kirchherr/kb-write-unit-of-work`.
 Start with the [hosted assessment](operations/HOSTED_READINESS_2026-12-30.md),
 [dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-30-hosted-office-and-dependency-checks)
 and [technical PR run](https://github.com/kirchherr/collabio/actions/runs/52800776123).

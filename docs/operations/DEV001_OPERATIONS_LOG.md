@@ -3351,3 +3351,97 @@ The internal `release/private-review.tar` matched the source files, mode
 All five [PR checks](https://github.com/kirchherr/collabio/actions/runs/52800776123)
 passed for the technical candidate. Retain the December 17 and 18
 comparisons alongside the new archive. Distribution remains unapproved.
+
+## 2026-12-30 Hosted load and recovery
+
+The private evidence root on dev001 is
+`/home/extern/collabio/tmp/continuity-20261230-32004cc1`.
+All runs used Compose project `collabio` under that checkout, with
+`build.lock` before `docker.lock` and project, container and listener
+inventories. Test code came from isolated Git archives based on
+`32004cc1`. The separately synchronized checkout stayed at `add05b4`.
+No sudo, real tenant, external inference service or new host port was
+used. The original API, PostgreSQL, MinIO and Office decoder stayed up.
+
+The isolated `collabio_rehearsal` network contained `dr-primary`,
+`dr-standby`, `dr-pitr`, `dr-logical`, `dr-objects`, `dr-recovered`
+and `dr-client`. Only the later return exercise added `dr-return`.
+PostgreSQL and MinIO used tmpfs. The client used development image
+`sha256:d40189e7c4967e26104d235c933abae98babbfa70b4e1f91c9f3565a38967f77`.
+The initial Compose image listing failed before measurement. The
+script now records each container image after checking ownership.
+The [procedure and measured profiles](HOSTED_RECOVERY_2026-12-30.md)
+describe the evidence boundaries. No production policy or live database
+was modified.
+
+The seven-service run used tree `3b770997586889aab1406624c6050ba240bbff8b`
+in `final/src`, archive SHA-256
+`059d79750eb6e764bdb857e3279908a99650d041fd9240cf0a0fbb1bab0cf7d8`.
+The 600 measured operations succeeded. The logical copy had 90 migrations,
+97 tables and 586 rows. The test read the original and revised native
+Office document and checked the write receipt, permissions and the
+452-event RAG tenant chain. The standby replayed through `0/50B0000`
+before the primary stopped. Its first verified write took 5.276 s from
+stop request. Backup verification rejected a changed copy. Five WAL
+segments matched. The physical restore paused at the named target
+(`0/500DC30`) before v2. After copying three exact object versions to
+the replacement store, the original MinIO service stopped. Content,
+tenant isolation, retention and hold checks completed 7.581 s after
+the start of the restore. A separate unavailable-source read took
+31.624 s to report failure.
+
+| Private proof | SHA-256 of SHA256SUMS |
+| --- | --- |
+| `office/proof.hpIWMgul` | `db79d5cfe2443691a0b554844f2131a9ef9ddaa9110fac816c4d13367f1100d1` |
+| `final/proof.qA5PwK87` | `5ba7c5f066de6203b9fa653ac06652659c86ad2fddd83a5989f7062a859b2c8d` |
+| `return/proof.4FGEaAz3` | `f693a86360287db5fe3fef79395009b23d81db60a6b89958320f69ded691327f` |
+
+The eight-service run used tree `39c5a448ecd90bbd5509704cbe8300bdcb53984d`
+under `return/src`, archive SHA-256
+`daf50ccd3312c05e4867fbb15213cc5c79a4ddcfbb1d14693883d8c71c972ebe`.
+All six 100-call profiles passed again. Pausing replay on the newly
+seeded node proved that receipt through `0/9005528` was insufficient.
+Only v3 was visible. Replay reached v4 in 295 ms after resume. After
+stopping the writer and checking both its unavailability and replay,
+the new node was promoted in 1.089 s and served v5 in 4.428 s including
+version and permission checks. The independent physical recovery
+completed through content verification in 7.414 s. The expected
+unavailable-source error took another 34.646 s. The rehearsal removed
+only owned test containers and their empty, labeled internal network.
+
+The `quality` runs used disposable `postgres-test` and `rag-test-minio`.
+The original seven-service snapshot passed 480 focused tests and
+4,241 full tests. The first HTTP 503 exercise used the network-disabled
+`audit-worm-verify` service with Python as entrypoint, image
+`sha256:4ddf6fc682819321591014a36bd5bfff02b8560080d3cd9245aa8bb5d565af7a`.
+The `candidate/` archive added the loopback probe. The `ready/` archive
+included the separate 2,000-event audit workload. Both probes passed.
+Ruff flagged the same reversed comparison in both snapshots. The corrected
+tree `58c9472d592b334d961c7e1294c50a7c5ba0e1ef` is commit `89b12c5a`
+under `verified/src`, archive SHA-256
+`f519af482e95e2f7512f98e5b07a7ef5061af59611719b1ada1929ede19a29ef`.
+The live drill scripts and fixtures matched `return/src` byte for byte.
+All six HTTP error scenarios repeated with the expected outcomes. Both
+audit chains passed again with gap detection. All eight targeted audit
+tests passed in both runs.
+
+| Private log | SHA-256 |
+| --- | --- |
+| `final/focus.log` | `acaa447d2fa68d04cba85715d39862379cc6ae656b4c39fd5e57069812ad4361` |
+| `final/quality.log` | `40077ab36d67ee1d469dc401a7ecaef6b66751286d27ab7808722aa139f89f01` |
+| `candidate/s3-default.log` | `ced0190dde845b1faaa3a27838327c73efcf6995b4fb87bfc30017eef67c43e9` |
+| `candidate/s3-1.log` | `a308e603e55087295342684f0f078509320759549fd1f48f062a14773735831c` |
+| `candidate/s3-2.log` | `01c878f73f1a73b975babb7b7dd9191c6fec397add5b983c352a7eb5377efefc` |
+| `ready/audit.log` | `99591cee00870d4bff0c54ab30b6b4e08426f9fe1eabc5b88abdb0e251dd8a06` |
+| `verified/s3-default.log` | `9ca98e189a8b7f72103d93306a17d03dda919f57344d509dfc82314e36a6be5b` |
+| `verified/s3-1.log` | `9888d39f5da55b9403a12469f4c26c0bed3bfecc6e5100bc3d213129e0d696c2` |
+| `verified/s3-2.log` | `072b8416bf06ea716be6f9567980d71620b2cf2f9acd9a49e15e2d8952fadb1d` |
+| `verified/audit.log` | `577a5fc637095e62027148d3a711f48e24227cf061fdbe010732bb8fc498f569` |
+| `verified/quality.log` | `c136007d6dad4e6da883c2b20debb249b20c466acac2de977a6cfb931b75399b` |
+
+Ruff passed on the corrected snapshot, with 1,036 formatted files.
+Mypy checked 708 source files. All 4,241 tests passed in 314.67 s.
+After cleanup only the four original Collabio services were running.
+The internal rehearsal network was gone and `127.0.0.1:8000/health`
+reported `ok`. No release, automatic failover or site acceptance was
+authorized by this exercise.
