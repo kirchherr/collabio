@@ -36,7 +36,7 @@ def measure(operation: Callable[[], None], samples: int, concurrency: int) -> di
 def run_workload(
     app: FastAPI, headers: dict[str, str], question: str, expected_source: dict[str, object], tenant: str
 ) -> None:
-    config = uvicorn.Config(app, lifespan="off", log_level="error", access_log=False)
+    config = uvicorn.Config(app, lifespan="off", ws="none", log_level="error", access_log=False)
     server = uvicorn.Server(config)
     pipeline = app.state.rag_pipeline
     principal = app.state.principal_resolver.resolve_authorization_header(headers["Authorization"])

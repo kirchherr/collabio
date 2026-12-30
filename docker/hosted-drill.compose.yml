@@ -1,0 +1,102 @@
+# Disposable dev001 rehearsal. Never join the application network or mount real data.
+x-drill: &drill
+  networks: [rehearsal]
+  labels:
+    org.collabio.rehearsal: ${DRILL_ID:?}
+  restart: "no"
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 160
+  cpus: 2
+  mem_limit: 1536m
+
+x-postgres: &postgres
+  <<: *drill
+  image: pgvector/pgvector@sha256:42e7f6b4e1eceb02ff14e3e6bc6108bbe259abbe83879dc1845d0da1ddeb555d
+  user: postgres
+  tmpfs: ["/var/lib/postgresql:size=1024m,mode=1777"]
+  environment:
+    POSTGRES_DB: drill
+    POSTGRES_USER: collabio_owner
+    POSTGRES_PASSWORD: collabio_owner
+    PGPASSWORD: collabio_owner
+  entrypoint: ["sleep", "infinity"]
+
+x-minio: &minio
+  <<: *drill
+  image: minio/minio@sha256:14cea493d9a34af32f524e538b8346cf79f3321eff8e708c1e2960462bd8936e
+  user: "1000:1000"
+  command: server /data
+  cap_drop: [ALL]
+  tmpfs: ["/data:size=192m,uid=1000,gid=1000"]
+  environment:
+    MINIO_ROOT_USER: rag-probe
+    MINIO_ROOT_PASSWORD: collabio-rag-synthetic
+
+services:
+  dr-primary:
+    <<: *postgres
+    entrypoint: ["docker-entrypoint.sh"]
+    command:
+      - postgres
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=test -f /var/lib/postgresql/wal/%f || (cp %p /var/lib/postgresql/wal/%f.tmp && mv /var/lib/postgresql/wal/%f.tmp /var/lib/postgresql/wal/%f)
+    volumes:
+      - ./postgres/initdb/001-dev-roles.sql:/docker-entrypoint-initdb.d/001-dev-roles.sql:ro
+      - ./hosted-drill-init.sh:/docker-entrypoint-initdb.d/002-replication.sh:ro
+    healthcheck: &ready
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "collabio_owner", "-d", "drill"]
+      interval: 2s
+      timeout: 2s
+      retries: 45
+  dr-logical:
+    <<: *postgres
+    entrypoint: ["docker-entrypoint.sh"]
+    command: postgres
+    healthcheck: *ready
+    volumes:
+      - ./postgres/initdb/001-dev-roles.sql:/docker-entrypoint-initdb.d/001-dev-roles.sql:ro
+  dr-standby:
+    <<: *postgres
+  dr-return:
+    <<: *postgres
+  dr-pitr:
+    <<: *postgres
+  dr-objects:
+    <<: *minio
+    networks:
+      rehearsal:
+        aliases: [rag-test-minio]
+  dr-recovered:
+    <<: *minio
+  dr-client:
+    <<: *drill
+    image: ${DRILL_IMAGE:?}
+    entrypoint: ["sleep", "infinity"]
+    user: "1000:1000"
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: ["/tmp:size=256m,mode=1777"]
+    volumes:
+      - ../app:/workspace/app:ro
+      - ../docs:/workspace/docs:ro
+      - ../tests:/workspace/tests:ro
+      - ../infra:/workspace/infra:ro
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /workspace/app
+      SUITE_DATA_DIR: /tmp/synthetic
+      SUITE_RAG_TEST_MINIO: "1"
+      SUITE_RAG_TEST_WORKLOAD: "1"
+      SUITE_MIGRATION_DATABASE_DSN: postgresql://collabio_owner:collabio_owner@dr-primary/drill
+      SUITE_DATABASE_DSN: postgresql://collabio_app:collabio_app@dr-primary/drill
+      SUITE_WORKER_DATABASE_DSN: postgresql://collabio_worker:collabio_worker@dr-primary/drill
+      SUITE_AUDIT_DATABASE_DSN: postgresql://collabio_audit_writer:collabio_audit_writer@dr-primary/drill
+      SUITE_AUTHZ_ADMIN_DATABASE_DSN: postgresql://collabio_authz_admin:collabio_authz_admin@dr-primary/drill
+
+networks:
+  rehearsal:
+    internal: true
+    labels:
+      org.collabio.rehearsal: ${DRILL_ID:?}
