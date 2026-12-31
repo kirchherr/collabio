@@ -8,7 +8,24 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from suite.ai_control_plane.models import DataClass
 
 NAMESPACED_REF_PATTERN = re.compile(r"^[a-z][a-z0-9_+.-]*:.+")
-SOURCE_OBJECT_TYPES = frozenset({"document", "mail", "attachment", "comment", "wiki", "procedure_doc"})
+CONTENT_SOURCE_OBJECT_TYPES = frozenset({"document", "mail", "attachment", "comment", "wiki", "procedure_doc"})
+BUSINESS_SOURCE_OBJECT_TYPES = frozenset(
+    {
+        "crm.account",
+        "crm.activity",
+        "crm.contact",
+        "crm.note",
+        "erp.contract",
+        "erp.delivery_note",
+        "erp.invoice",
+        "erp.invoice_item",
+        "erp.order",
+        "erp.order_item",
+        "erp.product",
+        "erp.supplier",
+    }
+)
+SOURCE_OBJECT_TYPES = CONTENT_SOURCE_OBJECT_TYPES | BUSINESS_SOURCE_OBJECT_TYPES
 LEGAL_HOLD_STATES = frozenset({"none", "active"})
 
 
@@ -140,8 +157,15 @@ class SourceChunk(BaseModel):
 
 
 class RagQuery(BaseModel):
-    question: str
+    question: str = Field(min_length=1, max_length=8192)
     top_k: int = Field(default=3, ge=1, le=10)
+
+    @field_validator("question")
+    @classmethod
+    def require_question(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("question must contain text")
+        return value
 
 
 class RagSource(BaseModel):

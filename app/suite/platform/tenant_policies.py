@@ -46,6 +46,11 @@ class InMemoryTenantPolicyRepository:
 
 
 class JsonFileTenantPolicyRepository(InMemoryTenantPolicyRepository):
+    def current(self, tenant_id: str) -> TenantPolicy:
+        rows = json.loads(self.path.read_text(encoding="utf-8"))
+        policies = {row["tenant_id"]: TenantPolicy.model_validate(row) for row in rows}
+        return InMemoryTenantPolicyRepository(policies).get(tenant_id)
+
     def __init__(self, policies: dict[str, TenantPolicy], path: Path) -> None:
         super().__init__(policies=policies)
         self.path = path

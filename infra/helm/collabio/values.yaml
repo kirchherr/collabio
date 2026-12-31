@@ -1,0 +1,16 @@
+# Supply an admitted registry image by digest at install time.
+image: ""
+# Pre-provision these resources in the release namespace.
+runtimeSecret: ""
+dataClaim: ""
+# Read the Ollama endpoint and approved model selectors from runtimeSecret.
+persistentRag: false
+# Only workspace content reads use this profile. Preserve SDK defaults until site testing.
+workspaceS3ReadProfile: sdk
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 512Mi

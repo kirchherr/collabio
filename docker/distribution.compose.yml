@@ -1,0 +1,42 @@
+# Internal review tooling. Bind only the isolated evidence, cache and output paths.
+x-review: &review
+  user: "${SUITE_RUNTIME_UID:-1000}:${SUITE_RUNTIME_GID:-1000}"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  working_dir: /project
+  mem_limit: 1024m
+  tmpfs: ["/tmp:size=128m,noexec,nosuid,nodev"]
+
+services:
+  distribution-fetch:
+    <<: *review
+    build:
+      context: .
+      dockerfile: distribution.Dockerfile
+    volumes:
+      - ../tools:/project/tools:ro
+      - ../Dockerfile:/project/Dockerfile:ro
+      - ../frontend/office:/project/frontend/office:ro
+      - ../requirements.lock:/project/requirements.lock:ro
+      - ../requirements-preview.lock:/project/requirements-preview.lock:ro
+      - ../requirements-decoder.lock:/project/requirements-decoder.lock:ro
+      - ${DISTRIBUTION_EVIDENCE:?set evidence directory}:/evidence:ro
+      - ${DISTRIBUTION_CACHE:?set cache directory}:/cache
+    command: ["python", "-B", "tools/distribution_sources.py", "/cache/aports", "/evidence", "/cache/materials"]
+
+  distribution-review:
+    <<: *review
+    image: python:3.12-alpine@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+    network_mode: none
+    volumes:
+      - ../tools:/project/tools:ro
+      - ../Dockerfile:/project/Dockerfile:ro
+      - ../frontend/office:/project/frontend/office:ro
+      - ../requirements.lock:/project/requirements.lock:ro
+      - ../requirements-preview.lock:/project/requirements-preview.lock:ro
+      - ../requirements-decoder.lock:/project/requirements-decoder.lock:ro
+      - ${DISTRIBUTION_EVIDENCE:?set evidence directory}:/evidence:ro
+      - ${DISTRIBUTION_CACHE:?set cache directory}/materials:/inputs:ro
+      - ${DISTRIBUTION_OUTPUT:?set output directory}:/out
+    entrypoint: ["python", "-B", "tools/distribution_bundle.py", "/evidence", "/inputs", "/out/review"]

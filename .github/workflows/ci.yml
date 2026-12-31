@@ -21,7 +21,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Verify dependency locks are current
+        run: |
+          sh docker/regenerate-dependency-locks.sh
+          git diff --exit-code -- requirements.lock requirements-dev.lock requirements-preview.lock requirements-decoder.lock
 
       - name: Validate Docker Compose config
         run: docker compose config --quiet
@@ -31,3 +36,157 @@ jobs:
 
       - name: Run quality gate
         run: docker compose run --rm quality
+
+  image-checks:
+    name: Image checks (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [runtime, preview-renderer, office-image-decoder]
+    needs: quality
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    env:
+      TARGET: ${{ matrix.target }}
+      IMAGE: collabio-${{ matrix.target }}:${{ github.sha }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Build and freeze candidate
+        run: |
+          docker build --provenance=false --target "${TARGET}" --tag "${IMAGE}" .
+          id="$(docker image inspect --format '{{.Id}}' "${IMAGE}")"
+          [[ "$id" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "IMAGE_ID=$id" >> "$GITHUB_ENV"
+          docker save --output "${RUNNER_TEMP}/candidate.tar" "$id"
+
+      - name: Smoke-test isolated image
+        run: |
+          options=(--network none --cap-drop ALL --security-opt no-new-privileges --rm)
+          case "${TARGET}" in
+            runtime) docker run "${options[@]}" -i "${IMAGE_ID}" python -W error - < tools/runtime_image_smoke.py ;;
+            preview-renderer)
+              docker run "${options[@]}" "${IMAGE_ID}" --engine-self-test
+              docker run "${options[@]}" --entrypoint python -i "${IMAGE_ID}" -I - < tools/preview_office_smoke.py ;;
+            office-image-decoder)
+              docker run "${options[@]}" --read-only --tmpfs /tmp:size=32m,noexec,nosuid,nodev \
+                --memory 384m --pids-limit 16 --entrypoint python -i "${IMAGE_ID}" - < tools/decoder_image_smoke.py ;;
+            *) exit 1 ;;
+          esac
+
+      - name: Create evidence directory
+        id: evidence
+        if: ${{ !cancelled() && env.IMAGE_ID != '' }}
+        run: |
+          bash tools/image_evidence.sh "$TARGET" "$IMAGE_ID" "$RUNNER_TEMP/candidate.tar"
+
+      - name: Scan repository dependencies, secrets, and configuration
+        if: ${{ !cancelled() && matrix.target == 'runtime' && steps.evidence.outcome == 'success' }}
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        env:
+          TRIVY_SHOW_SUPPRESSED: "true"
+        with:
+          version: v0.73.0
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret,misconfig
+          format: json
+          output: ${{ runner.temp }}/repository-security.json
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          trivyignores: .trivyignore.yaml
+          exit-code: 1
+
+      - name: Scan candidate image
+        if: ${{ !cancelled() && steps.evidence.outcome == 'success' }}
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        env:
+          TRIVY_SHOW_SUPPRESSED: "true"
+        with:
+          version: v0.73.0
+          scan-type: image
+          input: ${{ runner.temp }}/candidate.tar
+          skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
+          scanners: vuln,secret,misconfig
+          format: json
+          output: ${{ runner.temp }}/${{ matrix.target }}-security.json
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: 1
+          skip-setup-trivy: false
+
+      - name: Capture candidate license evidence
+        if: ${{ !cancelled() && steps.evidence.outcome == 'success' }}
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          version: v0.73.0
+          scan-type: image
+          input: ${{ runner.temp }}/candidate.tar
+          skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
+          scanners: license
+          format: json
+          output: ${{ runner.temp }}/${{ matrix.target }}-licenses.json
+          severity: UNKNOWN,HIGH,CRITICAL
+          exit-code: 0
+          skip-setup-trivy: true
+
+      - name: Gate forbidden candidate licenses
+        if: ${{ !cancelled() && steps.evidence.outcome == 'success' }}
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          version: v0.73.0
+          scan-type: image
+          input: ${{ runner.temp }}/candidate.tar
+          skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
+          scanners: license
+          format: table
+          severity: CRITICAL
+          exit-code: 1
+          skip-setup-trivy: true
+
+      - name: Generate CycloneDX candidate SBOM
+        if: ${{ !cancelled() && steps.evidence.outcome == 'success' }}
+        uses: aquasecurity/trivy-action@a9c7b0f06e461e9d4b4d1711f154ee024b8d7ab8 # v0.36.0
+        with:
+          version: v0.73.0
+          scan-type: image
+          input: ${{ runner.temp }}/candidate.tar
+          skip-files: "**/*.dist-info/sboms/*.json,**/pip/_vendor/bom.cdx.json"
+          format: cyclonedx
+          output: artifacts/collabio-${{ matrix.target }}.cdx.json
+          exit-code: 0
+          skip-setup-trivy: true
+
+      - name: Export metadata and hash supply-chain evidence
+        if: ${{ !cancelled() && steps.evidence.outcome == 'success' }}
+        run: python3 tools/scan_evidence.py "${RUNNER_TEMP}" artifacts "${TARGET}"
+
+      - name: Upload supply-chain evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: collabio-supply-chain-${{ matrix.target }}-${{ github.sha }}
+          path: |
+            artifacts/*-security.json
+            artifacts/${{ matrix.target }}-licenses.json
+            artifacts/collabio-${{ matrix.target }}.cdx.json
+            artifacts/*.image-id
+            artifacts/*.config-id
+            artifacts/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 30
+
+  supply-chain:
+    name: supply-chain
+    needs: [quality, image-checks]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every image and quality check
+        run: |
+          test "${{ needs.quality.result }}" = success
+          test "${{ needs.image-checks.result }}" = success
