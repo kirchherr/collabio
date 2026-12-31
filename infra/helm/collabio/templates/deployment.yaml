@@ -42,6 +42,8 @@ spec:
             - {name: SUITE_SOURCE_OBJECT_RUNTIME_SEED_DEMO, value: "0"}
             - {name: SUITE_PRODUCTIVITY_PILOT_RUNTIME_ENABLED, value: "0"}
             - {name: SUITE_WORKSPACE_SOURCE_OBJECT_CONTENT_STORE_BACKEND, value: s3-compatible}
+            - name: SUITE_WORKSPACE_S3_READ_PROFILE
+              value: {{ .Values.workspaceS3ReadProfile | default "sdk" | quote }}
             {{- if .Values.persistentRag }}
             - {name: SUITE_RAG_BACKEND, value: pgvector}
             {{- range $key := list "OLLAMA_BASE_URL" "SUITE_RAG_EMBEDDING_MODEL_ID" "SUITE_RAG_EMBEDDING_MODEL_VERSION" "SUITE_RAG_ANSWER_MODEL_ID" }}

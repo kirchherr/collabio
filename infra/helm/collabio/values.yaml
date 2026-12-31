@@ -5,6 +5,8 @@ runtimeSecret: ""
 dataClaim: ""
 # Read the Ollama endpoint and approved model selectors from runtimeSecret.
 persistentRag: false
+# Only workspace content reads use this profile. Preserve SDK defaults until site testing.
+workspaceS3ReadProfile: sdk
 resources:
   requests:
     cpu: 100m

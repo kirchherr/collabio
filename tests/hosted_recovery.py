@@ -2,6 +2,8 @@
 
 import json
 import sys
+import time
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 
@@ -48,13 +50,14 @@ TEST_SECRET = "collabio-rag-synthetic"
 PAYLOAD = "0123456789abcdef" * (5 * 1024 * 1024 // 16)
 
 
-def repository(host: str, *, recovered: bool = False) -> PgSourceObjectRepository:
+def repository(host: str, *, recovered: bool = False, profile: str = "interactive") -> PgSourceObjectRepository:
     if host not in {"dr-primary", "dr-standby", "dr-return", "dr-pitr", "dr-logical"}:
         raise ValueError("Only rehearsal hosts are allowed")
     repo = build_default_workspace_source_object_repository(
         {
             "SUITE_WORKSPACE_SOURCE_OBJECT_REPOSITORY_BACKEND": "postgres",
             "SUITE_WORKSPACE_SOURCE_OBJECT_CONTENT_STORE_BACKEND": "s3-compatible",
+            "SUITE_WORKSPACE_S3_READ_PROFILE": profile,
             "SUITE_DATABASE_DSN": f"postgresql://collabio_app:collabio_app@{host}/drill",
             "SUITE_S3_ENDPOINT_URL": RECOVERED if recovered else ORIGINAL,
             "SUITE_S3_ACCESS_KEY_ID": TEST_KEY,
@@ -277,8 +280,17 @@ def main(mode: str) -> None:
     elif mode == "offline":
         repo = repository("dr-return")
         assert repo.get_metadata(tenant_id=TENANT, object_id=DOCUMENT, version_id="v5").version_id == "v5"
-        with pytest.raises(SourceObjectStorageError):
-            repo.get(tenant_id=TENANT, object_id=DOCUMENT, version_id="v5")
+
+        def unavailable() -> None:
+            with pytest.raises(SourceObjectStorageError, match=r"deadline exceeded|SDK call failed: get_object"):
+                repo.get(tenant_id=TENANT, object_id=DOCUMENT, version_id="v5")
+
+        start = time.perf_counter()
+        result = measure(unavailable, 8, 8)
+        elapsed = time.perf_counter() - start
+        assert elapsed < 6
+        print(json.dumps({"unavailable_reads": 8, "batch_seconds": round(elapsed, 3), **result}), flush=True)
+        read_held(repository("dr-pitr", recovered=True))
     elif mode == "verify":
         assert list(audit_tail("dr-pitr")) == json.loads(Path("/tmp/chain.json").read_text())
         repo = repository("dr-pitr", recovered=True)
@@ -286,11 +298,13 @@ def main(mode: str) -> None:
         print(json.dumps({"office_versions": 2, "office_acl_denied": True, "receipt_verified": True}))
         verify(repo)
     elif mode == "load":
-        repo = repository("dr-pitr", recovered=True)
-        read_held(repo)
+        readers = {name: repository("dr-pitr", recovered=True, profile=name) for name in ("sdk", "interactive")}
+        for reader in readers.values():
+            read_held(reader)
         for concurrency in (1, 4, 8):
-            result = measure(lambda: read_held(repo), 100, concurrency)
-            print(json.dumps({"operation": "held_read", **result}), flush=True)
+            for name, reader in readers.items():
+                result = measure(partial(read_held, reader), 100, concurrency)
+                print(json.dumps({"operation": "held_read", "profile": name, **result}), flush=True)
     else:
         raise ValueError("Unknown drill phase")
 

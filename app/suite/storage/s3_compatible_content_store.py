@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from suite.storage.adapter_policy import ObjectLockMode, StorageAdapterPolicy
 from suite.storage.content_hash import ContentHashVerificationError, verify_content_hash
+from suite.storage.s3_read_budget import bounded_read
 from suite.storage.source_object_storage import (
     SourceObjectStorageError,
     StoredSourceObjectContent,
@@ -231,8 +232,10 @@ class S3CompatibleSourceObjectContentStore:
         client: S3CompatibleObjectStoreClient,
         storage_policy: StorageAdapterPolicy,
         restore_reference_resolution_enabled: bool = False,
+        interactive_reader: S3CompatibleObjectStoreClient | None = None,
     ) -> None:
         self.client = client
+        self.interactive_reader = interactive_reader
         self.storage_policy = storage_policy
         self.storage_provider = "s3-compatible"
         self.restore_reference_resolution_enabled = restore_reference_resolution_enabled
@@ -297,10 +300,17 @@ class S3CompatibleSourceObjectContentStore:
         )
 
     def get(self, *, manifest: StorageObjectManifest) -> bytes:
-        content = self.client.get_object(
+        reader = self.interactive_reader
+        if reader is not None:
+            snapshot = manifest.model_copy(deep=True)
+            return bounded_read(lambda: self._get(reader, snapshot))
+        return self._get(self.client, manifest)
+
+    def _get(self, reader: S3CompatibleObjectStoreClient, manifest: StorageObjectManifest) -> bytes:
+        content = reader.get_object(
             bucket_id=manifest.bucket_id,
             object_key=manifest.object_key,
-            object_version_id=self.version_for_manifest(manifest),
+            object_version_id=self._resolve_version(reader, manifest),
         )
         try:
             verify_content_hash(
@@ -315,12 +325,15 @@ class S3CompatibleSourceObjectContentStore:
         return content
 
     def version_for_manifest(self, manifest: StorageObjectManifest) -> str:
+        return self._resolve_version(self.client, manifest)
+
+    def _resolve_version(self, reader: S3CompatibleObjectStoreClient, manifest: StorageObjectManifest) -> str:
         if not self.restore_reference_resolution_enabled:
             return manifest.object_version_id
         expected_metadata = build_s3_restore_binding_metadata(manifest)
         candidates = tuple(
             version
-            for version in self.client.list_object_versions(
+            for version in reader.list_object_versions(
                 bucket_id=manifest.bucket_id,
                 prefix=manifest.object_key,
             )

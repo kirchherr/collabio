@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Protocol
 
@@ -104,7 +105,11 @@ def build_default_workspace_source_object_repository(
     if content_store_backend in {"memory", "inmemory", "in-memory"}:
         content_store = InMemorySourceObjectContentStore()
     elif content_store_backend in {"s3", "s3_compatible", "s3-compatible", "minio"}:
-        client = build_boto3_s3_compatible_client(
+        profile = env.get("SUITE_WORKSPACE_S3_READ_PROFILE", "sdk").strip().lower()
+        if profile not in {"sdk", "interactive"}:
+            raise ValueError("SUITE_WORKSPACE_S3_READ_PROFILE must be sdk or interactive")
+        build_client = partial(
+            build_boto3_s3_compatible_client,
             endpoint_url=env.get("SUITE_S3_ENDPOINT_URL"),
             access_key_id=_required_env(env, "SUITE_S3_ACCESS_KEY_ID"),
             secret_access_key=_required_env(env, "SUITE_S3_SECRET_ACCESS_KEY"),
@@ -112,7 +117,8 @@ def build_default_workspace_source_object_repository(
             storage_provider=env.get("SUITE_S3_STORAGE_PROVIDER", "s3-compatible"),
         )
         content_store = S3CompatibleSourceObjectContentStore(
-            client=client,
+            client=build_client(),
+            interactive_reader=build_client(interactive_reads=True) if profile == "interactive" else None,
             storage_policy=storage_policy,
             restore_reference_resolution_enabled=_env_bool(
                 env.get("SUITE_S3_RESTORE_REFERENCE_RESOLUTION_ENABLED"),

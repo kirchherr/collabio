@@ -13,6 +13,7 @@ from suite.storage.s3_compatible_content_store import (
     S3CompatibleObjectWriteResult,
     S3CompatibleStoredObjectVersion,
 )
+from suite.storage.s3_read_budget import check_read_deadline, has_read_deadline
 from suite.storage.source_object_storage import SourceObjectStorageError
 
 
@@ -184,7 +185,20 @@ class Boto3S3CompatibleObjectStoreClient:
             "get_object",
             lambda: self.sdk_client.get_object(Bucket=bucket_id, Key=object_key, VersionId=object_version_id),
         )
-        return _body_to_bytes(result.get("Body"))
+        body = result.get("Body")
+        try:
+            try:
+                if result.get("VersionId", object_version_id) != object_version_id:
+                    raise SourceObjectStorageError("S3-compatible read returned an unexpected object version")
+                return _body_to_bytes(body)
+            finally:
+                close = getattr(body, "close", None)
+                if callable(close):
+                    close()
+        except SourceObjectStorageError:
+            raise
+        except Exception as exc:
+            raise SourceObjectStorageError("S3-compatible object stream failed") from exc
 
     def list_object_versions(
         self,
@@ -265,13 +279,17 @@ class Boto3S3CompatibleObjectStoreClient:
         try:
             paginator = self.sdk_client.get_paginator("list_object_versions")
         except Exception:
-            return (
-                self._sdk_call(
-                    "list_object_versions",
-                    lambda: self.sdk_client.list_object_versions(Bucket=bucket_id, Prefix=prefix),
-                ),
+            yield self._sdk_call(
+                "list_object_versions",
+                lambda: self.sdk_client.list_object_versions(Bucket=bucket_id, Prefix=prefix),
             )
-        return paginator.paginate(Bucket=bucket_id, Prefix=prefix)
+            return
+        try:
+            yield from paginator.paginate(Bucket=bucket_id, Prefix=prefix)
+        except SourceObjectStorageError:
+            raise
+        except Exception as exc:
+            raise SourceObjectStorageError("S3-compatible SDK call failed: list_object_versions") from exc
 
     def _sdk_call(self, operation_name: str, action: Callable[[], Mapping[str, Any]]) -> Mapping[str, Any]:
         try:
@@ -289,19 +307,28 @@ def build_boto3_s3_compatible_client(
     secret_access_key: str,
     region_name: str = "us-east-1",
     storage_provider: str = "s3-compatible",
+    interactive_reads: bool = False,
 ) -> Boto3S3CompatibleObjectStoreClient:
     try:
         boto3_module = importlib.import_module("boto3")
     except ModuleNotFoundError as exc:
         raise SourceObjectStorageError("boto3 is required for the S3-compatible SDK client") from exc
     boto3_client_factory = boto3_module.client
+    options: dict[str, Any] = {}
+    if interactive_reads:
+        options["config"] = importlib.import_module("botocore.config").Config(
+            connect_timeout=1, read_timeout=2, retries={"mode": "standard", "total_max_attempts": 2}
+        )
     sdk_client = boto3_client_factory(
         "s3",
         endpoint_url=endpoint_url,
         aws_access_key_id=access_key_id,
         aws_secret_access_key=secret_access_key,
         region_name=region_name,
+        **options,
     )
+    if interactive_reads:
+        sdk_client.meta.events.register("before-send.s3", check_read_deadline)
     return Boto3S3CompatibleObjectStoreClient(sdk_client=sdk_client, storage_provider=storage_provider)
 
 
@@ -330,6 +357,14 @@ def _body_to_bytes(body: object) -> bytes:
     if isinstance(body, bytearray):
         return bytes(body)
     if isinstance(body, S3SdkStreamingBody):
+        chunks = getattr(body, "iter_chunks", None)
+        if has_read_deadline() and callable(chunks):
+            check_read_deadline()
+            parts: list[bytes] = []
+            for chunk in chunks(chunk_size=1024 * 1024):
+                check_read_deadline()
+                parts.append(chunk)
+            return b"".join(parts)
         data = body.read()
         if isinstance(data, bytes):
             return data
