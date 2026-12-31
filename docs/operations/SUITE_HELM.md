@@ -27,7 +27,14 @@ Helm values file and release history.
 | `SUITE_OIDC_ISSUER`, `SUITE_OIDC_AUDIENCE`, `SUITE_OIDC_JWKS_JSON` | Approved issuer, audience and its RS256 public verification keys |
 | `SUITE_S3_ENDPOINT_URL`, `SUITE_S3_ACCESS_KEY_ID`, `SUITE_S3_SECRET_ACCESS_KEY` | TLS endpoint and scoped object-store credentials |
 
-Chart 0.2.0 adds the optional boolean `persistentRag` (default `false`). To commission this
+Chart 0.3.0 adds `workspaceS3ReadProfile`. Keep the default `sdk` until the
+[interactive read limits](WORKSPACE_S3_READS_2026-12-31.md) are tested against
+the approved storage service. Set `workspaceS3ReadProfile: interactive` to
+exercise the five-second content read budget. Return to `sdk` to restore the
+original timeouts and retry settings. The chart passes this setting to the
+API only. A compatible runtime image must implement the profile.
+
+Chart 0.2.0 introduced the optional boolean `persistentRag` (default `false`). To commission this
 profile, supply `OLLAMA_BASE_URL`, `SUITE_RAG_EMBEDDING_MODEL_ID`, `SUITE_RAG_EMBEDDING_MODEL_VERSION`
 and `SUITE_RAG_ANSWER_MODEL_ID` in the same external Secret. Provision the approved gateway and
 PostgreSQL model records, the tenant policy and scoped egress to the local Ollama service before
@@ -61,6 +68,14 @@ Verify the expected image and resource limits, a fresh pod UID, the same PVC and
 read on each revision. The Service is named `collabio-<release>` and listens on port 8000.
 The probes check HTTP `/health`. Helm rollback restores the workload definition.
 Persistent data and external database schemas require their own backup and recovery procedure.
+
+## Offline profile checks, 2026-12-31
+
+Helm 3.21.4 linted chart 0.3.0 in strict mode. With persistent RAG
+both enabled and disabled, the omitted setting rendered as `sdk` and
+both explicit values rendered as selected. The schema rejected a boolean
+and an unknown name. See the [dev001 evidence](DEV001_OPERATIONS_LOG.md#2026-12-31-workspace-s3-read-limits).
+No cluster upgrade was performed.
 
 ## Development evidence, 2026-12-08
 

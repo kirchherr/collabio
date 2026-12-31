@@ -3445,3 +3445,121 @@ After cleanup only the four original Collabio services were running.
 The internal rehearsal network was gone and `127.0.0.1:8000/health`
 reported `ok`. No release, automatic failover or site acceptance was
 authorized by this exercise.
+
+## 2026-12-31 Workspace S3 read limits
+
+The private root on dev001 is `/home/extern/collabio/tmp/s3-20261231-281a1ec3`.
+All Compose operations used project `collabio` in the project directory
+with inventories of projects, containers and listening ports, holding
+`build.lock` before `docker.lock`. The rehearsal used synthetic objects
+only. No sudo, real tenant, external model endpoint, new host port or
+service cutover was involved. The shared checkout remained at `add05b4`.
+See the [read limits and measurements](WORKSPACE_S3_READS_2026-12-31.md).
+
+The initial trial under `drill/proof.hG5MXy0p` used the eight owned
+services `dr-primary`, `dr-standby`, `dr-return`, `dr-pitr`, `dr-logical`,
+`dr-objects`, `dr-recovered` and `dr-client` on the isolated rehearsal
+network. The 600 positive operations passed. Eight failing reads of the
+stopped source completed together in 5.096 s, followed by a successful
+read from the replacement. The 8.697 s process measurement includes the
+control read and shutdown. Its seven evidence files verified against
+SHA256SUMS, digest `69a1736bdd2c7ddb36871f49cb5ac501d1a2988b3dff20911f9ba0e1ae2e2ace`.
+
+The `first/` snapshot passed the focused tests and loopback probes with
+the app mounted read-only. Ruff flagged two regex literals in the
+tests. The `candidate/` archive corrected them, kept chunked reads
+specific to the interactive profile, added the slow stream and paired
+read comparison. The `quality` runner passed all 15 focused tests.
+The rebuilt `audit-worm-verify` image was tagged
+`collabio/s3-runtime:20261231-281a1ec3` with ID
+`sha256:95f3ea0d221f29b12272f86248f248194fa44b037ab9c41cd4990f3fc053926d`.
+Python ran the seven HTTP probes in the network-disabled runtime image
+without source mounts. The full suite used temporary `postgres-test`
+and `rag-test-minio` with tmpfs.
+
+| Private artifact | SHA-256 |
+| --- | --- |
+| `candidate.tar.gz` | `09f3395ef965d6a4ad5a42346c3ae7caaec64c516fc953126f70fb9bf7024d1c` |
+| `candidate/build.log` | `bf4034fc9fda4b77f85590f43f7ad6165455c0c510f76ffec97f2c9d56e267e4` |
+| `candidate/focus.log` | `31d02d06df861b8655d02ce86d350f3937bfa70dcc2ea9c63d6b16fa80855f87` |
+| `candidate/probe.log` | `2a166600f7a637ea71b1a0817c3b03967cff8beba14110290536e11dfda5b51f` |
+| `release.tar.gz` | `3e7ecb6c70656ae1caf70261a16ab7d714cd5e0e2cdc3d0f9373f095e47e6a08` |
+| `candidate/quality.log` | `2fa20c7f9b6319359bb7f62f68930c553cbfdf5dae012a75a1b554e53988a0e0` |
+| `comparison/proof.UhywUzkR/SHA256SUMS` | `56cc22fea0f5b066780eb57c2d4cc8e41f3d76374f420030cd116c55b56fb9ec` |
+| `release/helm.log` | `f931e1713ffc802f12d582f9f6383ad594a045612dd22850bddd69b2b406e3d4` |
+| `release/boot-sdk.log` | `d8389d0afc8db9531c7e81fc5c687b3e6cdf5392ba24da0781026712b580217a` |
+| `release/boot-interactive.log` | `5e3615a697156528c5dda6c276c3f0b80d74fb04ec4a3651eef244ca887f2e08` |
+| `release/gate-sdk.log` | `3f2cbfe9ed1a908d3997db0592388097ccd7d2d987a99916b4c166011dc3443f` |
+| `release/gate-interactive.log` | `95c2bf3f5c652ed8f93dfd9614f564ae71b1ecf0fd0429a3071dde9be9d8b6df` |
+
+Ruff passed, including 1,039 formatted files. Mypy checked 710 source
+files and all 4,247 tests passed in 318.30 s. The repeated eight-service
+exercise under `comparison/` read 600 restored versions in addition to
+300 signed fixture operations. The eight unavailable-source calls
+finished together in 5.109 s. The complete process took 8.769 s.
+The replacement remained readable. Recovery to the named point took
+7.735 s through independent verification. Promotion and switchback took
+4.508 s and 4.375 s respectively through verified writes.
+
+The `release/` archive added chart 0.3.0. All application and test
+changes matched the candidate byte for byte. Offline `helm-read-profile`
+used Helm 3.21.4 without a kubeconfig or network access. Strict lint and
+six combinations of read profile and persistent RAG passed. The schema
+rejected a boolean and an unsupported profile. Compose rendered both
+profiles for the API without changing the bootstrap service.
+
+In a new disposable database and object stores, `quality` applied the
+migrations. `object-storage-profile-check`, `source-object-runtime-bootstrap`
+and `backend-storage-foundation-gate` ran from the packaged image with
+explicit test connection settings and no dependency starts. The only
+data services were `postgres-test`, `rag-test-minio` and `s3-test-target`.
+The SDK pass created three synthetic objects across two tenants.
+The interactive pass found all three existing records. Both gates
+verified three restarted reads, three exact restores to a separate
+store and the link to the current restore report. The initial standalone
+bootstrap used the development reference. Only the combined gates bind
+the fresh restore reports. No site approval follows from their results.
+
+### Final read profile
+
+The paired 64 KiB trial showed higher latency on the healthy store.
+The final technical candidate `f931fea9`, tree
+`e52b197417926b49dfd2d7336efa1e169743805c`, uses 1 MiB chunks.
+The same eight-service setup ran under `tuned/proof.8VoogA8c`.
+All 300 HTTP and search measurements and all 600 restored reads
+succeeded. With eight readers, interactive p95 fell from 628.71 to
+482.35 ms. The SDK baseline in the second trial was 424.62 ms.
+Eight simultaneous unavailable-source calls ended in 5.103 s.
+The complete process took 8.746 s including the healthy control read.
+The logical copy took 7.059 s. Promotion and controlled switchback
+through verified writes took 4.501 s and 4.276 s. The separate physical
+recovery took 7.412 s through content and protection verification.
+
+The final `audit-worm-verify` build used
+`collabio/s3-runtime:20261231-tuned`, ID
+`sha256:497541788e020f3b4a73a27f410673ccde387a137892350b9481244f005a687d`.
+The 15 focused tests and seven loopback cases passed again.
+
+| Private artifact | SHA-256 |
+| --- | --- |
+| `tuned.tar.gz` | `c63cab9f9e9f7655f20c01b306da1486c7377e30ee6388a974088b292748953b` |
+| `tuned/proof.8VoogA8c/SHA256SUMS` | `d560106564d93128dad8dfc163e85f271e1033b8a0c972aa41c07594cd3c40de` |
+| `tuned/build.log` | `e4ceedaf7d810bb0c240624318ba5a27089cea1c360cd1f9ccddd9f6c16247cf` |
+| `tuned/focus.log` | `474c567e14649a62c3f407996e08baf38a4d39962d54c69f41d089682e723d7c` |
+| `tuned/probe.log` | `68a7012c97caa86194a011bbad0bb690429c0e19fa752a77ff08da7b9c7ec74d` |
+| `tuned/quality.log` | `4230279da9395a2f6e11b97d78ad29851a0633e5d9c192e2637f1079b2290fc5` |
+| `tuned-gate/helm.log` | `5988d5da1c6fde8b533e48dc2ec6c775104e55f2b57611cfa814c7a08cc00c14` |
+| `tuned-gate/boot-sdk.log` | `aa02e733023d8f59af0ebd6d78d10481d6d963dfb6221de0f2f66842c680c56b` |
+| `tuned-gate/boot-interactive.log` | `c22328de502b6b673eff69761006f3fcd844453dbf4195226304cf3f83814492` |
+| `tuned-gate/gate-sdk.log` | `091948dfb8bd6263feae3b575d5e7bc29ba545fa7c27d1ca1a7f851146231a66` |
+| `tuned-gate/gate-interactive.log` | `0ba3dabd1b0c81206559169c9d283b18b632829c9328b27a9792481c215ad44f` |
+
+The final run passed Ruff, formatting, Mypy and all 4,247 tests in
+317.91 s of pytest time. Offline Helm and Compose checks repeated
+successfully. Both profiles passed the fresh bootstrap and recovery
+checks with the final runtime. The SDK and interactive storage gate
+hashes were `sha256:fc02a896546725877d3f7e34bb17f863d987d67e9d2f762322df68a59f9b5ce6`
+and `sha256:99c382781a694488944dee3d7a02eb4a7a3b32d73961fe56c3bac48685b60667`.
+After cleanup the rehearsal network was absent. Only the original API,
+PostgreSQL, MinIO and Office decoder were running in project `collabio`.
+The response from `127.0.0.1:8000/health` was `ok`.

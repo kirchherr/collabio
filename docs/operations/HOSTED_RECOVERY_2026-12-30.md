@@ -157,6 +157,11 @@ Office-Ständen nach 7,414 s unabhängig lesbar. Insgesamt vergingen
 
 ## Ausfall des Objektspeichers
 
+Die [Folgeprobe vom 31. Dezember](WORKSPACE_S3_READS_2026-12-31.md)
+prüft ein optionales Leseprofil mit begrenzter Wartezeit. Für die
+ursprüngliche Abfolge mit einem einzelnen Abruf und den folgenden
+Messgrenzen den Stand `89b12c5a` verwenden.
+
 Nach dem Stopp des ursprünglichen MinIO-Dienstes lieferte die Datenbank
 weiterhin die Metadaten von v3. Der Inhaltsabruf scheiterte nach **31,624 s**
 mit einem Speicherfehler. Diese Messung umfasst den Start des Prüfprozesses

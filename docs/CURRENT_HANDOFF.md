@@ -1,6 +1,6 @@
 # Current Project Handoff
 
-Updated: 2026-12-30
+Updated: 2026-12-31
 
 ## Authoritative restart state
 
@@ -8,7 +8,43 @@ The operator selected **production-ready v1 for the entire Suite** on 2026-12-07
 Use [the twelve v1 acceptance criteria](operations/PRODUCTION_V1.md) for release decisions.
 The native Office baseline remains Roadmap 1087 / PLANS 948, published through `c377142e`.
 
-The current technical candidate is **`89b12c5a`** on `kirchherr/kb-write-unit-of-work`.
+The current technical candidate is **`f931fea9`** on `kirchherr/kb-write-unit-of-work`.
+Start with the [workspace read measurements](operations/WORKSPACE_S3_READS_2026-12-31.md),
+[dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-31-workspace-s3-read-limits)
+and [technical PR run](https://github.com/kirchherr/collabio/actions/runs/52917486057).
+Release and site approval remain open. No running service was reconfigured.
+
+- Compose API setting `SUITE_WORKSPACE_S3_READ_PROFILE` and Helm 0.3.0
+  value `workspaceS3ReadProfile` default to `sdk`. Use `interactive` for
+  controlled site tests. The separate read client allows two regular
+  attempts with a one-second connect timeout and two-second socket read
+  timeout. A five-second caller budget spans one content read including
+  restored-version lookup. Writes retain their previous retry settings.
+- The final dev001 exercise rejected eight reads of the stopped source
+  together in 5.103 s including their database queries. The healthy
+  replacement still served the held file. All 600 restored-version reads
+  passed. At eight concurrent readers p95 was 482.35 ms with interactive
+  reads versus 424.62 ms with the SDK. The packaged runtime passed seven
+  loopback failure cases including recovery on a second HTTP request.
+- The caller can return while a DNS or network operation is still
+  running. Its slot stays occupied until completion. All tenants share
+  16 slots per API process. Additional interactive reads fail immediately
+  at capacity. Before enabling at the site, measure large objects, long
+  version histories, mixed-tenant saturation, recovery time and full
+  request latency. Agree acceptable errors and wait times with operations.
+- Evidence is private under `tmp/s3-20261231-281a1ec3` on dev001.
+  Use `tuned/` for the final 1 MiB block size and `comparison/` for the
+  earlier 64 KiB trial. The final dev001 run passed Ruff, formatting,
+  Mypy and all 4,247 tests. The `tuned-gate/` run verified Helm offline,
+  restart reads and exact restores for both profiles. The four original
+  services remained up. Preserve separately synchronized work on dev001.
+  External backup retrieval, key recovery, site failover, the approved
+  inference endpoint, inotify capacity, governance and independent
+  reviews remain open. The Alpine and GUST inquiries remain drafts.
+
+### Previous hosted load and recovery
+
+The preceding technical candidate was **`89b12c5a`** on `kirchherr/kb-write-unit-of-work`.
 Read the [hosted rehearsal](operations/HOSTED_RECOVERY_2026-12-30.md),
 [dev001 evidence](operations/DEV001_OPERATIONS_LOG.md#2026-12-30-hosted-load-and-recovery)
 and [remaining site work](operations/HOSTED_READINESS_2026-12-30.md).
@@ -32,7 +68,7 @@ settings or deployment gates changed.
   and stopping the source MinIO, the held 5 MiB file and both Office
   revisions were readable in 7.581 s and 7.414 s from restore start.
   The independent read used a paused database and prepared local copies.
-- **Next operational risk** is the 31.624 to 34.646 s wait for a read
+- **Original operational risk** was the 31.624 to 34.646 s wait for a read
   from the stopped source store to fail. Test DNS, connect and read
   timeouts and retry limits together at the site. A single attempt
   lost recovery from a transient HTTP 503. Keep runtime defaults until

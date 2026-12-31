@@ -1001,6 +1001,13 @@ The default API runtime uses PostgreSQL for source metadata and exact-version S3
 `minio`, `object-storage-profile-check`, migrations, and `source-object-runtime-bootstrap` are ordered startup
 dependencies. The API does not start when bucket capabilities, restart reads, or source-content reconciliation fail.
 
+The [optional interactive workspace read profile](WORKSPACE_S3_READS_2026-12-31.md)
+limits caller wait to five seconds per content read, including restored-version lookup.
+Its separate client allows one retry for eligible SDK requests. The default is `sdk`.
+Monitor blocked reads and process capacity during recovery. Test large files and
+long version histories before enabling the profile. A read timeout alone does
+not justify switching storage or promoting a replica.
+
 Run the metadata-only runtime proof after storage, retention, SourceObject, backup, or restore changes:
 
 ```bash

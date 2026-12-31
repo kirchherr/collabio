@@ -4,6 +4,18 @@ Assessment opened 2026-12-07 against the twelve v1 criteria in the [master roadm
 The release decision is **open**. Office development milestone 1087 is accepted. Bind release evidence
 to the candidate commit, OCI digest, deployment configuration and assessment date.
 
+## Hosted read timeouts on 2026-12-31
+
+Candidate `f931fea9` adds an [optional interactive workspace read profile](WORKSPACE_S3_READS_2026-12-31.md).
+The API and Helm chart 0.3.0 default to `sdk`. With the profile enabled,
+eight simultaneous requests to the stopped source store failed as expected
+within 5.103 s, including their database queries. The healthy replacement
+remained readable. At concurrency eight, p95 for a restored 5 MiB version
+was 482.35 ms with the profile and 424.62 ms with SDK defaults.
+Validate site load, file sizes, dependency failure and recovery under
+saturation before enabling this profile. See the [dev001 record](DEV001_OPERATIONS_LOG.md#2026-12-31-workspace-s3-read-limits).
+No live deployment or acceptance decision was made.
+
 ## Hosted recovery on 2026-12-30
 
 The [development rehearsal](HOSTED_RECOVERY_2026-12-30.md) for `89b12c5a` measured
